@@ -2726,7 +2726,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 1325856850}
+      - m_Target: {fileID: 0}
         m_TargetAssemblyTypeName: AuthManager, Assembly-CSharp
         m_MethodName: SignInWithGoogle
         m_Mode: 1
@@ -3141,7 +3141,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1325856845}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 27d12aaddf78fcb44b5eb74d0f72ae19, type: 3}
+  m_Script: {fileID: 11500000, guid: 2dcab83ace9a48544b35e03ab5b89a92, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   emailInput: {fileID: 595536654}
@@ -3150,10 +3150,11 @@ MonoBehaviour:
   loginButton: {fileID: 1358413310}
   logoutButton: {fileID: 2076136954}
   googleLoginButton: {fileID: 1107107363}
+  forgotPasswordButton: {fileID: 0}
   messageText: {fileID: 1001621496}
-  firebaseWebApiKey: 'AIzaSyCaYSbpxC2qhB9nUqCAVjEZHSjPfFkiqVI '
-  googleWebClientId: 923480975983-p6tnetcbovhtplkff2ie6jcplf92rfe0.apps.googleusercontent.com
-  googleWebClientSecret: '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 '
+  firebaseWebApiKey: 
+  googleWebClientId: 
+  googleWebClientSecret: 
 --- !u!1 &1358413308
 GameObject:
   m_ObjectHideFlags: 0
@@ -4079,7 +4080,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 1325856850}
+      - m_Target: {fileID: 0}
         m_TargetAssemblyTypeName: AuthManager, Assembly-CSharp
         m_MethodName: RegisterUser
         m_Mode: 1
