@@ -127,8 +127,6 @@ namespace Manager
             string message = isLoggedIn
                 ? $"사용자 로그인: {_currentUser.Email ?? _currentUser.DisplayName}"
                 : "사용자 로그아웃";
-
-            Debug.Log(message);
         }
 
         #endregion
@@ -231,7 +229,7 @@ namespace Manager
                              "response_type=code&" +
                              "scope=openid%20email%20profile&" +
                              "access_type=offline&" +
-                             "prompt=select_account&" +
+                             "prompt=select_account%20consent&" +
                              $"code_challenge={Uri.EscapeDataString(codeChallenge)}&" +
                              "code_challenge_method=S256";
 
@@ -263,80 +261,64 @@ namespace Manager
             Debug.Log("인증 코드 대기 중...");
     
             HttpListenerContext receivedContext = null;
-            bool completed = false;
-            Exception thrownException = null;
-            
-            // 별도 스레드에서 HttpListener 처리
+            TaskCompletionSource<string> tcs = new TaskCompletionSource<string>(); // Task 결과 반환용
+
             _ = Task.Run(async () =>
             {
                 try
                 {
                     Debug.Log("HttpListener 대기 시작...");
-                    var context = await _listener.GetContextAsync();
+                    HttpListenerContext context = await _listener.GetContextAsync();
                     Debug.Log($"HttpListener 응답 수신: {context.Request.Url}");
-                    
-                    receivedContext = context;
-                    completed = true;
+
+                    // --- 중요 수정: 응답을 받은 즉시 웹 브라우저에 성공 페이지 전송 ---
+                    SendSuccessResponse(context.Response); 
+                    // -----------------------------------------------------------
+
+                    string authCode = ParseAuthorizationCode(context.Request.Url.Query);
+                    if (string.IsNullOrEmpty(authCode))
+                    {
+                        string error = ParseErrorFromQuery(context.Request.Url.Query);
+                        tcs.SetException(new Exception($"인증 코드를 받지 못했습니다. 오류: {error}"));
+                    }
+                    else
+                    {
+                        tcs.SetResult(authCode); // 성공적으로 코드 파싱 후 결과 설정
+                    }
                 }
                 catch (HttpListenerException ex) when (ex.ErrorCode == 995)
                 {
-                    Debug.Log("HttpListener 취소됨");
-                    thrownException = new OperationCanceledException("Google 웹 로그인이 취소되었습니다.");
-                    completed = true;
+                    Debug.Log("HttpListener 취소됨 (Operation Canceled)");
+                    tcs.SetException(new OperationCanceledException("Google 웹 로그인이 취소되었습니다."));
                 }
                 catch (Exception ex)
                 {
                     Debug.LogError($"HttpListener 오류: {ex.Message}");
-                    thrownException = ex;
-                    completed = true;
+                    tcs.SetException(ex); // 다른 예외 발생 시 예외 설정
                 }
             });
-
-            // 완료될 때까지 대기 (주기적 체크)
-            float timeoutCounter = 0f;
-            const float timeoutLimit = 60f; // 60초
             
-            while (!completed && timeoutCounter < timeoutLimit)
+            try
             {
-                await Task.Delay(200); // 0.2초마다 체크
-                timeoutCounter += 0.2f;
-                
-                // 2초마다 keepalive 로그
-                if (timeoutCounter % 2f < 0.2f)
+                Task<string> authorizationCodeTask = tcs.Task;
+                Task timeoutTask = Task.Delay(TimeSpan.FromSeconds(60)); // 60초 타임아웃
+
+                Task completedTask = await Task.WhenAny(authorizationCodeTask, timeoutTask);
+
+                if (completedTask == timeoutTask)
                 {
-                    Debug.Log($"인증 대기 중... ({timeoutCounter:F0}초)");
+                    _listener.Stop(); 
+                    throw new TimeoutException("Google 로그인 시간 초과 (60초)");
                 }
-            }
-            
-            if (!completed)
-            {
-                throw new TimeoutException("Google 로그인 시간 초과 (60초)");
-            }
-            
-            if (thrownException != null)
-            {
-                throw thrownException;
-            }
-            
-            if (receivedContext == null)
-            {
-                throw new Exception("HttpListener 컨텍스트를 받지 못했습니다.");
-            }
 
-            Debug.Log($"리디렉션 수신 완료: {receivedContext.Request.Url}");
-
-            // 응답을 메인 스레드에서 처리
-            SendSuccessResponse(receivedContext.Response);
-            
-            string authCode = ParseAuthorizationCode(receivedContext.Request.Url.Query);
-            if (string.IsNullOrEmpty(authCode))
-            {
-                string error = ParseErrorFromQuery(receivedContext.Request.Url.Query);
-                throw new Exception($"인증 코드를 받지 못했습니다. 오류: {error}");
+                string authCode = await authorizationCodeTask; 
+                Debug.Log("인증 코드 파싱 완료");
+                return authCode;
             }
-            
-            Debug.Log("인증 코드 파싱 완료");
-            return authCode;
+            catch (Exception ex)
+            {
+                throw; 
+            }
         }
 
         private string ParseErrorFromQuery(string queryString)
@@ -363,8 +345,8 @@ namespace Manager
                             font-family: Arial, sans-serif; 
                             text-align: center; 
                             padding: 50px; 
-                            background: #4CAF50;
-                            color: white;
+                            background: white;
+                            color: #333;
                         }
                         .container { 
                             background: white; 
