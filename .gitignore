@@ -1,8 +1,19 @@
+# Created by https://www.toptal.com/developers/gitignore/api/unity,firebase
+# Edit at https://www.toptal.com/developers/gitignore?templates=unity,firebase
+
+### Firebase ###
+.idea
+**/node_modules/*
+**/.firebaserc
+
+### Firebase Patch ###
+.runtimeconfig.json
+.firebase/
+
+### Unity ###
 # This .gitignore file should be placed at the root of your Unity project directory
 #
 # Get latest from https://github.com/github/gitignore/blob/main/Unity.gitignore
-#
-.utmp/
 /[Ll]ibrary/
 /[Tt]emp/
 /[Oo]bj/
@@ -10,11 +21,6 @@
 /[Bb]uilds/
 /[Ll]ogs/
 /[Uu]ser[Ss]ettings/
-*.log
-
-# By default unity supports Blender asset imports, *.blend1 blender files do not need to be commited to version control.
-*.blend1
-*.blend1.meta
 
 # MemoryCaptures can get excessive in size.
 # They also could contain extremely sensitive data
@@ -65,7 +71,6 @@ sysinfo.txt
 *.apk
 *.aab
 *.unitypackage
-*.unitypackage.meta
 *.app
 
 # Crashlytics generated file
@@ -78,8 +83,34 @@ crashlytics-build.properties
 /[Aa]ssets/[Ss]treamingAssets/aa.meta
 /[Aa]ssets/[Ss]treamingAssets/aa/*
 
-# Visual Scripting auto-generated files
-/[Aa]ssets/Unity.VisualScripting.Generated/VisualScripting.Flow/UnitOptions.db
-/[Aa]ssets/Unity.VisualScripting.Generated/VisualScripting.Flow/UnitOptions.db.meta
-/[Aa]ssets/Unity.VisualScripting.Generated/VisualScripting.Core/Property Providers
-/[Aa]ssets/Unity.VisualScripting.Generated/VisualScripting.Core/Property Providers.meta
+# Not going to be updated by Github
+.idea/
+.plastic/
+.vscode/
+Library/
+Logs/
+obj/
+Packages/
+ProjectSettings/
+Temp/
+UserSettings/
+Assembly-CSharp.csproj
+Assembly-CSharp-Editor.csproj
+Assembly-CSharp-firstpass.csproj
+AutoInstaller.Editor.csproj
+Escape With AI.sln
+Escape With AI.sln.DotSettings.user
+FirebaseMessagingActivityGenerator.csproj
+ignore.conf
+packages.config
+Unity.RenderPipelines.HighDefinition.Config.Runtime.csproj
+Unity.RenderPipelines.HighDefinitionConfig.Editor.Tests.csproj
+/[Aa]ssets/Packages/
+/[Aa]ssets/Plugins/
+/[Aa]ssets/Art/ImportAssets/
+/[Aa]ssets/Settings/
+/[Aa]ssets/[Ss]treamingAssets/
+/[Aa]ssets/Test/
+/[Aa]ssets/TriLib
+
+# End of https://www.toptal.com/developers/gitignore/api/unity,firebase

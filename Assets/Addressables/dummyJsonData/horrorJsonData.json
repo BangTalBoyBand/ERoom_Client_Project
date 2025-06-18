@@ -1,0 +1,130 @@
+{
+    "uuid": "sadfsdf184s",
+    "puid": "room_d0f6f42454fa",
+    "theme": "horror",
+    "difficulty": "easy",
+    "keywords": [
+        "mirror",
+        "teddy bear",
+        "scissors"
+    ],
+    "room_prefab": "https://github.com/BangTalBoyBand/Claude_Checking_Room_List/blob/main/testMap05.prefab",
+    "scenario": {
+        "scenario_data": {
+            "theme": "horror",
+            "difficulty": "easy",
+            "description": "A child's abandoned bedroom with disturbing elements. The room contains a cracked mirror, an old teddy bear, and various childhood items that hold dark secrets. Something terrible happened here long ago, and the spirits won't rest until the truth is revealed.",
+            "escape_condition": "Player must discover the tragic story by interacting with childhood memories and performing a ritual to appease the restless spirit",
+            "puzzle_flow": "Examine teddy bear to find hidden compartment → Use scissors to cut open compartment → Find diary page revealing tragedy → Look in mirror while holding diary to trigger final sequence → Door unlocks"
+        },
+        "keywords": [
+            {
+                "name": "mirror",
+                "value": "cracked_reflection"
+            },
+            {
+                "name": "teddy bear",
+                "value": "hidden_secret"
+            },
+            {
+                "name": "scissors",
+                "value": "cutting_tool"
+            },
+            {
+                "name": "diary",
+                "value": "tragic_memory"
+            },
+            {
+                "name": "childhood",
+                "value": "innocence_lost"
+            }
+        ],
+        "object_instructions": [
+            {
+                "name": "GameManager",
+                "type": "Manager",
+                "description": "Controls overall game state and puzzle progression",
+                "functionality": "Tracks puzzle completion states, manages door lock/unlock, handles win condition",
+                "interactions": "Receives completion signals from interactive objects",
+                "puzzle_role": "Central coordinator for all puzzle elements",
+                "required_methods": "Start(), Update(), CheckWinCondition(), UnlockDoor(), OnPuzzleComplete(string puzzleId)",
+                "gamemanager_communication": "Self-reference",
+                "positional_parent": ""
+            },
+            {
+                "name": "CrackedMirror",
+                "type": "Interactive",
+                "description": "An old vanity mirror with spider web cracks across its surface",
+                "functionality": "Shows distorted reflection, reveals final clue when diary is held nearby",
+                "interactions": "Click to examine reflection, special interaction when holding diary",
+                "puzzle_role": "Final puzzle trigger - reveals the truth when combined with diary",
+                "required_methods": "OnMouseDown(), ShowReflection(), RevealTruth(), DisplayText(string message)",
+                "gamemanager_communication": "Calls GameManager.OnPuzzleComplete('mirror_truth')",
+                "positional_parent": ""
+            },
+            {
+                "name": "OldTeddyBear",
+                "type": "Interactive",
+                "description": "A worn brown teddy bear sitting on the bed with a small tear in its back",
+                "functionality": "Clickable to examine, reveals hidden compartment that needs scissors to open",
+                "interactions": "Click to examine and discover the tear that can be cut open",
+                "puzzle_role": "Contains hidden diary page - first step in puzzle sequence",
+                "required_methods": "OnMouseDown(), ExamineBear(), RevealTear(), DisplayText(string message)",
+                "gamemanager_communication": "Calls GameManager.OnPuzzleComplete('bear_examined')",
+                "positional_parent": ""
+            },
+            {
+                "name": "RustyScissors",
+                "type": "Interactive",
+                "description": "Old scissors lying on a dusty desk, still sharp enough to cut fabric",
+                "functionality": "Can be picked up and used on teddy bear to cut open the hidden compartment",
+                "interactions": "Click to pick up, can be used on teddy bear when both are clicked",
+                "puzzle_role": "Tool needed to access diary page hidden in teddy bear",
+                "required_methods": "OnMouseDown(), PickUp(), UseOnTarget(GameObject target), DisplayText(string message)",
+                "gamemanager_communication": "Calls GameManager.OnPuzzleComplete('scissors_used')",
+                "positional_parent": ""
+            },
+            {
+                "name": "DiaryPage",
+                "type": "Interactive",
+                "description": "A torn diary page that appears after cutting open the teddy bear",
+                "functionality": "Contains the tragic story, needed for final mirror interaction",
+                "interactions": "Click to read the disturbing diary entry about what happened in this room",
+                "puzzle_role": "Key item that reveals backstory and enables final mirror puzzle",
+                "required_methods": "OnMouseDown(), ReadPage(), ShowInInventory(), DisplayText(string message)",
+                "gamemanager_communication": "Calls GameManager.OnPuzzleComplete('diary_read')",
+                "positional_parent": "OldTeddyBear"
+            },
+            {
+                "name": "FeedbackText",
+                "type": "UI",
+                "description": "TextMesh component for displaying player feedback and story elements",
+                "functionality": "Shows examination results, puzzle hints, and story revelations",
+                "interactions": "Displays messages triggered by other objects",
+                "puzzle_role": "Provides narrative context and puzzle guidance to player",
+                "required_methods": "DisplayMessage(string text), ClearMessage(), SetTextColor(Color color)",
+                "gamemanager_communication": "Receives display commands from GameManager and interactive objects",
+                "positional_parent": ""
+            }
+        ]
+    },
+    "scripts": {
+        "OldTeddyBear.cs": "dXNpbmcgVW5pdHlFbmdpbmU7CnVzaW5nIFVuaXR5RW5naW5lLklucHV0U3lzdGVtOwoKcHVibGljIGNsYXNzIE9sZFRlZGR5QmVhciA6IE1vbm9CZWhhdmlvdXIKewogICAgW0hlYWRlcigiVGVkZHkgQmVhciBTZXR0aW5ncyIpXQogICAgcHVibGljIGJvb2wgaXNFeGFtaW5lZCA9IGZhbHNlOwogICAgcHVibGljIGJvb2wgdGVhclJldmVhbGVkID0gZmFsc2U7CiAgICBwdWJsaWMgR2FtZU9iamVjdCBkaWFyeVBhZ2VQcmVmYWI7CiAgICAKICAgIHZvaWQgU3RhcnQoKQogICAgewogICAgICAgIC8vIFBvc2l0aW9uIHJlbGF0aXZlIHRvIHJvb20gYm91bmRzCiAgICAgICAgdHJhbnNmb3JtLnBvc2l0aW9uID0gbmV3IFZlY3RvcjMoMWYsIDAuNWYsIDJmKTsKICAgICAgICB0cmFuc2Zvcm0ucm90YXRpb24gPSBRdWF0ZXJuaW9uLkV1bGVyKDAsIDQ1LCAwKTsKICAgIH0KICAgIAogICAgdm9pZCBPbk1vdXNlRG93bigpCiAgICB7CiAgICAgICAgaWYgKCFpc0V4YW1pbmVkKQogICAgICAgIHsKICAgICAgICAgICAgRXhhbWluZUJlYXIoKTsKICAgICAgICB9CiAgICAgICAgZWxzZSBpZiAodGVhclJldmVhbGVkICYmIEdhbWVNYW5hZ2VyLkluc3RhbmNlPy5zY2lzc29yc1VzZWQgPT0gdHJ1ZSkKICAgICAgICB7CiAgICAgICAgICAgIE9wZW5Db21wYXJ0bWVudCgpOwogICAgICAgIH0KICAgICAgICBlbHNlCiAgICAgICAgewogICAgICAgICAgICBEaXNwbGF5VGV4dCgiVGhlIHRlZGR5IGJlYXIgbG9va3Mgb2xkIGFuZCB3b3JuLiBUaGVyZSdzIHNvbWV0aGluZyB1bnVzdWFsIGFib3V0IGl0cyBiYWNrLi4uIik7CiAgICAgICAgfQogICAgfQogICAgCiAgICB2b2lkIEV4YW1pbmVCZWFyKCkKICAgIHsKICAgICAgICBpc0V4YW1pbmVkID0gdHJ1ZTsKICAgICAgICBSZXZlYWxUZWFyKCk7CiAgICAgICAgRGlzcGxheVRleHQoIllvdSBleGFtaW5lIHRoZSBvbGQgdGVkZHkgYmVhciBjbG9zZWx5LiBJdHMgZnVyIGlzIG1hdHRlZCBhbmQgdGhlcmUncyBhIHNtYWxsIHRlYXIgaW4gdGhlIGJhY2sgdGhhdCBsb29rcyBsaWtlIGl0IGNvdWxkIGJlIG9wZW5lZC4uLiIpOwogICAgICAgIEdhbWVNYW5hZ2VyLkluc3RhbmNlPy5PblB1enpsZUNvbXBsZXRlKCJiZWFyX2V4YW1pbmVkIik7CiAgICB9CiAgICAKICAgIHZvaWQgUmV2ZWFsVGVhcigpCiAgICB7CiAgICAgICAgdGVhclJldmVhbGVkID0gdHJ1ZTsKICAgIH0KICAgIAogICAgdm9pZCBPcGVuQ29tcGFydG1lbnQoKQogICAgewogICAgICAgIGlmIChkaWFyeVBhZ2VQcmVmYWIgIT0gbnVsbCkKICAgICAgICB7CiAgICAgICAgICAgIEdhbWVPYmplY3QgZGlhcnlQYWdlID0gSW5zdGFudGlhdGUoZGlhcnlQYWdlUHJlZmFiLCB0cmFuc2Zvcm0ucG9zaXRpb24gKyBWZWN0b3IzLnVwICogMC4zZiwgUXVhdGVybmlvbi5pZGVudGl0eSk7CiAgICAgICAgICAgIGRpYXJ5UGFnZS50cmFuc2Zvcm0uU2V0UGFyZW50KHRyYW5zZm9ybSk7CiAgICAgICAgfQogICAgICAgIERpc3BsYXlUZXh0KCJUaGUgY29tcGFydG1lbnQgb3BlbnMsIHJldmVhbGluZyBhIGhpZGRlbiBkaWFyeSBwYWdlLi4uIik7CiAgICB9CiAgICAKICAgIHZvaWQgRGlzcGxheVRleHQoc3RyaW5nIG1lc3NhZ2UpCiAgICB7CiAgICAgICAgR2FtZU1hbmFnZXIuSW5zdGFuY2U/LlNob3dQbGF5ZXJIaW50KG1lc3NhZ2UpOwogICAgfQp9",
+        "GameManager.cs": "dXNpbmcgVW5pdHlFbmdpbmU7CnVzaW5nIFN5c3RlbS5Db2xsZWN0aW9ucy5HZW5lcmljOwoKcHVibGljIGNsYXNzIEdhbWVNYW5hZ2VyIDogTW9ub0JlaGF2aW91cgp7CiAgICBwdWJsaWMgc3RhdGljIEdhbWVNYW5hZ2VyIEluc3RhbmNlIHsgZ2V0OyBwcml2YXRlIHNldDsgfQogICAgCiAgICBbSGVhZGVyKCJQdXp6bGUgU3RhdGVzIildCiAgICBwdWJsaWMgYm9vbCBiZWFyRXhhbWluZWQgPSBmYWxzZTsKICAgIHB1YmxpYyBib29sIHNjaXNzb3JzVXNlZCA9IGZhbHNlOwogICAgcHVibGljIGJvb2wgZGlhcnlSZWFkID0gZmFsc2U7CiAgICBwdWJsaWMgYm9vbCBtaXJyb3JUcnV0aFJldmVhbGVkID0gZmFsc2U7CiAgICBwdWJsaWMgYm9vbCBkb29yVW5sb2NrZWQgPSBmYWxzZTsKICAgIAogICAgW0hlYWRlcigiR2FtZSBPYmplY3RzIildCiAgICBwdWJsaWMgR2FtZU9iamVjdCBkb29yOwogICAgcHVibGljIEZlZWRiYWNrVGV4dCBmZWVkYmFja1RleHQ7CiAgICAKICAgIHByaXZhdGUgRGljdGlvbmFyeTxzdHJpbmcsIGJvb2w+IHB1enpsZVN0YXRlcyA9IG5ldyBEaWN0aW9uYXJ5PHN0cmluZywgYm9vbD4oKTsKICAgIAogICAgdm9pZCBBd2FrZSgpCiAgICB7CiAgICAgICAgaWYgKEluc3RhbmNlID09IG51bGwpCiAgICAgICAgewogICAgICAgICAgICBJbnN0YW5jZSA9IHRoaXM7CiAgICAgICAgICAgIERvbnREZXN0cm95T25Mb2FkKGdhbWVPYmplY3QpOwogICAgICAgIH0KICAgICAgICBlbHNlCiAgICAgICAgewogICAgICAgICAgICBEZXN0cm95KGdhbWVPYmplY3QpOwogICAgICAgIH0KICAgIH0KICAgIAogICAgdm9pZCBTdGFydCgpCiAgICB7CiAgICAgICAgSW5pdGlhbGl6ZVB1enpsZVN0YXRlcygpOwogICAgICAgIGlmIChmZWVkYmFja1RleHQgPT0gbnVsbCkKICAgICAgICAgICAgZmVlZGJhY2tUZXh0ID0gRmluZE9iamVjdE9mVHlwZTxGZWVkYmFja1RleHQ+KCk7CiAgICB9CiAgICAKICAgIHZvaWQgVXBkYXRlKCkKICAgIHsKICAgICAgICBDaGVja1dpbkNvbmRpdGlvbigpOwogICAgfQogICAgCiAgICB2b2lkIEluaXRpYWxpemVQdXp6bGVTdGF0ZXMoKQogICAgewogICAgICAgIHB1enpsZVN0YXRlc1siYmVhcl9leGFtaW5lZCJdID0gZmFsc2U7CiAgICAgICAgcHV6emxlU3RhdGVzWyJzY2lzc29yc191c2VkIl0gPSBmYWxzZTsKICAgICAgICBwdXp6bGVTdGF0ZXNbImRpYXJ5X3JlYWQiXSA9IGZhbHNlOwogICAgICAgIHB1enpsZVN0YXRlc1sibWlycm9yX3RydXRoIl0gPSBmYWxzZTsKICAgIH0KICAgIAogICAgcHVibGljIHZvaWQgT25QdXp6bGVDb21wbGV0ZShzdHJpbmcgcHV6emxlSWQpCiAgICB7CiAgICAgICAgaWYgKHB1enpsZVN0YXRlcy5Db250YWluc0tleShwdXp6bGVJZCkpCiAgICAgICAgewogICAgICAgICAgICBwdXp6bGVTdGF0ZXNbcHV6emxlSWRdID0gdHJ1ZTsKICAgICAgICAgICAgCiAgICAgICAgICAgIHN3aXRjaCAocHV6emxlSWQpCiAgICAgICAgICAgIHsKICAgICAgICAgICAgICAgIGNhc2UgImJlYXJfZXhhbWluZWQiOgogICAgICAgICAgICAgICAgICAgIGJlYXJFeGFtaW5lZCA9IHRydWU7CiAgICAgICAgICAgICAgICAgICAgU2hvd1BsYXllckhpbnQoIllvdSBub3RpY2UgYSBzbWFsbCB0ZWFyIGluIHRoZSB0ZWRkeSBiZWFyJ3MgYmFjay4uLiIpOwogICAgICAgICAgICAgICAgICAgIGJyZWFrOwogICAgICAgICAgICAgICAgY2FzZSAic2Npc3NvcnNfdXNlZCI6CiAgICAgICAgICAgICAgICAgICAgc2Npc3NvcnNVc2VkID0gdHJ1ZTsKICAgICAgICAgICAgICAgICAgICBTaG93UGxheWVySGludCgiVGhlIGNvbXBhcnRtZW50IG9wZW5zLCByZXZlYWxpbmcgc29tZXRoaW5nIGhpZGRlbiBpbnNpZGUuLi4iKTsKICAgICAgICAgICAgICAgICAgICBicmVhazsKICAgICAgICAgICAgICAgIGNhc2UgImRpYXJ5X3JlYWQiOgogICAgICAgICAgICAgICAgICAgIGRpYXJ5UmVhZCA9IHRydWU7CiAgICAgICAgICAgICAgICAgICAgU2hvd1BsYXllckhpbnQoIlRoZSBkaWFyeSByZXZlYWxzIGEgdHJhZ2ljIHNlY3JldC4gUGVyaGFwcyB0aGUgbWlycm9yIGhvbGRzIG1vcmUgYW5zd2Vycy4uLiIpOwogICAgICAgICAgICAgICAgICAgIGJyZWFrOwogICAgICAgICAgICAgICAgY2FzZSAibWlycm9yX3RydXRoIjoKICAgICAgICAgICAgICAgICAgICBtaXJyb3JUcnV0aFJldmVhbGVkID0gdHJ1ZTsKICAgICAgICAgICAgICAgICAgICBTaG93UGxheWVySGludCgiVGhlIHRydXRoIGhhcyBiZWVuIHJldmVhbGVkLiBUaGUgc3Bpcml0IGNhbiBmaW5hbGx5IHJlc3QuLi4iKTsKICAgICAgICAgICAgICAgICAgICBicmVhazsKICAgICAgICAgICAgfQogICAgICAgIH0KICAgIH0KICAgIAogICAgcHVibGljIHZvaWQgU2hvd1BsYXllckhpbnQoc3RyaW5nIG1lc3NhZ2UpCiAgICB7CiAgICAgICAgaWYgKGZlZWRiYWNrVGV4dCAhPSBudWxsKQogICAgICAgIHsKICAgICAgICAgICAgZmVlZGJhY2tUZXh0LkRpc3BsYXlNZXNzYWdlKG1lc3NhZ2UpOwogICAgICAgIH0KICAgIH0KICAgIAogICAgdm9pZCBDaGVja1dpbkNvbmRpdGlvbigpCiAgICB7CiAgICAgICAgaWYgKG1pcnJvclRydXRoUmV2ZWFsZWQgJiYgIWRvb3JVbmxvY2tlZCkKICAgICAgICB7CiAgICAgICAgICAgIFVubG9ja0Rvb3IoKTsKICAgICAgICB9CiAgICB9CiAgICAKICAgIHZvaWQgVW5sb2NrRG9vcigpCiAgICB7CiAgICAgICAgZG9vclVubG9ja2VkID0gdHJ1ZTsKICAgICAgICBpZiAoZG9vciAhPSBudWxsKQogICAgICAgIHsKICAgICAgICAgICAgZG9vci5TZXRBY3RpdmUoZmFsc2UpOwogICAgICAgIH0KICAgICAgICBTaG93UGxheWVySGludCgiVGhlIGRvb3IgY3JlYWtzIG9wZW4uIFlvdSBjYW4gZmluYWxseSBlc2NhcGUgdGhpcyBoYXVudGVkIHJvb20uLi4iKTsKICAgIH0KfQ==",
+        "RustyScissors.cs": "dXNpbmcgVW5pdHlFbmdpbmU7CnVzaW5nIFVuaXR5RW5naW5lLklucHV0U3lzdGVtOwoKcHVibGljIGNsYXNzIFJ1c3R5U2Npc3NvcnMgOiBNb25vQmVoYXZpb3VyCnsKICAgIFtIZWFkZXIoIlNjaXNzb3JzIFNldHRpbmdzIildCiAgICBwdWJsaWMgYm9vbCBpc1BpY2tlZFVwID0gZmFsc2U7CiAgICBwcml2YXRlIGJvb2wgaXNTZWxlY3RlZCA9IGZhbHNlOwogICAgCiAgICB2b2lkIFN0YXJ0KCkKICAgIHsKICAgICAgICAvLyBQb3NpdGlvbiByZWxhdGl2ZSB0byByb29tIGJvdW5kcwogICAgICAgIHRyYW5zZm9ybS5wb3NpdGlvbiA9IG5ldyBWZWN0b3IzKC0xLjVmLCAwLjhmLCAxZik7CiAgICAgICAgdHJhbnNmb3JtLnJvdGF0aW9uID0gUXVhdGVybmlvbi5FdWxlcigwLCAzMCwgMCk7CiAgICB9CiAgICAKICAgIHZvaWQgT25Nb3VzZURvd24oKQogICAgewogICAgICAgIGlmICghaXNQaWNrZWRVcCkKICAgICAgICB7CiAgICAgICAgICAgIFBpY2tVcCgpOwogICAgICAgIH0KICAgICAgICBlbHNlCiAgICAgICAgewogICAgICAgICAgICBpc1NlbGVjdGVkID0gIWlzU2VsZWN0ZWQ7CiAgICAgICAgICAgIERpc3BsYXlUZXh0KGlzU2VsZWN0ZWQgPyAiU2Npc3NvcnMgc2VsZWN0ZWQuIENsaWNrIG9uIHRoZSB0ZWRkeSBiZWFyIHRvIHVzZSB0aGVtLiIgOiAiU2Npc3NvcnMgZGVzZWxlY3RlZC4iKTsKICAgICAgICB9CiAgICB9CiAgICAKICAgIHZvaWQgUGlja1VwKCkKICAgIHsKICAgICAgICBpc1BpY2tlZFVwID0gdHJ1ZTsKICAgICAgICB0cmFuc2Zvcm0ubG9jYWxTY2FsZSAqPSAwLjdmOwogICAgICAgIHRyYW5zZm9ybS5wb3NpdGlvbiA9IG5ldyBWZWN0b3IzKC0zZiwgLTJmLCAwZik7IC8vIE1vdmUgdG8gaW52ZW50b3J5IGFyZWEKICAgICAgICBEaXNwbGF5VGV4dCgiWW91IHBpY2sgdXAgdGhlIHJ1c3R5IHNjaXNzb3JzLiBUaGV5IHN0aWxsIGxvb2sgc2hhcnAgZW5vdWdoIHRvIGN1dCBmYWJyaWMuIik7CiAgICB9CiAgICAKICAgIHZvaWQgVXNlT25UYXJnZXQoR2FtZU9iamVjdCB0YXJnZXQpCiAgICB7CiAgICAgICAgaWYgKHRhcmdldC5HZXRDb21wb25lbnQ8T2xkVGVkZHlCZWFyPigpICE9IG51bGwgJiYgR2FtZU1hbmFnZXIuSW5zdGFuY2U/LmJlYXJFeGFtaW5lZCA9PSB0cnVlKQogICAgICAgIHsKICAgICAgICAgICAgRGlzcGxheVRleHQoIllvdSBjYXJlZnVsbHkgY3V0IG9wZW4gdGhlIHRlYXIgaW4gdGhlIHRlZGR5IGJlYXIncyBiYWNrLi4uIik7CiAgICAgICAgICAgIEdhbWVNYW5hZ2VyLkluc3RhbmNlPy5PblB1enpsZUNvbXBsZXRlKCJzY2lzc29yc191c2VkIik7CiAgICAgICAgICAgIGlzU2VsZWN0ZWQgPSBmYWxzZTsKICAgICAgICB9CiAgICB9CiAgICAKICAgIHZvaWQgVXBkYXRlKCkKICAgIHsKICAgICAgICBpZiAoaXNTZWxlY3RlZCAmJiBNb3VzZS5jdXJyZW50Py5sZWZ0QnV0dG9uLndhc1ByZXNzZWRUaGlzRnJhbWUgPT0gdHJ1ZSkKICAgICAgICB7CiAgICAgICAgICAgIFJheSByYXkgPSBDYW1lcmEubWFpbi5TY3JlZW5Qb2ludFRvUmF5KE1vdXNlLmN1cnJlbnQucG9zaXRpb24uUmVhZFZhbHVlKCkpOwogICAgICAgICAgICBpZiAoUGh5c2ljcy5SYXljYXN0KHJheSwgb3V0IFJheWNhc3RIaXQgaGl0KSkKICAgICAgICAgICAgewogICAgICAgICAgICAgICAgVXNlT25UYXJnZXQoaGl0LmNvbGxpZGVyLmdhbWVPYmplY3QpOwogICAgICAgICAgICB9CiAgICAgICAgfQogICAgfQogICAgCiAgICB2b2lkIERpc3BsYXlUZXh0KHN0cmluZyBtZXNzYWdlKQogICAgewogICAgICAgIEdhbWVNYW5hZ2VyLkluc3RhbmNlPy5TaG93UGxheWVySGludChtZXNzYWdlKTsKICAgIH0KfQ==",
+        "DiaryPage.cs": "dXNpbmcgVW5pdHlFbmdpbmU7CnVzaW5nIFVuaXR5RW5naW5lLklucHV0U3lzdGVtOwoKcHVibGljIGNsYXNzIERpYXJ5UGFnZSA6IE1vbm9CZWhhdmlvdXIKewogICAgW0hlYWRlcigiRGlhcnkgU2V0dGluZ3MiKV0KICAgIHB1YmxpYyBib29sIGlzUmVhZCA9IGZhbHNlOwogICAgcHVibGljIGJvb2wgaW5JbnZlbnRvcnkgPSBmYWxzZTsKICAgIAogICAgdm9pZCBTdGFydCgpCiAgICB7CiAgICAgICAgLy8gUG9zaXRpb24gcmVsYXRpdmUgdG8gcGFyZW50IChPbGRUZWRkeUJlYXIpCiAgICAgICAgaWYgKHRyYW5zZm9ybS5wYXJlbnQgIT0gbnVsbCkKICAgICAgICB7CiAgICAgICAgICAgIHRyYW5zZm9ybS5sb2NhbFBvc2l0aW9uID0gVmVjdG9yMy51cCAqIDAuM2Y7CiAgICAgICAgICAgIHRyYW5zZm9ybS5sb2NhbFJvdGF0aW9uID0gUXVhdGVybmlvbi5FdWxlcig5MCwgMCwgMCk7CiAgICAgICAgfQogICAgfQogICAgCiAgICB2b2lkIE9uTW91c2VEb3duKCkKICAgIHsKICAgICAgICBpZiAoIWlzUmVhZCkKICAgICAgICB7CiAgICAgICAgICAgIFJlYWRQYWdlKCk7CiAgICAgICAgfQogICAgICAgIGVsc2UKICAgICAgICB7CiAgICAgICAgICAgIERpc3BsYXlUZXh0KCJBIGRpYXJ5IHBhZ2Ugd2l0aCBhIGNoaWxkJ3MgaGFuZHdyaXRpbmc6ICdJIGRpZG4ndCBtZWFuIHRvIGJyZWFrIGl0Li4uIE1vbW15IHdhcyBzbyBhbmdyeS4uLiBJIGhpZCBpbiBoZXJlIGJ1dCBzaGUgZm91bmQgbWUuLi4gSSdtIHNvcnJ5Li4uJyIpOwogICAgICAgIH0KICAgIH0KICAgIAogICAgdm9pZCBSZWFkUGFnZSgpCiAgICB7CiAgICAgICAgaXNSZWFkID0gdHJ1ZTsKICAgICAgICBTaG93SW5JbnZlbnRvcnkoKTsKICAgICAgICBEaXNwbGF5VGV4dCgiWW91IHJlYWQgdGhlIGRpYXJ5IHBhZ2UuIFRoZSBjaGlsZCdzIGlubm9jZW50IHdvcmRzIHJldmVhbCBhIHRyYWdpYyBzdG9yeSBvZiBhbiBhY2NpZGVudCBhbmQgaXRzIHRlcnJpYmxlIGNvbnNlcXVlbmNlcy4uLiIpOwogICAgICAgIEdhbWVNYW5hZ2VyLkluc3RhbmNlPy5PblB1enpsZUNvbXBsZXRlKCJkaWFyeV9yZWFkIik7CiAgICB9CiAgICAKICAgIHZvaWQgU2hvd0luSW52ZW50b3J5KCkKICAgIHsKICAgICAgICBpbkludmVudG9yeSA9IHRydWU7CiAgICAgICAgdHJhbnNmb3JtLlNldFBhcmVudChudWxsKTsKICAgICAgICB0cmFuc2Zvcm0ucG9zaXRpb24gPSBuZXcgVmVjdG9yMygtMi41ZiwgLTJmLCAwZik7CiAgICAgICAgdHJhbnNmb3JtLnJvdGF0aW9uID0gUXVhdGVybmlvbi5FdWxlcigwLCAwLCAwKTsKICAgICAgICB0cmFuc2Zvcm0ubG9jYWxTY2FsZSA9IFZlY3RvcjMub25lICogMC41ZjsKICAgIH0KICAgIAogICAgdm9pZCBEaXNwbGF5VGV4dChzdHJpbmcgbWVzc2FnZSkKICAgIHsKICAgICAgICBHYW1lTWFuYWdlci5JbnN0YW5jZT8uU2hvd1BsYXllckhpbnQobWVzc2FnZSk7CiAgICB9Cn0=",
+        "CrackedMirror.cs": "dXNpbmcgVW5pdHlFbmdpbmU7CnVzaW5nIFVuaXR5RW5naW5lLklucHV0U3lzdGVtOwoKcHVibGljIGNsYXNzIENyYWNrZWRNaXJyb3IgOiBNb25vQmVoYXZpb3VyCnsKICAgIFtIZWFkZXIoIk1pcnJvciBTZXR0aW5ncyIpXQogICAgcHVibGljIGJvb2wgaXNFeGFtaW5lZCA9IGZhbHNlOwogICAgCiAgICB2b2lkIFN0YXJ0KCkKICAgIHsKICAgICAgICAvLyBQb3NpdGlvbiByZWxhdGl2ZSB0byByb29tIGJvdW5kcwogICAgICAgIHRyYW5zZm9ybS5wb3NpdGlvbiA9IG5ldyBWZWN0b3IzKC0yZiwgMS41ZiwgLTNmKTsKICAgICAgICB0cmFuc2Zvcm0ucm90YXRpb24gPSBRdWF0ZXJuaW9uLkV1bGVyKDAsIDAsIDApOwogICAgfQogICAgCiAgICB2b2lkIE9uTW91c2VEb3duKCkKICAgIHsKICAgICAgICBpZiAoR2FtZU1hbmFnZXIuSW5zdGFuY2U/LmRpYXJ5UmVhZCA9PSB0cnVlKQogICAgICAgIHsKICAgICAgICAgICAgUmV2ZWFsVHJ1dGgoKTsKICAgICAgICB9CiAgICAgICAgZWxzZQogICAgICAgIHsKICAgICAgICAgICAgU2hvd1JlZmxlY3Rpb24oKTsKICAgICAgICB9CiAgICB9CiAgICAKICAgIHZvaWQgU2hvd1JlZmxlY3Rpb24oKQogICAgewogICAgICAgIERpc3BsYXlUZXh0KCJUaGUgY3JhY2tlZCBtaXJyb3Igc2hvd3MgYSBkaXN0b3J0ZWQgcmVmbGVjdGlvbi4gU29tZXRoaW5nIGZlZWxzIHdyb25nIGFib3V0IHRoaXMgcGxhY2UuLi4iKTsKICAgICAgICBpc0V4YW1pbmVkID0gdHJ1ZTsKICAgIH0KICAgIAogICAgdm9pZCBSZXZlYWxUcnV0aCgpCiAgICB7CiAgICAgICAgRGlzcGxheVRleHQoIkFzIHlvdSBob2xkIHRoZSBkaWFyeSBuZWFyIHRoZSBtaXJyb3IsIGdob3N0bHkgaW1hZ2VzIGFwcGVhciBpbiB0aGUgY3JhY2tzLi4uIEEgY2hpbGQncyBmaW5hbCBtb21lbnRzLCBhIHRlcnJpYmxlIGFjY2lkZW50LCBhbmQgeWVhcnMgb2YgZ3VpbHQuIFRoZSBzcGlyaXQgZmluYWxseSBmaW5kcyBwZWFjZSBrbm93aW5nIHRoZSB0cnV0aCBoYXMgYmVlbiBkaXNjb3ZlcmVkLiIpOwogICAgICAgIEdhbWVNYW5hZ2VyLkluc3RhbmNlPy5PblB1enpsZUNvbXBsZXRlKCJtaXJyb3JfdHJ1dGgiKTsKICAgIH0KICAgIAogICAgdm9pZCBEaXNwbGF5VGV4dChzdHJpbmcgbWVzc2FnZSkKICAgIHsKICAgICAgICBHYW1lTWFuYWdlci5JbnN0YW5jZT8uU2hvd1BsYXllckhpbnQobWVzc2FnZSk7CiAgICB9Cn0=",
+        "FeedbackText.cs": "dXNpbmcgVW5pdHlFbmdpbmU7CnVzaW5nIFN5c3RlbS5Db2xsZWN0aW9uczsKCnB1YmxpYyBjbGFzcyBGZWVkYmFja1RleHQgOiBNb25vQmVoYXZpb3VyCnsKICAgIFtIZWFkZXIoIlRleHQgU2V0dGluZ3MiKV0KICAgIHB1YmxpYyBUZXh0TWVzaCB0ZXh0TWVzaDsKICAgIHB1YmxpYyBmbG9hdCBkaXNwbGF5RHVyYXRpb24gPSAzZjsKICAgIAogICAgdm9pZCBTdGFydCgpCiAgICB7CiAgICAgICAgaWYgKHRleHRNZXNoID09IG51bGwpCiAgICAgICAgICAgIHRleHRNZXNoID0gR2V0Q29tcG9uZW50PFRleHRNZXNoPigpOwogICAgICAgIAogICAgICAgIGlmICh0ZXh0TWVzaCA9PSBudWxsKQogICAgICAgIHsKICAgICAgICAgICAgR2FtZU9iamVjdCB0ZXh0T2JqID0gbmV3IEdhbWVPYmplY3QoIkZlZWRiYWNrVGV4dE1lc2giKTsKICAgICAgICAgICAgdGV4dE9iai50cmFuc2Zvcm0uU2V0UGFyZW50KHRyYW5zZm9ybSk7CiAgICAgICAgICAgIHRleHRNZXNoID0gdGV4dE9iai5BZGRDb21wb25lbnQ8VGV4dE1lc2g+KCk7CiAgICAgICAgICAgIHRleHRNZXNoLmZvbnRTaXplID0gMjA7CiAgICAgICAgICAgIHRleHRNZXNoLmNvbG9yID0gQ29sb3Iud2hpdGU7CiAgICAgICAgICAgIHRleHRNZXNoLmFuY2hvciA9IFRleHRBbmNob3IuTWlkZGxlQ2VudGVyOwogICAgICAgIH0KICAgICAgICAKICAgICAgICAvLyBQb3NpdGlvbiBpbiBVSSBzcGFjZQogICAgICAgIHRyYW5zZm9ybS5wb3NpdGlvbiA9IG5ldyBWZWN0b3IzKDBmLCAtM2YsIDBmKTsKICAgICAgICBDbGVhck1lc3NhZ2UoKTsKICAgIH0KICAgIAogICAgcHVibGljIHZvaWQgRGlzcGxheU1lc3NhZ2Uoc3RyaW5nIHRleHQpCiAgICB7CiAgICAgICAgaWYgKHRleHRNZXNoICE9IG51bGwpCiAgICAgICAgewogICAgICAgICAgICB0ZXh0TWVzaC50ZXh0ID0gdGV4dDsKICAgICAgICAgICAgU3RvcEFsbENvcm91dGluZXMoKTsKICAgICAgICAgICAgU3RhcnRDb3JvdXRpbmUoQ2xlYXJBZnRlckRlbGF5KCkpOwogICAgICAgIH0KICAgIH0KICAgIAogICAgcHVibGljIHZvaWQgQ2xlYXJNZXNzYWdlKCkKICAgIHsKICAgICAgICBpZiAodGV4dE1lc2ggIT0gbnVsbCkKICAgICAgICB7CiAgICAgICAgICAgIHRleHRNZXNoLnRleHQgPSAiIjsKICAgICAgICB9CiAgICB9CiAgICAKICAgIHB1YmxpYyB2b2lkIFNldFRleHRDb2xvcihDb2xvciBjb2xvcikKICAgIHsKICAgICAgICBpZiAodGV4dE1lc2ggIT0gbnVsbCkKICAgICAgICB7CiAgICAgICAgICAgIHRleHRNZXNoLmNvbG9yID0gY29sb3I7CiAgICAgICAgfQogICAgfQogICAgCiAgICBJRW51bWVyYXRvciBDbGVhckFmdGVyRGVsYXkoKQogICAgewogICAgICAgIHlpZWxkIHJldHVybiBuZXcgV2FpdEZvclNlY29uZHMoZGlzcGxheUR1cmF0aW9uKTsKICAgICAgICBDbGVhck1lc3NhZ2UoKTsKICAgIH0KfQ=="
+    },
+    "model_tracking": {
+        "failed_models": {
+            "mirror": "error-preview-c85390a6-0f64-4758-b94b-1e6b42420de3",
+            "teddy bear": "error-preview-473d6903-6ec9-46e0-bbb7-dd8a4c36afa0",
+            "scissors": "error-preview-2f5d1721-d20e-418f-bdfc-991faadd5dca",
+            "diary": "error-preview-76e47311-705c-4cca-8624-0c74fe394aed",
+            "childhood": "error-preview-3f7fb6b4-b6ef-4752-a1d0-16f49440b611"
+        }
+    },
+    "success": true,
+    "timestamp": "1749526588052"
+}

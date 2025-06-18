@@ -1,0 +1,140 @@
+{
+    "uuid": "user-12345-session-67890",
+    "ruid": "room_efc6ed88160f473f",
+    "theme": "testMap03",
+    "difficulty": "easy",
+    "keywords": [
+        "test",
+        "sword",
+        "puzzle"
+    ],
+    "room_prefab": "https://github.com/BangTalBoyBand/Claude_Checking_Room_List/blob/main/testMap03.prefab",
+    "scenario": {
+        "scenario_data": {
+            "theme": "testMap03",
+            "difficulty": "easy",
+            "description": "A mysterious test chamber containing ancient artifacts and puzzles. Players must discover the power of an enchanted sword through simple interactions and straightforward puzzle solving.",
+            "escape_condition": "Activate the ancient sword by completing the ritual sequence and unlock the chamber exit",
+            "puzzle_flow": "Find the ritual book → Read instructions → Collect crystal orb → Place orb in pedestal → Take the empowered sword → Insert sword into door lock"
+        },
+        "object_instructions": [
+            {
+                "name": "GameManager",
+                "type": "game_manager",
+                "functional_description": "Singleton pattern manager with registeredObjects Dictionary<string, GameObject>, puzzleStates Dictionary<string, bool>, and inventory Dictionary<string, int>. Handles global state validation, object registration, puzzle completion monitoring, and escape condition checking."
+            },
+            {
+                "name": "RitualBookstand",
+                "type": "interactive_object",
+                "visual_description": "An ornate wooden bookstand holding an ancient leather-bound tome with mystical symbols",
+                "interaction_method": "left_click",
+                "functional_description": "Readable book that reveals the ritual instructions. Updates GameManager puzzleStates['book_read'] = true when clicked. Contains step-by-step guidance for the sword activation ritual.",
+                "placement_suggestion": "Near the entrance, easily visible to guide players",
+                "puzzle_role": "Tutorial and instruction provider for the main puzzle sequence",
+                "dependencies": "None - starting point",
+                "success_outcome": "Displays ritual instructions and marks book as read in GameManager",
+                "failure_feedback": "책이 너무 오래되어 읽기 어렵습니다.",
+                "hint_messages": [
+                    "고대의 지식이 담긴 책인 것 같습니다.",
+                    "책을 클릭하여 내용을 확인해보세요.",
+                    "의식의 순서가 적혀있을 것입니다.",
+                    "첫 번째 단서를 찾아보세요.",
+                    "책장을 넘겨 자세히 읽어보세요."
+                ]
+            },
+            {
+                "name": "CrystalOrb",
+                "type": "interactive_object",
+                "visual_description": "A glowing blue crystal sphere resting on a small stone altar",
+                "interaction_method": "left_click",
+                "functional_description": "Collectible item that adds to GameManager inventory['crystal_orb'] = 1 when clicked. Disappears after collection and enables pedestal interaction.",
+                "placement_suggestion": "On a side altar or shelf, moderately hidden but discoverable",
+                "puzzle_role": "Key component required for the ritual sequence",
+                "dependencies": "book_read state should be true for optimal flow",
+                "success_outcome": "Adds crystal orb to inventory and removes from scene",
+                "failure_feedback": "수정구가 손에서 미끄러집니다.",
+                "hint_messages": [
+                    "신비로운 에너지가 느껴집니다.",
+                    "수정구를 가져가야 할 것 같습니다.",
+                    "의식에 필요한 도구인 것 같습니다.",
+                    "클릭하여 수집하세요.",
+                    "푸른 빛이 아름답게 빛납니다."
+                ]
+            },
+            {
+                "name": "RitualPedestal",
+                "type": "interactive_object",
+                "visual_description": "A circular stone pedestal with intricate carved runes and a spherical indentation at the top",
+                "interaction_method": "left_click",
+                "functional_description": "Accepts crystal orb from inventory. Checks GameManager inventory['crystal_orb'] >= 1, then removes orb and sets puzzleStates['pedestal_activated'] = true. Enables sword interaction.",
+                "placement_suggestion": "Center of the room, prominent position",
+                "puzzle_role": "Ritual activation point that processes the crystal orb",
+                "dependencies": "Requires crystal_orb in inventory",
+                "success_outcome": "Consumes crystal orb and activates the ritual, enabling sword collection",
+                "failure_feedback": "받침대에 무언가를 올려놓아야 할 것 같습니다.",
+                "hint_messages": [
+                    "받침대에 구멍이 있습니다.",
+                    "수정구를 올려놓는 곳인 것 같습니다.",
+                    "의식을 시작할 준비가 되었습니다.",
+                    "수정구가 필요합니다.",
+                    "고대의 마법진이 새겨져 있습니다."
+                ]
+            },
+            {
+                "name": "EnchantedSword",
+                "type": "interactive_object",
+                "visual_description": "A magnificent silver sword embedded in a stone block, with ornate crossguard and leather-wrapped hilt",
+                "interaction_method": "left_click",
+                "functional_description": "Legendary sword that can be collected after pedestal activation. Checks GameManager puzzleStates['pedestal_activated'] == true, then adds to inventory['enchanted_sword'] = 1 and enables door interaction.",
+                "placement_suggestion": "Opposite side of the room from entrance, dramatic placement",
+                "puzzle_role": "Final key item needed to unlock the escape route",
+                "dependencies": "Requires pedestal_activated state to be true",
+                "success_outcome": "Adds enchanted sword to inventory and enables door unlock",
+                "failure_feedback": "검이 돌에 단단히 박혀있어 움직이지 않습니다.",
+                "hint_messages": [
+                    "전설의 검이 돌에 박혀있습니다.",
+                    "의식을 완료해야 뽑을 수 있을 것 같습니다.",
+                    "마법의 힘이 필요합니다.",
+                    "받침대의 의식을 먼저 완료하세요.",
+                    "검에서 신비로운 기운이 느껴집니다."
+                ]
+            },
+            {
+                "name": "ExitDoorLock",
+                "type": "interactive_object",
+                "visual_description": "A heavy wooden door with an ornate metal lock featuring a sword-shaped keyhole",
+                "interaction_method": "left_click",
+                "functional_description": "Final puzzle element that checks for GameManager inventory['enchanted_sword'] >= 1. When sword is used, sets puzzleStates['door_unlocked'] = true and triggers escape completion.",
+                "placement_suggestion": "At the designated exit point of the room",
+                "puzzle_role": "Final barrier and escape mechanism",
+                "dependencies": "Requires enchanted_sword in inventory",
+                "success_outcome": "Unlocks the door and completes the escape sequence",
+                "failure_feedback": "문이 단단히 잠겨있습니다. 특별한 열쇠가 필요할 것 같습니다.",
+                "hint_messages": [
+                    "검 모양의 열쇠구멍이 있습니다.",
+                    "마법의 검이 필요합니다.",
+                    "출구까지 거의 다 왔습니다.",
+                    "전설의 검으로 문을 열어보세요.",
+                    "자물쇠가 검의 형태를 하고 있습니다."
+                ]
+            }
+        ]
+    },
+    "scripts": {
+        "CrystalOrb.cs": "dXNpbmcgVW5pdHlFbmdpbmU7IHVzaW5nIFVuaXR5RW5naW5lLklucHV0U3lzdGVtOyB1c2luZyBTeXN0ZW0uQ29sbGVjdGlvbnM7IHVzaW5nIFN5c3RlbS5Db2xsZWN0aW9ucy5HZW5lcmljOwpwdWJsaWMgY2xhc3MgQ3J5c3RhbE9yYiA6IE1vbm9CZWhhdmlvdXIgeyBwcml2YXRlIHN0cmluZ1tdIHJhbmRvbUhpbnRzID0geyLsi6DruYTroZzsmrQg7JeQ64SI7KeA6rCAIOuKkOq7tOynkeuLiOuLpC4iLCAi7IiY7KCV6rWs66W8IOqwgOyguOqwgOyVvCDtlaAg6rKDIOqwmeyKteuLiOuLpC4iLCAi7J2Y7Iud7JeQIO2VhOyalO2VnCDrj4Tqtazsnbgg6rKDIOqwmeyKteuLiOuLpC4iLCAi7YG066at7ZWY7JesIOyImOynke2VmOyEuOyalC4iLCAi7ZG466W4IOu5m+ydtCDslYTrpoTri7Xqsowg67mb64Kp64uI64ukLiJ9OyB2b2lkIFN0YXJ0KCkgeyBHYW1lTWFuYWdlci5JbnN0YW5jZS5SZWdpc3Rlck9iamVjdCgiQ3J5c3RhbE9yYiIsIGdhbWVPYmplY3QpOyB9IHZvaWQgVXBkYXRlKCkgeyBpZiAoTW91c2UuY3VycmVudC5sZWZ0QnV0dG9uLndhc1ByZXNzZWRUaGlzRnJhbWUpIHsgdmFyIHJheSA9IENhbWVyYS5tYWluLlNjcmVlblBvaW50VG9SYXkoTW91c2UuY3VycmVudC5wb3NpdGlvbi5SZWFkVmFsdWUoKSk7IGlmIChQaHlzaWNzLlJheWNhc3QocmF5LCBvdXQgUmF5Y2FzdEhpdCBoaXQpICYmIGhpdC5jb2xsaWRlci5nYW1lT2JqZWN0ID09IGdhbWVPYmplY3QpIHsgT25MZWZ0Q2xpY2soKTsgfSB9IGlmIChLZXlib2FyZC5jdXJyZW50LmhLZXkud2FzUHJlc3NlZFRoaXNGcmFtZSAmJiBHYW1lTWFuYWdlci5JbnN0YW5jZS5Jc09iamVjdFNlbGVjdGVkKGdhbWVPYmplY3QpKSB7IEdhbWVNYW5hZ2VyLkluc3RhbmNlLlNob3dSYW5kb21IaW50KHJhbmRvbUhpbnRzKTsgfSB9IHZvaWQgT25MZWZ0Q2xpY2soKSB7IEdhbWVNYW5hZ2VyLkluc3RhbmNlLlNldFNlbGVjdGVkT2JqZWN0KGdhbWVPYmplY3QpOyBpZiAoR2FtZU1hbmFnZXIuSW5zdGFuY2UuSGFzSW52ZW50b3J5SXRlbSgiY3J5c3RhbF9vcmIiLCAxKSkgeyBEZWJ1Zy5Mb2coIuydtOuvuCDsiJjsoJXqtazrpbwg6rCA7KeA6rOgIOyeiOyKteuLiOuLpC4iKTsgcmV0dXJuOyB9IEdhbWVNYW5hZ2VyLkluc3RhbmNlLkFkZEludmVudG9yeUl0ZW0oImNyeXN0YWxfb3JiIiwgMSk7IERlYnVnLkxvZygi7Iug67mE66Gc7Jq0IOyImOygleq1rOulvCDtmo3rk53tlojsirXri4jri6QuIO2RuOuluCDruZvsnbQg7IaQ7JWI7JeQ7IScIOunpeuPme2VqeuLiOuLpC4iKTsgZ2FtZU9iamVjdC5TZXRBY3RpdmUoZmFsc2UpOyB9IHB1YmxpYyBzdHJpbmcgR2V0VXNhZ2VJbnN0cnVjdGlvbnMoKSB7IHJldHVybiAi7YG066at7ZWY7JesIOyLoOu5hOuhnOyatCDsiJjsoJXqtazrpbwg7IiY7KeR7ZWgIOyImCDsnojsirXri4jri6QuIjsgfSB9",
+        "EnchantedSword.cs": "dXNpbmcgVW5pdHlFbmdpbmU7IHVzaW5nIFVuaXR5RW5naW5lLklucHV0U3lzdGVtOyB1c2luZyBTeXN0ZW0uQ29sbGVjdGlvbnM7IHVzaW5nIFN5c3RlbS5Db2xsZWN0aW9ucy5HZW5lcmljOwpwdWJsaWMgY2xhc3MgRW5jaGFudGVkU3dvcmQgOiBNb25vQmVoYXZpb3VyIHsgcHJpdmF0ZSBzdHJpbmdbXSByYW5kb21IaW50cyA9IHsi7KCE7ISk7J2YIOqygOydtCDrj4zsl5Ag67CV7ZiA7J6I7Iq164uI64ukLiIsICLsnZjsi53snYQg7JmE66OM7ZW07JW8IOu9keydhCDsiJgg7J6I7J2EIOqygyDqsJnsirXri4jri6QuIiwgIuuniOuyleydmCDtnpjsnbQg7ZWE7JqU7ZWp64uI64ukLiIsICLrsJvsuajrjIDsnZgg7J2Y7Iud7J2EIOuovOyggCDsmYTro4ztlZjshLjsmpQuIiwgIuqygOyXkOyEnCDsi6DruYTroZzsmrQg6riw7Jq07J20IOuKkOq7tOynkeuLiOuLpC4ifTsgdm9pZCBTdGFydCgpIHsgR2FtZU1hbmFnZXIuSW5zdGFuY2UuUmVnaXN0ZXJPYmplY3QoIkVuY2hhbnRlZFN3b3JkIiwgZ2FtZU9iamVjdCk7IH0gdm9pZCBVcGRhdGUoKSB7IGlmIChNb3VzZS5jdXJyZW50LmxlZnRCdXR0b24ud2FzUHJlc3NlZFRoaXNGcmFtZSkgeyB2YXIgcmF5ID0gQ2FtZXJhLm1haW4uU2NyZWVuUG9pbnRUb1JheShNb3VzZS5jdXJyZW50LnBvc2l0aW9uLlJlYWRWYWx1ZSgpKTsgaWYgKFBoeXNpY3MuUmF5Y2FzdChyYXksIG91dCBSYXljYXN0SGl0IGhpdCkgJiYgaGl0LmNvbGxpZGVyLmdhbWVPYmplY3QgPT0gZ2FtZU9iamVjdCkgeyBPbkxlZnRDbGljaygpOyB9IH0gaWYgKEtleWJvYXJkLmN1cnJlbnQuaEtleS53YXNQcmVzc2VkVGhpc0ZyYW1lICYmIEdhbWVNYW5hZ2VyLkluc3RhbmNlLklzT2JqZWN0U2VsZWN0ZWQoZ2FtZU9iamVjdCkpIHsgR2FtZU1hbmFnZXIuSW5zdGFuY2UuU2hvd1JhbmRvbUhpbnQocmFuZG9tSGludHMpOyB9IH0gdm9pZCBPbkxlZnRDbGljaygpIHsgR2FtZU1hbmFnZXIuSW5zdGFuY2UuU2V0U2VsZWN0ZWRPYmplY3QoZ2FtZU9iamVjdCk7IGlmIChHYW1lTWFuYWdlci5JbnN0YW5jZS5IYXNJbnZlbnRvcnlJdGVtKCJlbmNoYW50ZWRfc3dvcmQiLCAxKSkgeyBEZWJ1Zy5Mb2coIuydtOuvuCDsoITshKTsnZgg6rKA7J2EIOqwgOyngOqzoCDsnojsirXri4jri6QuIik7IHJldHVybjsgfSBpZiAoIUdhbWVNYW5hZ2VyLkluc3RhbmNlLkdldFB1enpsZVN0YXRlKCJwZWRlc3RhbF9hY3RpdmF0ZWQiKSkgeyBEZWJ1Zy5Mb2coIuqygOydtCDrj4zsl5Ag64uo64uo7Z6IIOuwle2YgOyeiOyWtCDsm4Dsp4HsnbTsp4Ag7JWK7Iq164uI64ukLiIpOyByZXR1cm47IH0gR2FtZU1hbmFnZXIuSW5zdGFuY2UuQWRkSW52ZW50b3J5SXRlbSgiZW5jaGFudGVkX3N3b3JkIiwgMSk7IERlYnVnLkxvZygi7J2Y7Iud7J2YIO2emOycvOuhnCDsoITshKTsnZgg6rKA7J2EIOu9keyVmOyKteuLiOuLpCEg6rKA7J20IOyLoOu5hOuhnOyatCDruZvsnLzroZwg67mb64Kp64uI64ukLiIpOyB9IHB1YmxpYyBzdHJpbmcgR2V0VXNhZ2VJbnN0cnVjdGlvbnMoKSB7IHJldHVybiAi7J2Y7IudIOyZhOujjCDtm4Qg7YG066at7ZWY7JesIOyghOyEpOydmCDqsoDsnYQg7ZqN65Od7ZWgIOyImCDsnojsirXri4jri6QuIjsgfSB9",
+        "RitualBookstand.cs": "dXNpbmcgVW5pdHlFbmdpbmU7IHVzaW5nIFVuaXR5RW5naW5lLklucHV0U3lzdGVtOyB1c2luZyBTeXN0ZW0uQ29sbGVjdGlvbnM7IHVzaW5nIFN5c3RlbS5Db2xsZWN0aW9ucy5HZW5lcmljOwpwdWJsaWMgY2xhc3MgUml0dWFsQm9va3N0YW5kIDogTW9ub0JlaGF2aW91ciB7IHByaXZhdGUgc3RyaW5nW10gcmFuZG9tSGludHMgPSB7IuqzoOuMgOydmCDsp4Dsi53snbQg64u06ri0IOyxheyduCDqsoMg6rCZ7Iq164uI64ukLiIsICLssYXsnYQg7YG066at7ZWY7JesIOuCtOyaqeydhCDtmZXsnbjtlbTrs7TshLjsmpQuIiwgIuydmOyLneydmCDsiJzshJzqsIAg7KCB7ZiA7J6I7J2EIOqyg+yeheuLiOuLpC4iLCAi7LKrIOuyiOynuCDri6jshJzrpbwg7LC+7JWE67O07IS47JqULiIsICLssYXsnqXsnYQg64SY6rKoIOyekOyEuO2eiCDsnb3slrTrs7TshLjsmpQuIn07IHZvaWQgU3RhcnQoKSB7IEdhbWVNYW5hZ2VyLkluc3RhbmNlLlJlZ2lzdGVyT2JqZWN0KCJSaXR1YWxCb29rc3RhbmQiLCBnYW1lT2JqZWN0KTsgfSB2b2lkIFVwZGF0ZSgpIHsgaWYgKE1vdXNlLmN1cnJlbnQubGVmdEJ1dHRvbi53YXNQcmVzc2VkVGhpc0ZyYW1lKSB7IHZhciByYXkgPSBDYW1lcmEubWFpbi5TY3JlZW5Qb2ludFRvUmF5KE1vdXNlLmN1cnJlbnQucG9zaXRpb24uUmVhZFZhbHVlKCkpOyBpZiAoUGh5c2ljcy5SYXljYXN0KHJheSwgb3V0IFJheWNhc3RIaXQgaGl0KSAmJiBoaXQuY29sbGlkZXIuZ2FtZU9iamVjdCA9PSBnYW1lT2JqZWN0KSB7IE9uTGVmdENsaWNrKCk7IH0gfSBpZiAoS2V5Ym9hcmQuY3VycmVudC5oS2V5Lndhc1ByZXNzZWRUaGlzRnJhbWUgJiYgR2FtZU1hbmFnZXIuSW5zdGFuY2UuSXNPYmplY3RTZWxlY3RlZChnYW1lT2JqZWN0KSkgeyBHYW1lTWFuYWdlci5JbnN0YW5jZS5TaG93UmFuZG9tSGludChyYW5kb21IaW50cyk7IH0gfSB2b2lkIE9uTGVmdENsaWNrKCkgeyBHYW1lTWFuYWdlci5JbnN0YW5jZS5TZXRTZWxlY3RlZE9iamVjdChnYW1lT2JqZWN0KTsgaWYgKCFHYW1lTWFuYWdlci5JbnN0YW5jZS5HZXRQdXp6bGVTdGF0ZSgiYm9va19yZWFkIikpIHsgR2FtZU1hbmFnZXIuSW5zdGFuY2UuU2V0UHV6emxlU3RhdGUoImJvb2tfcmVhZCIsIHRydWUpOyBEZWJ1Zy5Mb2coIuqzoOuMgCDsnZjsi53shJzrpbwg7J297JeI7Iq164uI64ukLiAn7IiY7KCV6rWs66W8IOuwm+y5qOuMgOyXkCDsmKzroKTrhpPqs6Ag7KCE7ISk7J2YIOqygOydhCDrvZHslYQg66y47J2EIOyXtOyWtOudvCfrnbzqs6Ag7KCB7ZiA7J6I7Iq164uI64ukLiIpOyB9IGVsc2UgeyBEZWJ1Zy5Mb2coIuydtOuvuCDsnZjsi53shJzsnZgg64K07Jqp7J2EIOuqqOuRkCDsnb3sl4jsirXri4jri6QuIik7IH0gfSBwdWJsaWMgc3RyaW5nIEdldFVzYWdlSW5zdHJ1Y3Rpb25zKCkgeyByZXR1cm4gIu2BtOumre2VmOyXrCDqs6DrjIAg7J2Y7Iud7ISc7J2YIOuCtOyaqeydhCDsnb3snYQg7IiYIOyeiOyKteuLiOuLpC4iOyB9IH0=",
+        "GameManager.cs": "dXNpbmcgVW5pdHlFbmdpbmU7IHVzaW5nIFVuaXR5RW5naW5lLklucHV0U3lzdGVtOyB1c2luZyBTeXN0ZW0uQ29sbGVjdGlvbnM7IHVzaW5nIFN5c3RlbS5Db2xsZWN0aW9ucy5HZW5lcmljOwpwdWJsaWMgY2xhc3MgR2FtZU1hbmFnZXIgOiBNb25vQmVoYXZpb3VyIHsgcHVibGljIHN0YXRpYyBHYW1lTWFuYWdlciBJbnN0YW5jZTsgcHVibGljIGJvb2wgcm9vbV9jbGVhciA9IGZhbHNlOyBwdWJsaWMgRGljdGlvbmFyeTxzdHJpbmcsIGJvb2w+IHB1enpsZVN0YXRlcyA9IG5ldyBEaWN0aW9uYXJ5PHN0cmluZywgYm9vbD4oKTsgcHVibGljIERpY3Rpb25hcnk8c3RyaW5nLCBHYW1lT2JqZWN0PiByZWdpc3RlcmVkT2JqZWN0cyA9IG5ldyBEaWN0aW9uYXJ5PHN0cmluZywgR2FtZU9iamVjdD4oKTsgcHVibGljIERpY3Rpb25hcnk8c3RyaW5nLCBpbnQ+IGludmVudG9yeVF1YW50aXR5ID0gbmV3IERpY3Rpb25hcnk8c3RyaW5nLCBpbnQ+KCk7IHB1YmxpYyBEaWN0aW9uYXJ5PHN0cmluZywgYm9vbD4gaW52ZW50b3J5Qm9vbCA9IG5ldyBEaWN0aW9uYXJ5PHN0cmluZywgYm9vbD4oKTsgcHVibGljIEdhbWVPYmplY3QgY3VycmVudFNlbGVjdGVkT2JqZWN0ID0gbnVsbDsgdm9pZCBBd2FrZSgpIHsgaWYgKEluc3RhbmNlID09IG51bGwpIHsgSW5zdGFuY2UgPSB0aGlzOyBEb250RGVzdHJveU9uTG9hZChnYW1lT2JqZWN0KTsgfSBlbHNlIHsgRGVzdHJveShnYW1lT2JqZWN0KTsgfSB9IHZvaWQgU3RhcnQoKSB7IHB1enpsZVN0YXRlc1siYm9va19yZWFkIl0gPSBmYWxzZTsgcHV6emxlU3RhdGVzWyJwZWRlc3RhbF9hY3RpdmF0ZWQiXSA9IGZhbHNlOyBwdXp6bGVTdGF0ZXNbImRvb3JfdW5sb2NrZWQiXSA9IGZhbHNlOyBpbnZlbnRvcnlRdWFudGl0eVsiY3J5c3RhbF9vcmIiXSA9IDA7IGludmVudG9yeVF1YW50aXR5WyJlbmNoYW50ZWRfc3dvcmQiXSA9IDA7IH0gcHVibGljIHZvaWQgU2hvd1BsYXllckhpbnQoc3RyaW5nIGhpbnQpIHsgRGVidWcuTG9nKCQi7Z6M7Yq4OiB7aGludH0iKTsgfSBwdWJsaWMgdm9pZCBTaG93UmFuZG9tSGludChzdHJpbmdbXSBoaW50cykgeyBpZiAoaGludHMuTGVuZ3RoID4gMCkgU2hvd1BsYXllckhpbnQoaGludHNbUmFuZG9tLlJhbmdlKDAsIGhpbnRzLkxlbmd0aCldKTsgfSBwdWJsaWMgdm9pZCBSZWdpc3Rlck9iamVjdChzdHJpbmcga2V5LCBHYW1lT2JqZWN0IG9iaikgeyByZWdpc3RlcmVkT2JqZWN0c1trZXldID0gb2JqOyB9IHB1YmxpYyBib29sIEdldFB1enpsZVN0YXRlKHN0cmluZyBrZXkpIHsgcmV0dXJuIHB1enpsZVN0YXRlcy5Db250YWluc0tleShrZXkpID8gcHV6emxlU3RhdGVzW2tleV0gOiBmYWxzZTsgfSBwdWJsaWMgdm9pZCBTZXRQdXp6bGVTdGF0ZShzdHJpbmcga2V5LCBib29sIHZhbHVlKSB7IHB1enpsZVN0YXRlc1trZXldID0gdmFsdWU7IENoZWNrVmljdG9yeUNvbmRpdGlvbigpOyB9IHB1YmxpYyB2b2lkIENoZWNrVmljdG9yeUNvbmRpdGlvbigpIHsgaWYgKHB1enpsZVN0YXRlc1siZG9vcl91bmxvY2tlZCJdKSB7IHJvb21fY2xlYXIgPSB0cnVlOyBEZWJ1Zy5Mb2coIuy2le2VmO2VqeuLiOuLpCEg67Cp7J2EIO2DiOy2nO2WiOyKteuLiOuLpCEiKTsgfSB9IHB1YmxpYyBib29sIEhhc0ludmVudG9yeUl0ZW0oc3RyaW5nIGl0ZW0sIGludCBxdWFudGl0eSA9IDEpIHsgcmV0dXJuIGludmVudG9yeVF1YW50aXR5LkNvbnRhaW5zS2V5KGl0ZW0pICYmIGludmVudG9yeVF1YW50aXR5W2l0ZW1dID49IHF1YW50aXR5OyB9IHB1YmxpYyB2b2lkIEFkZEludmVudG9yeUl0ZW0oc3RyaW5nIGl0ZW0sIGludCBxdWFudGl0eSA9IDEpIHsgaWYgKCFpbnZlbnRvcnlRdWFudGl0eS5Db250YWluc0tleShpdGVtKSkgaW52ZW50b3J5UXVhbnRpdHlbaXRlbV0gPSAwOyBpbnZlbnRvcnlRdWFudGl0eVtpdGVtXSArPSBxdWFudGl0eTsgRGVidWcuTG9nKCQie2l0ZW197J2EKOulvCkge3F1YW50aXR5feqwnCDtmo3rk53tlojsirXri4jri6QuIik7IH0gcHVibGljIHZvaWQgQ29uc3VtZUludmVudG9yeUl0ZW0oc3RyaW5nIGl0ZW0sIGludCBxdWFudGl0eSA9IDEpIHsgaWYgKEhhc0ludmVudG9yeUl0ZW0oaXRlbSwgcXVhbnRpdHkpKSB7IGludmVudG9yeVF1YW50aXR5W2l0ZW1dIC09IHF1YW50aXR5OyBEZWJ1Zy5Mb2coJCJ7aXRlbX3snYQo66W8KSB7cXVhbnRpdHl96rCcIOyCrOyaqe2WiOyKteuLiOuLpC4iKTsgfSB9IHB1YmxpYyBib29sIFZhbGlkYXRlRGVwZW5kZW5jaWVzKHN0cmluZ1tdIGRlcGVuZGVuY2llcykgeyBmb3JlYWNoICh2YXIgZGVwIGluIGRlcGVuZGVuY2llcykgeyBpZiAoIUdldFB1enpsZVN0YXRlKGRlcCkpIHJldHVybiBmYWxzZTsgfSByZXR1cm4gdHJ1ZTsgfSBwdWJsaWMgdm9pZCBTZXRTZWxlY3RlZE9iamVjdChHYW1lT2JqZWN0IG9iaikgeyBpZiAoY3VycmVudFNlbGVjdGVkT2JqZWN0ICE9IG51bGwgJiYgY3VycmVudFNlbGVjdGVkT2JqZWN0ICE9IG9iaikgeyBEZWJ1Zy5Mb2coJCJ7Y3VycmVudFNlbGVjdGVkT2JqZWN0Lm5hbWV97J2YIOyEoO2DneydtCDtlbTsoJzrkJjsl4jsirXri4jri6QuIik7IH0gY3VycmVudFNlbGVjdGVkT2JqZWN0ID0gb2JqOyBEZWJ1Zy5Mb2coJCJ7b2JqLm5hbWV97J20KOqwgCkg7ISg7YOd65CY7JeI7Iq164uI64ukLiIpOyB2YXIgY29tcG9uZW50ID0gb2JqLkdldENvbXBvbmVudDxNb25vQmVoYXZpb3VyPigpOyBpZiAoY29tcG9uZW50ICE9IG51bGwpIHsgdmFyIHVzYWdlTWV0aG9kID0gY29tcG9uZW50LkdldFR5cGUoKS5HZXRNZXRob2QoIkdldFVzYWdlSW5zdHJ1Y3Rpb25zIik7IGlmICh1c2FnZU1ldGhvZCAhPSBudWxsKSB7IHZhciB1c2FnZSA9IHVzYWdlTWV0aG9kLkludm9rZShjb21wb25lbnQsIG51bGwpIGFzIHN0cmluZzsgaWYgKCFzdHJpbmcuSXNOdWxsT3JFbXB0eSh1c2FnZSkpIFNob3dVc2FnZUluc3RydWN0aW9ucyh1c2FnZSk7IH0gfSB9IHB1YmxpYyB2b2lkIENsZWFyU2VsZWN0aW9uKCkgeyBpZiAoY3VycmVudFNlbGVjdGVkT2JqZWN0ICE9IG51bGwpIHsgRGVidWcuTG9nKCQie2N1cnJlbnRTZWxlY3RlZE9iamVjdC5uYW1lfeydmCDshKDtg53snbQg7ZW07KCc65CY7JeI7Iq164uI64ukLiIpOyBjdXJyZW50U2VsZWN0ZWRPYmplY3QgPSBudWxsOyB9IH0gcHVibGljIGJvb2wgSXNPYmplY3RTZWxlY3RlZChHYW1lT2JqZWN0IG9iaikgeyByZXR1cm4gY3VycmVudFNlbGVjdGVkT2JqZWN0ID09IG9iajsgfSBwdWJsaWMgdm9pZCBTaG93VXNhZ2VJbnN0cnVjdGlvbnMoc3RyaW5nIHVzYWdlKSB7IERlYnVnLkxvZygkIuyCrOyaqeuylToge3VzYWdlfSIpOyB9IH0=",
+        "ExitDoorLock.cs": "dXNpbmcgVW5pdHlFbmdpbmU7IHVzaW5nIFVuaXR5RW5naW5lLklucHV0U3lzdGVtOyB1c2luZyBTeXN0ZW0uQ29sbGVjdGlvbnM7IHVzaW5nIFN5c3RlbS5Db2xsZWN0aW9ucy5HZW5lcmljOwpwdWJsaWMgY2xhc3MgRXhpdERvb3JMb2NrIDogTW9ub0JlaGF2aW91ciB7IHByaXZhdGUgc3RyaW5nW10gcmFuZG9tSGludHMgPSB7IuqygCDrqqjslpHsnZgg7Je07Ieg6rWs66mN7J20IOyeiOyKteuLiOuLpC4iLCAi66eI67KV7J2YIOqygOydtCDtlYTsmpTtlanri4jri6QuIiwgIuy2nOq1rOq5jOyngCDqsbDsnZgg64ukIOyZlOyKteuLiOuLpC4iLCAi7KCE7ISk7J2YIOqygOycvOuhnCDrrLjsnYQg7Je07Ja067O07IS47JqULiIsICLsnpDrrLzsh6DqsIAg6rKA7J2YIO2Yle2DnOulvCDtlZjqs6Ag7J6I7Iq164uI64ukLiJ9OyB2b2lkIFN0YXJ0KCkgeyBHYW1lTWFuYWdlci5JbnN0YW5jZS5SZWdpc3Rlck9iamVjdCgiRXhpdERvb3JMb2NrIiwgZ2FtZU9iamVjdCk7IH0gdm9pZCBVcGRhdGUoKSB7IGlmIChNb3VzZS5jdXJyZW50LmxlZnRCdXR0b24ud2FzUHJlc3NlZFRoaXNGcmFtZSkgeyB2YXIgcmF5ID0gQ2FtZXJhLm1haW4uU2NyZWVuUG9pbnRUb1JheShNb3VzZS5jdXJyZW50LnBvc2l0aW9uLlJlYWRWYWx1ZSgpKTsgaWYgKFBoeXNpY3MuUmF5Y2FzdChyYXksIG91dCBSYXljYXN0SGl0IGhpdCkgJiYgaGl0LmNvbGxpZGVyLmdhbWVPYmplY3QgPT0gZ2FtZU9iamVjdCkgeyBPbkxlZnRDbGljaygpOyB9IH0gaWYgKEtleWJvYXJkLmN1cnJlbnQuaEtleS53YXNQcmVzc2VkVGhpc0ZyYW1lICYmIEdhbWVNYW5hZ2VyLkluc3RhbmNlLklzT2JqZWN0U2VsZWN0ZWQoZ2FtZU9iamVjdCkpIHsgR2FtZU1hbmFnZXIuSW5zdGFuY2UuU2hvd1JhbmRvbUhpbnQocmFuZG9tSGludHMpOyB9IH0gdm9pZCBPbkxlZnRDbGljaygpIHsgR2FtZU1hbmFnZXIuSW5zdGFuY2UuU2V0U2VsZWN0ZWRPYmplY3QoZ2FtZU9iamVjdCk7IGlmIChHYW1lTWFuYWdlci5JbnN0YW5jZS5HZXRQdXp6bGVTdGF0ZSgiZG9vcl91bmxvY2tlZCIpKSB7IERlYnVnLkxvZygi66y47J2AIOydtOuvuCDsl7TroKTsnojsirXri4jri6QuIO2DiOy2nO2VoCDsiJgg7J6I7Iq164uI64ukISIpOyByZXR1cm47IH0gaWYgKCFHYW1lTWFuYWdlci5JbnN0YW5jZS5IYXNJbnZlbnRvcnlJdGVtKCJlbmNoYW50ZWRfc3dvcmQiLCAxKSkgeyBEZWJ1Zy5Mb2coIuusuOydtCDri6jri6jtnogg7J6g6rKo7J6I7Iq164uI64ukLiDtirnrs4TtlZwg7Je07Ieg6rCAIO2VhOyalO2VoCDqsoMg6rCZ7Iq164uI64ukLiIpOyByZXR1cm47IH0gR2FtZU1hbmFnZXIuSW5zdGFuY2UuQ29uc3VtZUludmVudG9yeUl0ZW0oImVuY2hhbnRlZF9zd29yZCIsIDEpOyBHYW1lTWFuYWdlci5JbnN0YW5jZS5TZXRQdXp6bGVTdGF0ZSgiZG9vcl91bmxvY2tlZCIsIHRydWUpOyBEZWJ1Zy5Mb2coIuyghOyEpOydmCDqsoDsnYQg7J6Q66y87Ieg7JeQIOq9guyVmOyKteuLiOuLpC4g66y47J20IOyXtOumrOupsCDtg4jstpzqtazqsIAg64KY7YOA64Kp64uI64ukISIpOyB9IHB1YmxpYyBzdHJpbmcgR2V0VXNhZ2VJbnN0cnVjdGlvbnMoKSB7IHJldHVybiAi7KCE7ISk7J2YIOqygOydhCDsgqzsmqntlZjsl6wg66y47J2EIOyXtCDsiJgg7J6I7Iq164uI64ukLiI7IH0gfQ==",
+        "RitualPedestal.cs": "dXNpbmcgVW5pdHlFbmdpbmU7IHVzaW5nIFVuaXR5RW5naW5lLklucHV0U3lzdGVtOyB1c2luZyBTeXN0ZW0uQ29sbGVjdGlvbnM7IHVzaW5nIFN5c3RlbS5Db2xsZWN0aW9ucy5HZW5lcmljOwpwdWJsaWMgY2xhc3MgUml0dWFsUGVkZXN0YWwgOiBNb25vQmVoYXZpb3VyIHsgcHJpdmF0ZSBzdHJpbmdbXSByYW5kb21IaW50cyA9IHsi67Cb7Lmo64yA7JeQIOq1rOupjeydtCDsnojsirXri4jri6QuIiwgIuyImOygleq1rOulvCDsmKzroKTrhpPripQg6rOz7J24IOqygyDqsJnsirXri4jri6QuIiwgIuydmOyLneydhCDsi5zsnpHtlaAg7KSA67mE6rCAIOuQmOyXiOyKteuLiOuLpC4iLCAi7IiY7KCV6rWs6rCAIO2VhOyalO2VqeuLiOuLpC4iLCAi6rOg64yA7J2YIOuniOuyleynhOydtCDsg4jqsqjsoLgg7J6I7Iq164uI64ukLiJ9OyB2b2lkIFN0YXJ0KCkgeyBHYW1lTWFuYWdlci5JbnN0YW5jZS5SZWdpc3Rlck9iamVjdCgiUml0dWFsUGVkZXN0YWwiLCBnYW1lT2JqZWN0KTsgfSB2b2lkIFVwZGF0ZSgpIHsgaWYgKE1vdXNlLmN1cnJlbnQubGVmdEJ1dHRvbi53YXNQcmVzc2VkVGhpc0ZyYW1lKSB7IHZhciByYXkgPSBDYW1lcmEubWFpbi5TY3JlZW5Qb2ludFRvUmF5KE1vdXNlLmN1cnJlbnQucG9zaXRpb24uUmVhZFZhbHVlKCkpOyBpZiAoUGh5c2ljcy5SYXljYXN0KHJheSwgb3V0IFJheWNhc3RIaXQgaGl0KSAmJiBoaXQuY29sbGlkZXIuZ2FtZU9iamVjdCA9PSBnYW1lT2JqZWN0KSB7IE9uTGVmdENsaWNrKCk7IH0gfSBpZiAoS2V5Ym9hcmQuY3VycmVudC5oS2V5Lndhc1ByZXNzZWRUaGlzRnJhbWUgJiYgR2FtZU1hbmFnZXIuSW5zdGFuY2UuSXNPYmplY3RTZWxlY3RlZChnYW1lT2JqZWN0KSkgeyBHYW1lTWFuYWdlci5JbnN0YW5jZS5TaG93UmFuZG9tSGludChyYW5kb21IaW50cyk7IH0gfSB2b2lkIE9uTGVmdENsaWNrKCkgeyBHYW1lTWFuYWdlci5JbnN0YW5jZS5TZXRTZWxlY3RlZE9iamVjdChnYW1lT2JqZWN0KTsgaWYgKEdhbWVNYW5hZ2VyLkluc3RhbmNlLkdldFB1enpsZVN0YXRlKCJwZWRlc3RhbF9hY3RpdmF0ZWQiKSkgeyBEZWJ1Zy5Mb2coIuuwm+y5qOuMgOuKlCDsnbTrr7gg7Zmc7ISx7ZmU65CY7Ja0IOyeiOyKteuLiOuLpC4g66eI67KV7KeE7J20IOu5m+uCmOqzoCDsnojsirXri4jri6QuIik7IHJldHVybjsgfSBpZiAoIUdhbWVNYW5hZ2VyLkluc3RhbmNlLkhhc0ludmVudG9yeUl0ZW0oImNyeXN0YWxfb3JiIiwgMSkpIHsgRGVidWcuTG9nKCLrsJvsuajrjIDsl5Ag66y07Ja46rCA66W8IOyYrOugpOuGk+yVhOyVvCDtlaAg6rKDIOqwmeyKteuLiOuLpC4iKTsgcmV0dXJuOyB9IEdhbWVNYW5hZ2VyLkluc3RhbmNlLkNvbnN1bWVJbnZlbnRvcnlJdGVtKCJjcnlzdGFsX29yYiIsIDEpOyBHYW1lTWFuYWdlci5JbnN0YW5jZS5TZXRQdXp6bGVTdGF0ZSgicGVkZXN0YWxfYWN0aXZhdGVkIiwgdHJ1ZSk7IERlYnVnLkxvZygi7IiY7KCV6rWs66W8IOuwm+y5qOuMgOyXkCDsmKzroKTrhpPslZjsirXri4jri6QuIOuniOuyleynhOydtCDruZvrgpjrqbAg7J2Y7Iud7J20IOyLnOyekeuQqeuLiOuLpCEiKTsgfSBwdWJsaWMgc3RyaW5nIEdldFVzYWdlSW5zdHJ1Y3Rpb25zKCkgeyByZXR1cm4gIuyImOygleq1rOulvCDsmKzroKTrhpPslYQg6rOg64yAIOydmOyLneydhCDtmZzshLHtmZTtlaAg7IiYIOyeiOyKteuLiOuLpC4iOyB9IH0="
+    },
+    "model_tracking": {
+        "RitualBookstand": "C:\\Users\\201-10\\EroomModels\\RitualBookstand.fbx",
+        "CrystalOrb": "C:\\Users\\201-10\\EroomModels\\CrystalOrb.fbx",
+        "RitualPedestal": "C:\\Users\\201-10\\EroomModels\\RitualPedestal.fbx",
+        "EnchantedSword": "C:\\Users\\201-10\\EroomModels\\EnchantedSword.fbx",
+        "ExitDoorLock": "C:\\Users\\201-10\\EroomModels\\ExitDoorLock.fbx"
+    },
+    "success": true,
+    "timestamp": "1749719631613"
+}

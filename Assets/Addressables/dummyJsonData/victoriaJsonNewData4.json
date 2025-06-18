@@ -1,0 +1,212 @@
+{
+    "uuid": "sgfdh52",
+    "ruid": "room_d04159b1561e49c6",
+    "theme": "victoria",
+    "difficulty": "hard",
+    "keywords": [
+        "mirror",
+        "teddy bear",
+        "fireplace"
+    ],
+    "room_prefab": "https://github.com/BangTalBoyBand/Claude_Checking_Room_List/blob/main/testMap03.prefab",
+    "scenario": {
+        "scenario_data": {
+            "theme": "victoria",
+            "difficulty": "hard",
+            "description": "A Victorian-era mansion room where secrets are hidden behind ornate mirrors, childhood memories, and the warmth of the fireplace. Players must uncover the complex relationships between antique objects to reveal the final escape mechanism.",
+            "escape_condition": "Activate the hidden mechanism behind the mirror by solving the teddy bear music box sequence, aligning the fireplace mantle ornaments correctly, deciphering the pocket watch time code, and placing the correct antique key in the jewelry box",
+            "puzzle_flow": "Examine teddy bear → Discover music box melody → Use melody to unlock jewelry box → Find pocket watch → Decode time from fireplace ornaments → Set pocket watch time → Mirror reveals hidden compartment → Use antique key → Final escape door opens"
+        },
+        "object_instructions": [
+            {
+                "name": "GameManager",
+                "type": "game_manager",
+                "functional_description": "Singleton managing registeredObjects Dictionary, puzzleStates Dictionary, inventory Dictionary, validation methods, and escape sequence monitoring for Victorian mansion escape room"
+            },
+            {
+                "name": "VictorianMirror",
+                "type": "interactive_object",
+                "visual_description": "Ornate Victorian mirror with carved wooden frame featuring floral patterns and small hidden compartment behind",
+                "interaction_method": "left_click",
+                "functional_description": "Initially appears as decorative mirror, reveals hidden compartment when all previous puzzles completed. Contains final escape mechanism button. Monitors GameManager puzzle states and activates only when teddy bear, fireplace, and pocket watch puzzles are solved",
+                "placement_suggestion": "Against the main wall, positioned as room focal point",
+                "puzzle_role": "Final escape mechanism revealer",
+                "dependencies": [
+                    "TeddyBearMusicBox",
+                    "FireplaceMantle",
+                    "PocketWatch",
+                    "JewelryBox"
+                ],
+                "success_outcome": "Hidden compartment opens revealing escape door activation button",
+                "failure_feedback": "거울이 아직 비밀을 드러낼 준비가 되지 않은 것 같다",
+                "hint_messages": [
+                    "이 거울은 특별한 것을 숨기고 있는 것 같다",
+                    "거울 뒤에서 미세한 기계음이 들린다",
+                    "다른 물건들의 비밀을 먼저 풀어야 할 것 같다",
+                    "거울 프레임의 조각이 다른 물건들과 연결되어 있는 듯하다",
+                    "모든 퍼즐이 해결되면 무언가 일어날 것 같다"
+                ]
+            },
+            {
+                "name": "TeddyBearMusicBox",
+                "type": "interactive_object",
+                "visual_description": "Vintage teddy bear with hidden music box mechanism inside, worn fabric showing age and small key slot on back",
+                "interaction_method": "right_click",
+                "functional_description": "Contains music box that plays specific melody when activated. Melody sequence must be memorized and input into jewelry box. Tracks music box state and melody pattern completion",
+                "placement_suggestion": "On Victorian armchair or small side table",
+                "puzzle_role": "Melody sequence provider for jewelry box puzzle",
+                "dependencies": [],
+                "success_outcome": "Music box plays complete melody sequence, unlocking jewelry box puzzle",
+                "failure_feedback": "곰 인형이 아직 노래를 들려주지 않는다",
+                "hint_messages": [
+                    "이 곰 인형은 특별한 비밀을 간직하고 있다",
+                    "곰의 등 뒤에 작은 열쇠 구멍이 있다",
+                    "곰을 안아보면 내부에서 기계음이 난다",
+                    "오래된 오르골 소리가 들릴 것 같다",
+                    "곰 인형의 멜로디를 기억해야 할 것 같다"
+                ]
+            },
+            {
+                "name": "FireplaceMantle",
+                "type": "interactive_object",
+                "visual_description": "Victorian fireplace with ornate mantelpiece featuring moveable decorative ornaments including candlesticks, small vases, and figurines",
+                "interaction_method": "left_click",
+                "functional_description": "Ornaments can be moved and arranged in specific order. Correct arrangement reveals time code for pocket watch. Each ornament has multiple positions and must be placed according to hidden pattern",
+                "placement_suggestion": "Against main wall as room centerpiece",
+                "puzzle_role": "Time code provider for pocket watch puzzle",
+                "dependencies": [],
+                "success_outcome": "Ornaments aligned correctly reveal time code sequence",
+                "failure_feedback": "장식품들이 올바른 위치에 있지 않은 것 같다",
+                "hint_messages": [
+                    "벽난로 위 장식품들을 움직일 수 있다",
+                    "장식품들의 배열에 특별한 의미가 있을 것이다",
+                    "시계와 관련된 단서가 숨어있을 것 같다",
+                    "각 장식품의 위치가 숫자를 나타내는 것 같다",
+                    "올바른 순서로 배열하면 시간을 알 수 있을 것이다"
+                ]
+            },
+            {
+                "name": "PocketWatch",
+                "type": "interactive_object",
+                "visual_description": "Antique gold pocket watch with Roman numerals and adjustable time setting mechanism",
+                "interaction_method": "arrows",
+                "functional_description": "Time can be adjusted using arrow keys. Must be set to specific time revealed by fireplace ornament puzzle. Correct time unlocks mirror mechanism. Validates time input against fireplace solution",
+                "placement_suggestion": "On desk or bookshelf within easy reach",
+                "puzzle_role": "Time verification mechanism for mirror unlock",
+                "dependencies": [
+                    "FireplaceMantle"
+                ],
+                "success_outcome": "Pocket watch set to correct time, activates mirror unlock sequence",
+                "failure_feedback": "시계가 올바른 시간을 가리키지 않는다",
+                "hint_messages": [
+                    "이 회중시계는 특별한 시간을 기다리고 있다",
+                    "화살표 키로 시간을 조정할 수 있다",
+                    "벽난로의 단서가 정확한 시간을 알려줄 것이다",
+                    "올바른 시간이 설정되면 무언가 일어날 것이다",
+                    "시계의 태엽을 감는 소리가 다른 곳에서도 들린다"
+                ]
+            },
+            {
+                "name": "JewelryBox",
+                "type": "interactive_object",
+                "visual_description": "Ornate Victorian jewelry box with music box mechanism and small key storage compartment",
+                "interaction_method": "numbers",
+                "functional_description": "Opens when correct melody sequence from teddy bear is input using number keys. Contains antique key needed for final mirror puzzle. Validates melody input against teddy bear music box sequence",
+                "placement_suggestion": "On vanity table or dresser",
+                "puzzle_role": "Antique key storage requiring melody sequence",
+                "dependencies": [
+                    "TeddyBearMusicBox"
+                ],
+                "success_outcome": "Jewelry box opens revealing antique key for mirror puzzle",
+                "failure_feedback": "보석함이 열리지 않는다. 멜로디가 틀린 것 같다",
+                "hint_messages": [
+                    "이 보석함은 특별한 멜로디를 기다리고 있다",
+                    "숫자 키로 멜로디를 입력할 수 있을 것 같다",
+                    "곰 인형의 오르골 소리가 열쇠가 될 것이다",
+                    "정확한 순서로 멜로디를 재현해야 한다",
+                    "보석함 안에 중요한 열쇠가 들어있을 것 같다"
+                ]
+            },
+            {
+                "name": "VictorianDesk",
+                "type": "interactive_object",
+                "visual_description": "Antique wooden desk with multiple drawers and secret compartment, decorated with Victorian-era writing implements",
+                "interaction_method": "e_key",
+                "functional_description": "Contains additional clues and red herring items. Some drawers require specific sequence to open. Provides supporting hints for other puzzles but not essential for main escape sequence",
+                "placement_suggestion": "Near window or in corner of room",
+                "puzzle_role": "Supporting clue provider and complexity enhancer",
+                "dependencies": [],
+                "success_outcome": "Reveals supplementary hints and atmospheric items",
+                "failure_feedback": "책상 서랍이 단단히 잠겨있다",
+                "hint_messages": [
+                    "이 책상에는 많은 비밀이 숨겨져 있다",
+                    "서랍들이 특별한 순서로 열릴 것 같다",
+                    "빅토리아 시대의 편지들이 단서를 줄 수도 있다",
+                    "책상 위의 물건들도 퍼즐의 일부일 수 있다",
+                    "숨겨진 칸이 있을 것 같다"
+                ]
+            },
+            {
+                "name": "BookshelfSecretPanel",
+                "type": "interactive_object",
+                "visual_description": "Victorian bookshelf with leather-bound books and hidden panel that slides to reveal secret compartment",
+                "interaction_method": "f_key",
+                "functional_description": "Books can be manipulated to reveal hidden panel. Contains backup clues for other puzzles and additional story elements. Operates independently but provides helpful context for main puzzle sequence",
+                "placement_suggestion": "Along wall opposite to mirror",
+                "puzzle_role": "Alternative clue source and narrative enhancement",
+                "dependencies": [],
+                "success_outcome": "Secret panel opens revealing historical documents and puzzle hints",
+                "failure_feedback": "책장의 비밀이 아직 드러나지 않았다",
+                "hint_messages": [
+                    "이 책들 중 일부는 특별한 역할을 한다",
+                    "책장 뒤에 숨겨진 공간이 있을 것 같다",
+                    "특정 책들을 누르면 기계장치가 작동할 것이다",
+                    "빅토리아 시대의 비밀 문서가 숨겨져 있을 것이다",
+                    "책장 전체가 하나의 거대한 퍼즐이다"
+                ]
+            },
+            {
+                "name": "VintagePhonograph",
+                "type": "interactive_object",
+                "visual_description": "Antique phonograph with brass horn and hand-crank mechanism, featuring adjustable needle and record player",
+                "interaction_method": "wasd",
+                "functional_description": "Can be operated to play different audio sequences that provide additional puzzle hints. WASD keys control different phonograph functions. Provides atmospheric enhancement and optional clues for complex puzzle relationships",
+                "placement_suggestion": "On sturdy table or dedicated phonograph stand",
+                "puzzle_role": "Audio clue provider and atmospheric enhancer",
+                "dependencies": [],
+                "success_outcome": "Plays audio recordings with hidden puzzle hints and Victorian-era atmosphere",
+                "failure_feedback": "축음기가 제대로 작동하지 않는다",
+                "hint_messages": [
+                    "이 축음기는 오래된 비밀을 들려줄 것이다",
+                    "WASD 키로 축음기를 조작할 수 있다",
+                    "녹음된 음성에 중요한 단서가 있을 것이다",
+                    "다른 퍼즐들과 연결된 소리가 들릴 것이다",
+                    "빅토리아 시대의 목소리가 길을 안내할 것이다"
+                ]
+            }
+        ]
+    },
+    "scripts": {
+        "FireplaceMantle.cs": "dXNpbmcgVW5pdHlFbmdpbmU7IHVzaW5nIFVuaXR5RW5naW5lLklucHV0U3lzdGVtOyB1c2luZyBTeXN0ZW0uQ29sbGVjdGlvbnM7IHVzaW5nIFN5c3RlbS5Db2xsZWN0aW9ucy5HZW5lcmljOwpwdWJsaWMgY2xhc3MgRmlyZXBsYWNlTWFudGxlIDogTW9ub0JlaGF2aW91ciB7IHB1YmxpYyBib29sIGlzU2VsZWN0ZWQgPSBmYWxzZTsgcHVibGljIHN0cmluZ1tdIGRlcGVuZGVuY2llcyA9IHt9OyBwdWJsaWMgc3RyaW5nW10gcmFuZG9tSGludHMgPSB7IuuyveuCnOuhnCDsnIQg7J6l7Iud7ZKI65Ok7J2EIOybgOyngeydvCDsiJgg7J6I64ukIiwgIuyepeyLne2SiOuTpOydmCDrsLDsl7Tsl5Ag7Yq567OE7ZWcIOydmOuvuOqwgCDsnojsnYQg6rKD7J2064ukIiwgIuyLnOqzhOyZgCDqtIDroKjrkJwg64uo7ISc6rCAIOyIqOyWtOyeiOydhCDqsoMg6rCZ64ukIiwgIuqwgSDsnqXsi53tkojsnZgg7JyE7LmY6rCAIOyIq+yekOulvCDrgpjtg4DrgrTripQg6rKDIOqwmeuLpCIsICLsmKzrsJTrpbgg7Iic7ISc66GcIOuwsOyXtO2VmOuptCDsi5zqsITsnYQg7JWMIOyImCDsnojsnYQg6rKD7J2064ukIn07IHByaXZhdGUgaW50W10gb3JuYW1lbnRQb3NpdGlvbnMgPSB7MCwgMCwgMCwgMH07IHByaXZhdGUgaW50W10gY29ycmVjdFNlcXVlbmNlID0gezMsIDEsIDIsIDV9OyBwcml2YXRlIGludCBjdXJyZW50T3JuYW1lbnQgPSAwOyB2b2lkIFN0YXJ0KCkgeyBHYW1lTWFuYWdlci5JbnN0YW5jZS5SZWdpc3Rlck9iamVjdCgiRmlyZXBsYWNlTWFudGxlIiwgZ2FtZU9iamVjdCk7IERlYnVnLkxvZygi67mF7Yag66as7JWEIOyggO2DnTog7ZmU66Ck7ZWcIOuyveuCnOuhnCDsnITsl5Ag7Jes65+sIOyepeyLne2SiOuTpOydtCDrhpPsl6zsnojsirXri4jri6QiKTsgfSB2b2lkIFVwZGF0ZSgpIHsgaWYgKE1vdXNlLmN1cnJlbnQubGVmdEJ1dHRvbi53YXNQcmVzc2VkVGhpc0ZyYW1lKSB7IHZhciByYXkgPSBDYW1lcmEubWFpbi5TY3JlZW5Qb2ludFRvUmF5KE1vdXNlLmN1cnJlbnQucG9zaXRpb24uUmVhZFZhbHVlKCkpOyBpZiAoUGh5c2ljcy5SYXljYXN0KHJheSwgb3V0IFJheWNhc3RIaXQgaGl0KSAmJiBoaXQuY29sbGlkZXIuZ2FtZU9iamVjdCA9PSBnYW1lT2JqZWN0KSB7IEhhbmRsZUxlZnRDbGljaygpOyB9IH0gaWYgKEtleWJvYXJkLmN1cnJlbnQuaEtleS53YXNQcmVzc2VkVGhpc0ZyYW1lICYmIGlzU2VsZWN0ZWQpIHsgR2FtZU1hbmFnZXIuSW5zdGFuY2UuU2hvd1JhbmRvbUhpbnQocmFuZG9tSGludHMpOyB9IH0gdm9pZCBIYW5kbGVMZWZ0Q2xpY2soKSB7IGlzU2VsZWN0ZWQgPSB0cnVlOyBEZWJ1Zy5Mb2coIuu5he2GoOumrOyVhCDsoIDtg506IOuyveuCnOuhnCDsnqXsi53tkojrk6TsnYQg7KGw7J6R7ZWp64uI64ukIik7IE1vdmVPcm5hbWVudCgpOyB9IHZvaWQgTW92ZU9ybmFtZW50KCkgeyBvcm5hbWVudFBvc2l0aW9uc1tjdXJyZW50T3JuYW1lbnRdID0gKG9ybmFtZW50UG9zaXRpb25zW2N1cnJlbnRPcm5hbWVudF0gKyAxKSAlIDY7IGN1cnJlbnRPcm5hbWVudCA9IChjdXJyZW50T3JuYW1lbnQgKyAxKSAlIDQ7IERlYnVnLkxvZygkIuu5he2GoOumrOyVhCDsoIDtg506IOyepeyLne2SiCDsnITsuZggLSBbe29ybmFtZW50UG9zaXRpb25zWzBdfSwge29ybmFtZW50UG9zaXRpb25zWzFdfSwge29ybmFtZW50UG9zaXRpb25zWzJdfSwge29ybmFtZW50UG9zaXRpb25zWzNdfV0iKTsgQ2hlY2tPcm5hbWVudEFsaWdubWVudCgpOyB9IHZvaWQgQ2hlY2tPcm5hbWVudEFsaWdubWVudCgpIHsgYm9vbCBpc0NvcnJlY3QgPSB0cnVlOyBmb3IgKGludCBpID0gMDsgaSA8IDQ7IGkrKykgeyBpZiAob3JuYW1lbnRQb3NpdGlvbnNbaV0gIT0gY29ycmVjdFNlcXVlbmNlW2ldKSB7IGlzQ29ycmVjdCA9IGZhbHNlOyBicmVhazsgfSB9IGlmIChpc0NvcnJlY3QpIHsgR2FtZU1hbmFnZXIuSW5zdGFuY2UuU2V0UHV6emxlU3RhdGUoIkZpcmVwbGFjZU1hbnRsZSIsIHRydWUpOyBHYW1lTWFuYWdlci5JbnN0YW5jZS5BZGRJbnZlbnRvcnlJdGVtKCJUaW1lQ29kZSIpOyBEZWJ1Zy5Mb2coIuu5he2GoOumrOyVhCDsoIDtg506IOyepeyLne2SiOuTpOydtCDsmYTrsr3tlZjqsowg7KCV66Cs65CY7JeI7Iq164uI64ukISIpOyBEZWJ1Zy5Mb2coIuu5he2GoOumrOyVhCDsoIDtg506IOyLnOqwhCDsvZTrk5zqsIAg65Oc65+s64Ks7Iq164uI64ukIC0gMzoxNSAo7Jik7ZuEIDPsi5wgMTXrtoQpIik7IH0gZWxzZSB7IERlYnVnLkxvZygi67mF7Yag66as7JWEIOyggO2DnTog7J6l7Iud7ZKI65Ok7J20IOyYrOuwlOuluCDsnITsuZjsl5Ag7J6I7KeAIOyViuydgCDqsoMg6rCZ64ukIik7IH0gfSB9",
+        "JewelryBox.cs": "dXNpbmcgVW5pdHlFbmdpbmU7IHVzaW5nIFVuaXR5RW5naW5lLklucHV0U3lzdGVtOyB1c2luZyBTeXN0ZW0uQ29sbGVjdGlvbnM7IHVzaW5nIFN5c3RlbS5Db2xsZWN0aW9ucy5HZW5lcmljOwpwdWJsaWMgY2xhc3MgSmV3ZWxyeUJveCA6IE1vbm9CZWhhdmlvdXIgeyBwdWJsaWMgYm9vbCBpc1NlbGVjdGVkID0gZmFsc2U7IHB1YmxpYyBzdHJpbmdbXSBkZXBlbmRlbmNpZXMgPSB7IlRlZGR5QmVhck11c2ljQm94In07IHB1YmxpYyBzdHJpbmdbXSByYW5kb21IaW50cyA9IHsi7J20IOuztOyEne2VqOydgCDtirnrs4TtlZwg66mc66Gc65SU66W8IOq4sOuLpOumrOqzoCDsnojri6QiLCAi7Iir7J6QIO2CpOuhnCDrqZzroZzrlJTrpbwg7J6F66Cl7ZWgIOyImCDsnojsnYQg6rKDIOqwmeuLpCIsICLqs7Ag7J247ZiV7J2YIOyYpOultOqzqCDshozrpqzqsIAg7Je07Ieg6rCAIOuQoCDqsoPsnbTri6QiLCAi7KCV7ZmV7ZWcIOyInOyEnOuhnCDrqZzroZzrlJTrpbwg7J6s7ZiE7ZW07JW8IO2VnOuLpCIsICLrs7TshJ3tlagg7JWI7JeQIOykkeyalO2VnCDsl7Tsh6DqsIAg65Ok7Ja07J6I7J2EIOqygyDqsJnri6QifTsgcHJpdmF0ZSBMaXN0PGludD4gaW5wdXRTZXF1ZW5jZSA9IG5ldyBMaXN0PGludD4oKTsgcHJpdmF0ZSBpbnRbXSBjb3JyZWN0U2VxdWVuY2UgPSB7MywgMSwgNCwgMiwgNX07IHZvaWQgU3RhcnQoKSB7IEdhbWVNYW5hZ2VyLkluc3RhbmNlLlJlZ2lzdGVyT2JqZWN0KCJKZXdlbHJ5Qm94IiwgZ2FtZU9iamVjdCk7IERlYnVnLkxvZygi67mF7Yag66as7JWEIOyggO2DnTog7ZmU66Ck7ZWcIOuztOyEne2VqOydtCDtmZTsnqXrjIAg7JyE7JeQIOuGk+yXrOyeiOyKteuLiOuLpCIpOyB9IHZvaWQgVXBkYXRlKCkgeyBpZiAoaXNTZWxlY3RlZCkgeyBIYW5kbGVOdW1iZXJLZXlzKCk7IH0gaWYgKE1vdXNlLmN1cnJlbnQubGVmdEJ1dHRvbi53YXNQcmVzc2VkVGhpc0ZyYW1lKSB7IHZhciByYXkgPSBDYW1lcmEubWFpbi5TY3JlZW5Qb2ludFRvUmF5KE1vdXNlLmN1cnJlbnQucG9zaXRpb24uUmVhZFZhbHVlKCkpOyBpZiAoUGh5c2ljcy5SYXljYXN0KHJheSwgb3V0IFJheWNhc3RIaXQgaGl0KSAmJiBoaXQuY29sbGlkZXIuZ2FtZU9iamVjdCA9PSBnYW1lT2JqZWN0KSB7IEhhbmRsZVNlbGVjdGlvbigpOyB9IH0gaWYgKEtleWJvYXJkLmN1cnJlbnQuaEtleS53YXNQcmVzc2VkVGhpc0ZyYW1lICYmIGlzU2VsZWN0ZWQpIHsgR2FtZU1hbmFnZXIuSW5zdGFuY2UuU2hvd1JhbmRvbUhpbnQocmFuZG9tSGludHMpOyB9IH0gdm9pZCBIYW5kbGVTZWxlY3Rpb24oKSB7IGlzU2VsZWN0ZWQgPSB0cnVlOyBEZWJ1Zy5Mb2coIuu5he2GoOumrOyVhCDsoIDtg506IOuztOyEne2VqOydhCDshKDtg53tlojsirXri4jri6QuIOyIq+yekCDtgqTroZwg66mc66Gc65SU66W8IOyeheugpe2VmOyEuOyalCIpOyB9IHZvaWQgSGFuZGxlTnVtYmVyS2V5cygpIHsgaWYgKCFHYW1lTWFuYWdlci5JbnN0YW5jZS5HZXRQdXp6bGVTdGF0ZSgiVGVkZHlCZWFyTXVzaWNCb3giKSkgeyBEZWJ1Zy5Mb2coIuu5he2GoOumrOyVhCDsoIDtg506IOuovOyggCDthYzrlJTrsqDslrTsnZgg66mc66Gc65SU66W8IOuTpOyWtOyVvCDtlanri4jri6QiKTsgcmV0dXJuOyB9IGZvciAoaW50IGkgPSAxOyBpIDw9IDU7IGkrKykgeyBpZiAoS2V5Ym9hcmQuY3VycmVudC5kaWdpdDFLZXkud2FzUHJlc3NlZFRoaXNGcmFtZSAmJiBpID09IDEpIEFkZFRvU2VxdWVuY2UoMSk7IGlmIChLZXlib2FyZC5jdXJyZW50LmRpZ2l0MktleS53YXNQcmVzc2VkVGhpc0ZyYW1lICYmIGkgPT0gMikgQWRkVG9TZXF1ZW5jZSgyKTsgaWYgKEtleWJvYXJkLmN1cnJlbnQuZGlnaXQzS2V5Lndhc1ByZXNzZWRUaGlzRnJhbWUgJiYgaSA9PSAzKSBBZGRUb1NlcXVlbmNlKDMpOyBpZiAoS2V5Ym9hcmQuY3VycmVudC5kaWdpdDRLZXkud2FzUHJlc3NlZFRoaXNGcmFtZSAmJiBpID09IDQpIEFkZFRvU2VxdWVuY2UoNCk7IGlmIChLZXlib2FyZC5jdXJyZW50LmRpZ2l0NUtleS53YXNQcmVzc2VkVGhpc0ZyYW1lICYmIGkgPT0gNSkgQWRkVG9TZXF1ZW5jZSg1KTsgfSBpZiAoS2V5Ym9hcmQuY3VycmVudC5iYWNrc3BhY2VLZXkud2FzUHJlc3NlZFRoaXNGcmFtZSkgeyBSZXNldFNlcXVlbmNlKCk7IH0gfSB2b2lkIEFkZFRvU2VxdWVuY2UoaW50IG51bWJlcikgeyBpbnB1dFNlcXVlbmNlLkFkZChudW1iZXIpOyBEZWJ1Zy5Mb2coJCLruYXthqDrpqzslYQg7KCA7YOdOiDrqZzroZzrlJQg7J6F66ClIC0ge3N0cmluZy5Kb2luKCIsICIsIGlucHV0U2VxdWVuY2UpfSIpOyBpZiAoaW5wdXRTZXF1ZW5jZS5Db3VudCA+PSBjb3JyZWN0U2VxdWVuY2UuTGVuZ3RoKSB7IENoZWNrTWVsb2R5U2VxdWVuY2UoKTsgfSB9IHZvaWQgQ2hlY2tNZWxvZHlTZXF1ZW5jZSgpIHsgYm9vbCBpc0NvcnJlY3QgPSB0cnVlOyBmb3IgKGludCBpID0gMDsgaSA8IGNvcnJlY3RTZXF1ZW5jZS5MZW5ndGg7IGkrKykgeyBpZiAoaSA+PSBpbnB1dFNlcXVlbmNlLkNvdW50IHx8IGlucHV0U2VxdWVuY2VbaV0gIT0gY29ycmVjdFNlcXVlbmNlW2ldKSB7IGlzQ29ycmVjdCA9IGZhbHNlOyBicmVhazsgfSB9IGlmIChpc0NvcnJlY3QpIHsgT3Blbkpld2VscnlCb3goKTsgfSBlbHNlIHsgRGVidWcuTG9nKCLruYXthqDrpqzslYQg7KCA7YOdOiDrs7TshJ3tlajsnbQg7Je066as7KeAIOyViuuKlOuLpC4g66mc66Gc65SU6rCAIO2LgOumsCDqsoMg6rCZ64ukIik7IFJlc2V0U2VxdWVuY2UoKTsgfSB9IHZvaWQgT3Blbkpld2VscnlCb3goKSB7IEdhbWVNYW5hZ2VyLkluc3RhbmNlLlNldFB1enpsZVN0YXRlKCJKZXdlbHJ5Qm94IiwgdHJ1ZSk7IEdhbWVNYW5hZ2VyLkluc3RhbmNlLkFkZEludmVudG9yeUl0ZW0oIkFudGlxdWVLZXkiKTsgRGVidWcuTG9nKCLruYXthqDrpqzslYQg7KCA7YOdOiDrs7TshJ3tlajsnbQg7Je066as66mwIOyVhOumhOuLpOyatCDrqZzroZzrlJTqsIAg7Z2Y65+s64KY7Ji164uI64ukISIpOyBEZWJ1Zy5Mb2coIuu5he2GoOumrOyVhCDsoIDtg506IOuztOyEne2VqCDslYjsl5DshJwg6rOg7ZKN7Iqk65+s7Jq0IOyXtOyHoOulvCDrsJzqsqztlojsirXri4jri6QhIik7IFJlc2V0U2VxdWVuY2UoKTsgfSB2b2lkIFJlc2V0U2VxdWVuY2UoKSB7IGlucHV0U2VxdWVuY2UuQ2xlYXIoKTsgRGVidWcuTG9nKCLruYXthqDrpqzslYQg7KCA7YOdOiDrqZzroZzrlJQg7J6F66Cl7J20IOy0iOq4sO2ZlOuQmOyXiOyKteuLiOuLpCIpOyB9IH0=",
+        "GameManager.cs": "dXNpbmcgVW5pdHlFbmdpbmU7IHVzaW5nIFVuaXR5RW5naW5lLklucHV0U3lzdGVtOyB1c2luZyBTeXN0ZW0uQ29sbGVjdGlvbnM7IHVzaW5nIFN5c3RlbS5Db2xsZWN0aW9ucy5HZW5lcmljOyB1c2luZyBTeXN0ZW0uTGlucTsKcHVibGljIGNsYXNzIEdhbWVNYW5hZ2VyIDogTW9ub0JlaGF2aW91ciB7IHB1YmxpYyBzdGF0aWMgR2FtZU1hbmFnZXIgSW5zdGFuY2U7IHB1YmxpYyBib29sIHJvb21fY2xlYXIgPSBmYWxzZTsgcHVibGljIERpY3Rpb25hcnk8c3RyaW5nLCBib29sPiBwdXp6bGVTdGF0ZXMgPSBuZXcgRGljdGlvbmFyeTxzdHJpbmcsIGJvb2w+KCk7IHB1YmxpYyBEaWN0aW9uYXJ5PHN0cmluZywgR2FtZU9iamVjdD4gcmVnaXN0ZXJlZE9iamVjdHMgPSBuZXcgRGljdGlvbmFyeTxzdHJpbmcsIEdhbWVPYmplY3Q+KCk7IHB1YmxpYyBEaWN0aW9uYXJ5PHN0cmluZywgaW50PiBpbnZlbnRvcnlRdWFudGl0eSA9IG5ldyBEaWN0aW9uYXJ5PHN0cmluZywgaW50PigpOyBwdWJsaWMgRGljdGlvbmFyeTxzdHJpbmcsIGJvb2w+IGludmVudG9yeUJvb2wgPSBuZXcgRGljdGlvbmFyeTxzdHJpbmcsIGJvb2w+KCk7IHZvaWQgQXdha2UoKSB7IGlmIChJbnN0YW5jZSA9PSBudWxsKSB7IEluc3RhbmNlID0gdGhpczsgRG9udERlc3Ryb3lPbkxvYWQoZ2FtZU9iamVjdCk7IEluaXRpYWxpemVQdXp6bGVTdGF0ZXMoKTsgfSBlbHNlIHsgRGVzdHJveShnYW1lT2JqZWN0KTsgfSB9IHZvaWQgSW5pdGlhbGl6ZVB1enpsZVN0YXRlcygpIHsgcHV6emxlU3RhdGVzWyJUZWRkeUJlYXJNdXNpY0JveCJdID0gZmFsc2U7IHB1enpsZVN0YXRlc1siRmlyZXBsYWNlTWFudGxlIl0gPSBmYWxzZTsgcHV6emxlU3RhdGVzWyJQb2NrZXRXYXRjaCJdID0gZmFsc2U7IHB1enpsZVN0YXRlc1siSmV3ZWxyeUJveCJdID0gZmFsc2U7IHB1enpsZVN0YXRlc1siVmljdG9yaWFuTWlycm9yIl0gPSBmYWxzZTsgcHV6emxlU3RhdGVzWyJWaWN0b3JpYW5EZXNrIl0gPSBmYWxzZTsgcHV6emxlU3RhdGVzWyJCb29rc2hlbGZTZWNyZXRQYW5lbCJdID0gZmFsc2U7IHB1enpsZVN0YXRlc1siVmludGFnZVBob25vZ3JhcGgiXSA9IGZhbHNlOyBpbnZlbnRvcnlCb29sWyJBbnRpcXVlS2V5Il0gPSBmYWxzZTsgaW52ZW50b3J5Qm9vbFsiTWVsb2R5U2VxdWVuY2UiXSA9IGZhbHNlOyBpbnZlbnRvcnlCb29sWyJUaW1lQ29kZSJdID0gZmFsc2U7IH0gcHVibGljIHZvaWQgUmVnaXN0ZXJPYmplY3Qoc3RyaW5nIG5hbWUsIEdhbWVPYmplY3Qgb2JqKSB7IHJlZ2lzdGVyZWRPYmplY3RzW25hbWVdID0gb2JqOyBEZWJ1Zy5Mb2coJCLruYXthqDrpqzslYQg7KCA7YOdOiB7bmFtZX0g6rCd7LK06rCAIOuTseuhneuQmOyXiOyKteuLiOuLpCIpOyB9IHB1YmxpYyBib29sIEdldFB1enpsZVN0YXRlKHN0cmluZyBwdXp6bGVOYW1lKSB7IHJldHVybiBwdXp6bGVTdGF0ZXMuQ29udGFpbnNLZXkocHV6emxlTmFtZSkgPyBwdXp6bGVTdGF0ZXNbcHV6emxlTmFtZV0gOiBmYWxzZTsgfSBwdWJsaWMgdm9pZCBTZXRQdXp6bGVTdGF0ZShzdHJpbmcgcHV6emxlTmFtZSwgYm9vbCBzdGF0ZSkgeyBwdXp6bGVTdGF0ZXNbcHV6emxlTmFtZV0gPSBzdGF0ZTsgRGVidWcuTG9nKCQi67mF7Yag66as7JWEIOyggO2DnToge3B1enpsZU5hbWV9IO2NvOymkCDsg4Htg5zqsIAge3N0YXRlfeuhnCDrs4Dqsr3rkJjsl4jsirXri4jri6QiKTsgQ2hlY2tWaWN0b3J5Q29uZGl0aW9uKCk7IH0gcHVibGljIHZvaWQgQ2hlY2tWaWN0b3J5Q29uZGl0aW9uKCkgeyBpZiAocHV6emxlU3RhdGVzWyJUZWRkeUJlYXJNdXNpY0JveCJdICYmIHB1enpsZVN0YXRlc1siRmlyZXBsYWNlTWFudGxlIl0gJiYgcHV6emxlU3RhdGVzWyJQb2NrZXRXYXRjaCJdICYmIHB1enpsZVN0YXRlc1siSmV3ZWxyeUJveCJdICYmIHB1enpsZVN0YXRlc1siVmljdG9yaWFuTWlycm9yIl0pIHsgcm9vbV9jbGVhciA9IHRydWU7IERlYnVnLkxvZygi67mF7Yag66as7JWEIOyggO2DnTog66qo65OgIO2NvOymkOydtCDtlbTqsrDrkJjsl4jsirXri4jri6QhIO2DiOy2nCDshLHqs7UhIik7IH0gfSBwdWJsaWMgYm9vbCBIYXNJbnZlbnRvcnlJdGVtKHN0cmluZyBpdGVtTmFtZSkgeyByZXR1cm4gaW52ZW50b3J5Qm9vbC5Db250YWluc0tleShpdGVtTmFtZSkgPyBpbnZlbnRvcnlCb29sW2l0ZW1OYW1lXSA6IGZhbHNlOyB9IHB1YmxpYyB2b2lkIEFkZEludmVudG9yeUl0ZW0oc3RyaW5nIGl0ZW1OYW1lKSB7IGludmVudG9yeUJvb2xbaXRlbU5hbWVdID0gdHJ1ZTsgRGVidWcuTG9nKCQi67mF7Yag66as7JWEIOyggO2DnToge2l0ZW1OYW1lfeydtCjqsIApIOyduOuypO2GoOumrOyXkCDstpTqsIDrkJjsl4jsirXri4jri6QiKTsgfSBwdWJsaWMgdm9pZCBDb25zdW1lSW52ZW50b3J5SXRlbShzdHJpbmcgaXRlbU5hbWUpIHsgaWYgKGludmVudG9yeUJvb2wuQ29udGFpbnNLZXkoaXRlbU5hbWUpKSB7IGludmVudG9yeUJvb2xbaXRlbU5hbWVdID0gZmFsc2U7IERlYnVnLkxvZygkIuu5he2GoOumrOyVhCDsoIDtg506IHtpdGVtTmFtZX3snbQo6rCAKSDsgqzsmqnrkJjsl4jsirXri4jri6QiKTsgfSB9IHB1YmxpYyBib29sIFZhbGlkYXRlRGVwZW5kZW5jaWVzKHN0cmluZ1tdIGRlcGVuZGVuY2llcykgeyByZXR1cm4gZGVwZW5kZW5jaWVzLkFsbChkZXAgPT4gR2V0UHV6emxlU3RhdGUoZGVwKSk7IH0gcHVibGljIHZvaWQgU2hvd1BsYXllckhpbnQoc3RyaW5nIGhpbnQpIHsgRGVidWcuTG9nKCQi67mF7Yag66as7JWEIOyggO2DnSDtnoztirg6IHtoaW50fSIpOyB9IHB1YmxpYyB2b2lkIFNob3dSYW5kb21IaW50KHN0cmluZ1tdIGhpbnRzKSB7IGlmIChoaW50cy5MZW5ndGggPiAwKSB7IHZhciByYW5kb21IaW50ID0gaGludHNbUmFuZG9tLlJhbmdlKDAsIGhpbnRzLkxlbmd0aCldOyBTaG93UGxheWVySGludChyYW5kb21IaW50KTsgfSB9IH0=",
+        "VictorianDesk.cs": "dXNpbmcgVW5pdHlFbmdpbmU7IHVzaW5nIFVuaXR5RW5naW5lLklucHV0U3lzdGVtOyB1c2luZyBTeXN0ZW0uQ29sbGVjdGlvbnM7IHVzaW5nIFN5c3RlbS5Db2xsZWN0aW9ucy5HZW5lcmljOwpwdWJsaWMgY2xhc3MgVmljdG9yaWFuRGVzayA6IE1vbm9CZWhhdmlvdXIgeyBwdWJsaWMgYm9vbCBpc1NlbGVjdGVkID0gZmFsc2U7IHB1YmxpYyBzdHJpbmdbXSBkZXBlbmRlbmNpZXMgPSB7fTsgcHVibGljIHN0cmluZ1tdIHJhbmRvbUhpbnRzID0geyLsnbQg7LGF7IOB7JeQ64qUIOunjuydgCDruYTrsIDsnbQg7Iio6rKo7KC4IOyeiOuLpCIsICLshJzrno3rk6TsnbQg7Yq567OE7ZWcIOyInOyEnOuhnCDsl7TrprQg6rKDIOqwmeuLpCIsICLruYXthqDrpqzslYQg7Iuc64yA7J2YIO2OuOyngOuTpOydtCDri6jshJzrpbwg7KSEIOyImOuPhCDsnojri6QiLCAi7LGF7IOBIOychOydmCDrrLzqsbTrk6Trj4Qg7Y287KaQ7J2YIOydvOu2gOydvCDsiJgg7J6I64ukIiwgIuyIqOqyqOynhCDsubjsnbQg7J6I7J2EIOqygyDqsJnri6QifTsgcHJpdmF0ZSBib29sIGRlc2tFeHBsb3JlZCA9IGZhbHNlOyB2b2lkIFN0YXJ0KCkgeyBHYW1lTWFuYWdlci5JbnN0YW5jZS5SZWdpc3Rlck9iamVjdCgiVmljdG9yaWFuRGVzayIsIGdhbWVPYmplY3QpOyBEZWJ1Zy5Mb2coIuu5he2GoOumrOyVhCDsoIDtg506IOqzoO2SjeyKpOufrOyatCDruYXthqDrpqzslYQg7Iuc64yAIOyxheyDgeydtCDssL3qsIDsl5Ag64aT7Jes7J6I7Iq164uI64ukIik7IH0gdm9pZCBVcGRhdGUoKSB7IGlmIChLZXlib2FyZC5jdXJyZW50LmVLZXkud2FzUHJlc3NlZFRoaXNGcmFtZSkgeyB2YXIgcmF5ID0gQ2FtZXJhLm1haW4uU2NyZWVuUG9pbnRUb1JheShNb3VzZS5jdXJyZW50LnBvc2l0aW9uLlJlYWRWYWx1ZSgpKTsgaWYgKFBoeXNpY3MuUmF5Y2FzdChyYXksIG91dCBSYXljYXN0SGl0IGhpdCkgJiYgaGl0LmNvbGxpZGVyLmdhbWVPYmplY3QgPT0gZ2FtZU9iamVjdCkgeyBIYW5kbGVFS2V5KCk7IH0gfSBpZiAoS2V5Ym9hcmQuY3VycmVudC5oS2V5Lndhc1ByZXNzZWRUaGlzRnJhbWUgJiYgaXNTZWxlY3RlZCkgeyBHYW1lTWFuYWdlci5JbnN0YW5jZS5TaG93UmFuZG9tSGludChyYW5kb21IaW50cyk7IH0gfSB2b2lkIEhhbmRsZUVLZXkoKSB7IGlzU2VsZWN0ZWQgPSB0cnVlOyBEZWJ1Zy5Mb2coIuu5he2GoOumrOyVhCDsoIDtg506IEXtgqTroZwg7LGF7IOB7J2EIOyekOyEuO2eiCDsobDsgqztlanri4jri6QiKTsgaWYgKCFkZXNrRXhwbG9yZWQpIHsgRXhwbG9yZURlc2soKTsgfSBlbHNlIHsgRGVidWcuTG9nKCLruYXthqDrpqzslYQg7KCA7YOdOiDsnbTrr7gg7LGF7IOB7J2EIOy2qeu2hO2eiCDsobDsgqztlojsirXri4jri6QiKTsgfSB9IHZvaWQgRXhwbG9yZURlc2soKSB7IGRlc2tFeHBsb3JlZCA9IHRydWU7IEdhbWVNYW5hZ2VyLkluc3RhbmNlLlNldFB1enpsZVN0YXRlKCJWaWN0b3JpYW5EZXNrIiwgdHJ1ZSk7IERlYnVnLkxvZygi67mF7Yag66as7JWEIOyggO2DnTog7LGF7IOBIOyEnOuejeydhCDsl7TslrQg7Jik656Y65CcIO2OuOyngOuTpOqzvCDrrLjshJzrk6TsnYQg67Cc6rKs7ZaI7Iq164uI64ukIik7IERlYnVnLkxvZygi67mF7Yag66as7JWEIOyggO2DnTogJ+yLnOqwhOydgCDrsr3rgpzroZzqsIAg7JWM6rOgIOyeiOqzoCwg66mc66Gc65SU64qUIOqzsOydtCDqsITsp4HtlZjqs6Ag7J6I64ukJ+udvOuKlCDrqZTrqqjrpbwg67Cc6rKs7ZaI7Iq164uI64ukIik7IERlYnVnLkxvZygi67mF7Yag66as7JWEIOyggO2DnTogJ+qxsOyauCDrkqTsnZgg67mE67CA7J2AIOuqqOuToCDqsoPsnbQg7KCc7J6Q66as7JeQIOyeiOydhCDrlYwg65Oc65+s64Kc64ukJ+uKlCDquIDqt4Drj4Qg7J6I7Iq164uI64ukIik7IERlYnVnLkxvZygi67mF7Yag66as7JWEIOyggO2DnTog7LGF7IOB7JeQ7IScIOy2lOqwgOyggeyduCDtnoztirjrk6TsnYQg7Ja77JeI7Iq164uI64ukIik7IH0gfQ==",
+        "VictorianMirror.cs": "dXNpbmcgVW5pdHlFbmdpbmU7IHVzaW5nIFVuaXR5RW5naW5lLklucHV0U3lzdGVtOyB1c2luZyBTeXN0ZW0uQ29sbGVjdGlvbnM7IHVzaW5nIFN5c3RlbS5Db2xsZWN0aW9ucy5HZW5lcmljOwpwdWJsaWMgY2xhc3MgVmljdG9yaWFuTWlycm9yIDogTW9ub0JlaGF2aW91ciB7IHB1YmxpYyBib29sIGlzU2VsZWN0ZWQgPSBmYWxzZTsgcHVibGljIHN0cmluZ1tdIGRlcGVuZGVuY2llcyA9IHsiVGVkZHlCZWFyTXVzaWNCb3giLCAiRmlyZXBsYWNlTWFudGxlIiwgIlBvY2tldFdhdGNoIiwgIkpld2VscnlCb3gifTsgcHVibGljIHN0cmluZ1tdIHJhbmRvbUhpbnRzID0geyLsnbQg6rGw7Jq47J2AIO2KueuzhO2VnCDqsoPsnYQg7Iio6riw6rOgIOyeiOuKlCDqsoMg6rCZ64ukIiwgIuqxsOyauCDrkqTsl5DshJwg66+47IS47ZWcIOq4sOqzhOydjOydtCDrk6TrprDri6QiLCAi64uk66W4IOusvOqxtOuTpOydmCDruYTrsIDsnYQg66i87KCAIO2SgOyWtOyVvCDtlaAg6rKDIOqwmeuLpCIsICLqsbDsmrgg7ZSE66CI7J6E7J2YIOyhsOqwgeydtCDri6Trpbgg66y86rG065Ok6rO8IOyXsOqysOuQmOyWtCDsnojripQg65Ov7ZWY64ukIiwgIuuqqOuToCDtjbzsppDsnbQg7ZW06rKw65CY66m0IOustOyWuOqwgCDsnbzslrTrgqAg6rKDIOqwmeuLpCJ9OyB2b2lkIFN0YXJ0KCkgeyBHYW1lTWFuYWdlci5JbnN0YW5jZS5SZWdpc3Rlck9iamVjdCgiVmljdG9yaWFuTWlycm9yIiwgZ2FtZU9iamVjdCk7IERlYnVnLkxvZygi67mF7Yag66as7JWEIOyggO2DnTog7ZmU66Ck7ZWcIOu5he2GoOumrOyVhCDqsbDsmrjsnbQg67Cp7J2YIOykkeyLrOyXkCDsnpDrpqzsnqHqs6Ag7J6I7Iq164uI64ukIik7IH0gdm9pZCBVcGRhdGUoKSB7IGlmIChNb3VzZS5jdXJyZW50LmxlZnRCdXR0b24ud2FzUHJlc3NlZFRoaXNGcmFtZSkgeyB2YXIgcmF5ID0gQ2FtZXJhLm1haW4uU2NyZWVuUG9pbnRUb1JheShNb3VzZS5jdXJyZW50LnBvc2l0aW9uLlJlYWRWYWx1ZSgpKTsgaWYgKFBoeXNpY3MuUmF5Y2FzdChyYXksIG91dCBSYXljYXN0SGl0IGhpdCkgJiYgaGl0LmNvbGxpZGVyLmdhbWVPYmplY3QgPT0gZ2FtZU9iamVjdCkgeyBIYW5kbGVMZWZ0Q2xpY2soKTsgfSB9IGlmIChLZXlib2FyZC5jdXJyZW50LmhLZXkud2FzUHJlc3NlZFRoaXNGcmFtZSAmJiBpc1NlbGVjdGVkKSB7IEdhbWVNYW5hZ2VyLkluc3RhbmNlLlNob3dSYW5kb21IaW50KHJhbmRvbUhpbnRzKTsgfSB9IHZvaWQgSGFuZGxlTGVmdENsaWNrKCkgeyBpc1NlbGVjdGVkID0gdHJ1ZTsgRGVidWcuTG9nKCLruYXthqDrpqzslYQg7KCA7YOdOiDtmZTroKTtlZwg6rGw7Jq47J2EIOyekOyEuO2eiCDsgrTtjrTrtIXri4jri6QiKTsgaWYgKEdhbWVNYW5hZ2VyLkluc3RhbmNlLlZhbGlkYXRlRGVwZW5kZW5jaWVzKGRlcGVuZGVuY2llcykgJiYgR2FtZU1hbmFnZXIuSW5zdGFuY2UuSGFzSW52ZW50b3J5SXRlbSgiQW50aXF1ZUtleSIpKSB7IEFjdGl2YXRlRXNjYXBlTWVjaGFuaXNtKCk7IH0gZWxzZSB7IERlYnVnLkxvZygi67mF7Yag66as7JWEIOyggO2DnTog6rGw7Jq47J20IOyVhOyngSDruYTrsIDsnYQg65Oc65+s64K8IOykgOu5hOqwgCDrkJjsp4Ag7JWK7J2AIOqygyDqsJnri6QiKTsgfSB9IHZvaWQgQWN0aXZhdGVFc2NhcGVNZWNoYW5pc20oKSB7IEdhbWVNYW5hZ2VyLkluc3RhbmNlLlNldFB1enpsZVN0YXRlKCJWaWN0b3JpYW5NaXJyb3IiLCB0cnVlKTsgR2FtZU1hbmFnZXIuSW5zdGFuY2UuQ29uc3VtZUludmVudG9yeUl0ZW0oIkFudGlxdWVLZXkiKTsgRGVidWcuTG9nKCLruYXthqDrpqzslYQg7KCA7YOdOiDqsbDsmrgg65Kk7J2YIOyIqOqyqOynhCDsubjsnbQg7Je066as66mwIO2DiOy2nCDrsoTtirzsnbQg65Oc65+s64Kp64uI64ukISIpOyBEZWJ1Zy5Mb2coIuu5he2GoOumrOyVhCDsoIDtg506IO2DiOy2nOusuOydtCDtmZzshLHtmZTrkJjsl4jsirXri4jri6QhIik7IH0gfQ==",
+        "TeddyBearMusicBox.cs": "dXNpbmcgVW5pdHlFbmdpbmU7IHVzaW5nIFVuaXR5RW5naW5lLklucHV0U3lzdGVtOyB1c2luZyBTeXN0ZW0uQ29sbGVjdGlvbnM7IHVzaW5nIFN5c3RlbS5Db2xsZWN0aW9ucy5HZW5lcmljOwpwdWJsaWMgY2xhc3MgVGVkZHlCZWFyTXVzaWNCb3ggOiBNb25vQmVoYXZpb3VyIHsgcHVibGljIGJvb2wgaXNTZWxlY3RlZCA9IGZhbHNlOyBwdWJsaWMgc3RyaW5nW10gZGVwZW5kZW5jaWVzID0ge307IHB1YmxpYyBzdHJpbmdbXSByYW5kb21IaW50cyA9IHsi7J20IOqzsCDsnbjtmJXsnYAg7Yq567OE7ZWcIOu5hOuwgOydhCDqsITsp4HtlZjqs6Ag7J6I64ukIiwgIuqzsOydmCDrk7Eg65Kk7JeQIOyekeydgCDsl7Tsh6Ag6rWs66mN7J20IOyeiOuLpCIsICLqs7DsnYQg7JWI7JWE67O066m0IOuCtOu2gOyXkOyEnCDquLDqs4TsnYzsnbQg64Kc64ukIiwgIuyYpOuemOuQnCDsmKTrpbTqs6gg7IaM66as6rCAIOuTpOumtCDqsoMg6rCZ64ukIiwgIuqzsCDsnbjtmJXsnZgg66mc66Gc65SU66W8IOq4sOyWte2VtOyVvCDtlaAg6rKDIOqwmeuLpCJ9OyBwcml2YXRlIGJvb2wgbXVzaWNCb3hBY3RpdmF0ZWQgPSBmYWxzZTsgdm9pZCBTdGFydCgpIHsgR2FtZU1hbmFnZXIuSW5zdGFuY2UuUmVnaXN0ZXJPYmplY3QoIlRlZGR5QmVhck11c2ljQm94IiwgZ2FtZU9iamVjdCk7IERlYnVnLkxvZygi67mF7Yag66as7JWEIOyggO2DnTog64Kh7J2AIO2FjOuUlOuyoOyWtOqwgCDsnZjsnpDsl5Ag7JWJ7JWEIOyeiOyKteuLiOuLpCIpOyB9IHZvaWQgVXBkYXRlKCkgeyBpZiAoTW91c2UuY3VycmVudC5yaWdodEJ1dHRvbi53YXNQcmVzc2VkVGhpc0ZyYW1lKSB7IHZhciByYXkgPSBDYW1lcmEubWFpbi5TY3JlZW5Qb2ludFRvUmF5KE1vdXNlLmN1cnJlbnQucG9zaXRpb24uUmVhZFZhbHVlKCkpOyBpZiAoUGh5c2ljcy5SYXljYXN0KHJheSwgb3V0IFJheWNhc3RIaXQgaGl0KSAmJiBoaXQuY29sbGlkZXIuZ2FtZU9iamVjdCA9PSBnYW1lT2JqZWN0KSB7IEhhbmRsZVJpZ2h0Q2xpY2soKTsgfSB9IGlmIChLZXlib2FyZC5jdXJyZW50LmhLZXkud2FzUHJlc3NlZFRoaXNGcmFtZSAmJiBpc1NlbGVjdGVkKSB7IEdhbWVNYW5hZ2VyLkluc3RhbmNlLlNob3dSYW5kb21IaW50KHJhbmRvbUhpbnRzKTsgfSB9IHZvaWQgSGFuZGxlUmlnaHRDbGljaygpIHsgaXNTZWxlY3RlZCA9IHRydWU7IERlYnVnLkxvZygi67mF7Yag66as7JWEIOyggO2DnTog7YWM65SU67Kg7Ja066W8IOyasO2BtOumre2VmOyXrCDsobDsgqztlanri4jri6QiKTsgaWYgKCFtdXNpY0JveEFjdGl2YXRlZCkgeyBBY3RpdmF0ZU11c2ljQm94KCk7IH0gZWxzZSB7IERlYnVnLkxvZygi67mF7Yag66as7JWEIOyggO2DnTog7Jik66W06rOo7J20IOydtOuvuCDrqZzroZzrlJTrpbwg7Jew7KO87ZaI7Iq164uI64ukIik7IH0gfSB2b2lkIEFjdGl2YXRlTXVzaWNCb3goKSB7IG11c2ljQm94QWN0aXZhdGVkID0gdHJ1ZTsgR2FtZU1hbmFnZXIuSW5zdGFuY2UuU2V0UHV6emxlU3RhdGUoIlRlZGR5QmVhck11c2ljQm94IiwgdHJ1ZSk7IEdhbWVNYW5hZ2VyLkluc3RhbmNlLkFkZEludmVudG9yeUl0ZW0oIk1lbG9keVNlcXVlbmNlIik7IERlYnVnLkxvZygi67mF7Yag66as7JWEIOyggO2DnTog7YWM65SU67Kg7Ja0IOuCtOu2gOydmCDsmKTrpbTqs6jsnbQg7JWE66aE64uk7Jq0IOupnOuhnOuUlOulvCDsl7Dso7ztlanri4jri6QiKTsgRGVidWcuTG9nKCLruYXthqDrpqzslYQg7KCA7YOdOiDrqZzroZzrlJQg7Iuc7YCA7IqkIC0gMywgMSwgNCwgMiwgNSDsiJzshJzrpbwg6riw7Ja17ZWY7IS47JqUISIpOyBEZWJ1Zy5Mb2coIuu5he2GoOumrOyVhCDsoIDtg506IOydtCDrqZzroZzrlJTqsIAg67O07ISd7ZWo7J2EIOyXrOuKlCDsl7Tsh6DqsIAg65CgIOqygyDqsJnsirXri4jri6QiKTsgfSB9",
+        "PocketWatch.cs": "dXNpbmcgVW5pdHlFbmdpbmU7IHVzaW5nIFVuaXR5RW5naW5lLklucHV0U3lzdGVtOyB1c2luZyBTeXN0ZW0uQ29sbGVjdGlvbnM7IHVzaW5nIFN5c3RlbS5Db2xsZWN0aW9ucy5HZW5lcmljOwpwdWJsaWMgY2xhc3MgUG9ja2V0V2F0Y2ggOiBNb25vQmVoYXZpb3VyIHsgcHVibGljIGJvb2wgaXNTZWxlY3RlZCA9IGZhbHNlOyBwdWJsaWMgc3RyaW5nW10gZGVwZW5kZW5jaWVzID0geyJGaXJlcGxhY2VNYW50bGUifTsgcHVibGljIHN0cmluZ1tdIHJhbmRvbUhpbnRzID0geyLsnbQg7ZqM7KSR7Iuc6rOE64qUIO2KueuzhO2VnCDsi5zqsITsnYQg6riw64uk66as6rOgIOyeiOuLpCIsICLtmZTsgrTtkZwg7YKk66GcIOyLnOqwhOydhCDsobDsoJXtlaAg7IiYIOyeiOuLpCIsICLrsr3rgpzroZzsnZgg64uo7ISc6rCAIOygle2Zle2VnCDsi5zqsITsnYQg7JWM66Ck7KSEIOqyg+ydtOuLpCIsICLsmKzrsJTrpbgg7Iuc6rCE7J20IOyEpOygleuQmOuptCDrrLTslrjqsIAg7J287Ja064KgIOqyg+ydtOuLpCIsICLsi5zqs4TsnZgg7YOc7Je97J2EIOqwkOuKlCDshozrpqzqsIAg64uk66W4IOqzs+yXkOyEnOuPhCDrk6TrprDri6QifTsgcHJpdmF0ZSBpbnQgY3VycmVudEhvdXIgPSAxMjsgcHJpdmF0ZSBpbnQgY3VycmVudE1pbnV0ZSA9IDA7IHByaXZhdGUgaW50IGNvcnJlY3RIb3VyID0gMTU7IHByaXZhdGUgaW50IGNvcnJlY3RNaW51dGUgPSAxNTsgdm9pZCBTdGFydCgpIHsgR2FtZU1hbmFnZXIuSW5zdGFuY2UuUmVnaXN0ZXJPYmplY3QoIlBvY2tldFdhdGNoIiwgZ2FtZU9iamVjdCk7IERlYnVnLkxvZygi67mF7Yag66as7JWEIOyggO2DnTog7Zmp6riIIO2ajOykkeyLnOqzhOqwgCDssYXsg4Eg7JyE7JeQIOuGk+yXrOyeiOyKteuLiOuLpCIpOyB9IHZvaWQgVXBkYXRlKCkgeyBpZiAoaXNTZWxlY3RlZCkgeyBIYW5kbGVBcnJvd0tleXMoKTsgfSBpZiAoTW91c2UuY3VycmVudC5sZWZ0QnV0dG9uLndhc1ByZXNzZWRUaGlzRnJhbWUpIHsgdmFyIHJheSA9IENhbWVyYS5tYWluLlNjcmVlblBvaW50VG9SYXkoTW91c2UuY3VycmVudC5wb3NpdGlvbi5SZWFkVmFsdWUoKSk7IGlmIChQaHlzaWNzLlJheWNhc3QocmF5LCBvdXQgUmF5Y2FzdEhpdCBoaXQpICYmIGhpdC5jb2xsaWRlci5nYW1lT2JqZWN0ID09IGdhbWVPYmplY3QpIHsgSGFuZGxlU2VsZWN0aW9uKCk7IH0gfSBpZiAoS2V5Ym9hcmQuY3VycmVudC5oS2V5Lndhc1ByZXNzZWRUaGlzRnJhbWUgJiYgaXNTZWxlY3RlZCkgeyBHYW1lTWFuYWdlci5JbnN0YW5jZS5TaG93UmFuZG9tSGludChyYW5kb21IaW50cyk7IH0gfSB2b2lkIEhhbmRsZVNlbGVjdGlvbigpIHsgaXNTZWxlY3RlZCA9IHRydWU7IERlYnVnLkxvZygi67mF7Yag66as7JWEIOyggO2DnTog7ZqM7KSR7Iuc6rOE66W8IOyEoO2Dne2WiOyKteuLiOuLpC4g7ZmU7IK07ZGcIO2CpOuhnCDsi5zqsITsnYQg7KGw7KCV7ZWY7IS47JqUIik7IERlYnVnLkxvZygkIuu5he2GoOumrOyVhCDsoIDtg506IO2YhOyerCDsi5zqsIQgLSB7Y3VycmVudEhvdXI6RDJ9OntjdXJyZW50TWludXRlOkQyfSIpOyB9IHZvaWQgSGFuZGxlQXJyb3dLZXlzKCkgeyBpZiAoS2V5Ym9hcmQuY3VycmVudC51cEFycm93S2V5Lndhc1ByZXNzZWRUaGlzRnJhbWUpIHsgY3VycmVudEhvdXIgPSAoY3VycmVudEhvdXIgJSAyNCkgKyAxOyBpZiAoY3VycmVudEhvdXIgPiAyNCkgY3VycmVudEhvdXIgPSAxOyBEZWJ1Zy5Mb2coJCLruYXthqDrpqzslYQg7KCA7YOdOiDsi5zqsIQg7KGw7KCVIC0ge2N1cnJlbnRIb3VyOkQyfTp7Y3VycmVudE1pbnV0ZTpEMn0iKTsgfSBpZiAoS2V5Ym9hcmQuY3VycmVudC5kb3duQXJyb3dLZXkud2FzUHJlc3NlZFRoaXNGcmFtZSkgeyBjdXJyZW50SG91ciA9IGN1cnJlbnRIb3VyIC0gMTsgaWYgKGN1cnJlbnRIb3VyIDwgMSkgY3VycmVudEhvdXIgPSAyNDsgRGVidWcuTG9nKCQi67mF7Yag66as7JWEIOyggO2DnTog7Iuc6rCEIOyhsOyglSAtIHtjdXJyZW50SG91cjpEMn06e2N1cnJlbnRNaW51dGU6RDJ9Iik7IH0gaWYgKEtleWJvYXJkLmN1cnJlbnQucmlnaHRBcnJvd0tleS53YXNQcmVzc2VkVGhpc0ZyYW1lKSB7IGN1cnJlbnRNaW51dGUgPSAoY3VycmVudE1pbnV0ZSArIDUpICUgNjA7IERlYnVnLkxvZygkIuu5he2GoOumrOyVhCDsoIDtg506IOyLnOqwhCDsobDsoJUgLSB7Y3VycmVudEhvdXI6RDJ9OntjdXJyZW50TWludXRlOkQyfSIpOyB9IGlmIChLZXlib2FyZC5jdXJyZW50LmxlZnRBcnJvd0tleS53YXNQcmVzc2VkVGhpc0ZyYW1lKSB7IGN1cnJlbnRNaW51dGUgPSBjdXJyZW50TWludXRlIC0gNTsgaWYgKGN1cnJlbnRNaW51dGUgPCAwKSBjdXJyZW50TWludXRlID0gNTU7IERlYnVnLkxvZygkIuu5he2GoOumrOyVhCDsoIDtg506IOyLnOqwhCDsobDsoJUgLSB7Y3VycmVudEhvdXI6RDJ9OntjdXJyZW50TWludXRlOkQyfSIpOyB9IENoZWNrVGltZUNvcnJlY3RuZXNzKCk7IH0gdm9pZCBDaGVja1RpbWVDb3JyZWN0bmVzcygpIHsgaWYgKCFHYW1lTWFuYWdlci5JbnN0YW5jZS5HZXRQdXp6bGVTdGF0ZSgiRmlyZXBsYWNlTWFudGxlIikpIHsgRGVidWcuTG9nKCLruYXthqDrpqzslYQg7KCA7YOdOiDrsr3rgpzroZzsnZgg64uo7ISc66W8IOuovOyggCDtlbTqsrDtlbTslbwg7ZWp64uI64ukIik7IHJldHVybjsgfSBpZiAoY3VycmVudEhvdXIgPT0gY29ycmVjdEhvdXIgJiYgY3VycmVudE1pbnV0ZSA9PSBjb3JyZWN0TWludXRlKSB7IEdhbWVNYW5hZ2VyLkluc3RhbmNlLlNldFB1enpsZVN0YXRlKCJQb2NrZXRXYXRjaCIsIHRydWUpOyBEZWJ1Zy5Mb2coIuu5he2GoOumrOyVhCDsoIDtg506IO2ajOykkeyLnOqzhOqwgCDsoJXtmZXtlZwg7Iuc6rCE7J2EIOqwgOumrO2CteuLiOuLpCEiKTsgRGVidWcuTG9nKCLruYXthqDrpqzslYQg7KCA7YOdOiDsi5zqs4Tsl5DshJwg6riw6rOE7J2M7J20IOuTpOumrOupsCDri6Trpbgg6rOz7JeQ7ISc64+EIOuwmOydkeydtCDsnojripQg6rKDIOqwmeyKteuLiOuLpCIpOyB9IGVsc2UgeyBEZWJ1Zy5Mb2coIuu5he2GoOumrOyVhCDsoIDtg506IOyLnOqzhOqwgCDsmKzrsJTrpbgg7Iuc6rCE7J2EIOqwgOumrO2CpOyngCDslYrripTri6QiKTsgfSB9IH0=",
+        "VintagePhonograph.cs": "dXNpbmcgVW5pdHlFbmdpbmU7IHVzaW5nIFVuaXR5RW5naW5lLklucHV0U3lzdGVtOyB1c2luZyBTeXN0ZW0uQ29sbGVjdGlvbnM7IHVzaW5nIFN5c3RlbS5Db2xsZWN0aW9ucy5HZW5lcmljOwpwdWJsaWMgY2xhc3MgVmludGFnZVBob25vZ3JhcGggOiBNb25vQmVoYXZpb3VyIHsgcHVibGljIGJvb2wgaXNTZWxlY3RlZCA9IGZhbHNlOyBwdWJsaWMgc3RyaW5nW10gZGVwZW5kZW5jaWVzID0ge307IHB1YmxpYyBzdHJpbmdbXSByYW5kb21IaW50cyA9IHsi7J20IOy2leydjOq4sOuKlCDsmKTrnpjrkJwg67mE67CA7J2EIOuTpOugpOykhCDqsoPsnbTri6QiLCAiV0FTRCDtgqTroZwg7LaV7J2M6riw66W8IOyhsOyeke2VoCDsiJgg7J6I64ukIiwgIuuFueydjOuQnCDsnYzshLHsl5Ag7KSR7JqU7ZWcIOuLqOyEnOqwgCDsnojsnYQg6rKD7J2064ukIiwgIuuLpOuluCDtjbzsppDrk6Tqs7wg7Jew6rKw65CcIOyGjOumrOqwgCDrk6TrprQg6rKD7J2064ukIiwgIuu5he2GoOumrOyVhCDsi5zrjIDsnZgg66qp7IaM66as6rCAIOq4uOydhCDslYjrgrTtlaAg6rKD7J2064ukIn07IHByaXZhdGUgYm9vbCBwaG9ub2dyYXBoQWN0aXZhdGVkID0gZmFsc2U7IHByaXZhdGUgaW50IGN1cnJlbnRUcmFjayA9IDA7IHByaXZhdGUgc3RyaW5nW10gYXVkaW9DbHVlcyA9IHsi7LKrIOuyiOynuCDrhbnsnYw6IOqzsCDsnbjtmJXsnZgg66mc66Gc65SU66W8IOq4sOyWte2VmOudvCIsICLrkZAg67KI7Ke4IOuFueydjDog67K964Kc66Gc7J2YIOyepeyLne2SiOydtCDsi5zqsITsnYQg66eQ7ZWc64ukIiwgIuyEuCDrsojsp7gg64W57J2MOiDqsbDsmrjsnYAg66qo65OgIOqyg+ydhCDrs7jri6QiLCAi64SkIOuyiOynuCDrhbnsnYw6IOyXtOyHoOuKlCDrqZzroZzrlJQg7IaN7JeQIOyIqOyWtOyeiOuLpCJ9OyB2b2lkIFN0YXJ0KCkgeyBHYW1lTWFuYWdlci5JbnN0YW5jZS5SZWdpc3Rlck9iamVjdCgiVmludGFnZVBob25vZ3JhcGgiLCBnYW1lT2JqZWN0KTsgRGVidWcuTG9nKCLruYXthqDrpqzslYQg7KCA7YOdOiDtmanrj5kg64KY7YyU7J20IOuLrOumsCDqs6Dtko3siqTrn6zsmrQg7LaV7J2M6riw6rCAIOuGk+yXrOyeiOyKteuLiOuLpCIpOyB9IHZvaWQgVXBkYXRlKCkgeyBpZiAoaXNTZWxlY3RlZCkgeyBIYW5kbGVXQVNES2V5cygpOyB9IGlmIChNb3VzZS5jdXJyZW50LmxlZnRCdXR0b24ud2FzUHJlc3NlZFRoaXNGcmFtZSkgeyB2YXIgcmF5ID0gQ2FtZXJhLm1haW4uU2NyZWVuUG9pbnRUb1JheShNb3VzZS5jdXJyZW50LnBvc2l0aW9uLlJlYWRWYWx1ZSgpKTsgaWYgKFBoeXNpY3MuUmF5Y2FzdChyYXksIG91dCBSYXljYXN0SGl0IGhpdCkgJiYgaGl0LmNvbGxpZGVyLmdhbWVPYmplY3QgPT0gZ2FtZU9iamVjdCkgeyBIYW5kbGVTZWxlY3Rpb24oKTsgfSB9IGlmIChLZXlib2FyZC5jdXJyZW50LmhLZXkud2FzUHJlc3NlZFRoaXNGcmFtZSAmJiBpc1NlbGVjdGVkKSB7IEdhbWVNYW5hZ2VyLkluc3RhbmNlLlNob3dSYW5kb21IaW50KHJhbmRvbUhpbnRzKTsgfSB9IHZvaWQgSGFuZGxlU2VsZWN0aW9uKCkgeyBpc1NlbGVjdGVkID0gdHJ1ZTsgRGVidWcuTG9nKCLruYXthqDrpqzslYQg7KCA7YOdOiDstpXsnYzquLDrpbwg7ISg7YOd7ZaI7Iq164uI64ukLiBXQVNEIO2CpOuhnCDsobDsnpHtlZjshLjsmpQiKTsgfSB2b2lkIEhhbmRsZVdBU0RLZXlzKCkgeyBpZiAoS2V5Ym9hcmQuY3VycmVudC53S2V5Lndhc1ByZXNzZWRUaGlzRnJhbWUpIHsgUGxheUN1cnJlbnRUcmFjaygpOyB9IGlmIChLZXlib2FyZC5jdXJyZW50LmFLZXkud2FzUHJlc3NlZFRoaXNGcmFtZSkgeyBQcmV2aW91c1RyYWNrKCk7IH0gaWYgKEtleWJvYXJkLmN1cnJlbnQuc0tleS53YXNQcmVzc2VkVGhpc0ZyYW1lKSB7IFN0b3BQaG9ub2dyYXBoKCk7IH0gaWYgKEtleWJvYXJkLmN1cnJlbnQuZEtleS53YXNQcmVzc2VkVGhpc0ZyYW1lKSB7IE5leHRUcmFjaygpOyB9IH0gdm9pZCBQbGF5Q3VycmVudFRyYWNrKCkgeyBwaG9ub2dyYXBoQWN0aXZhdGVkID0gdHJ1ZTsgR2FtZU1hbmFnZXIuSW5zdGFuY2UuU2V0UHV6emxlU3RhdGUoIlZpbnRhZ2VQaG9ub2dyYXBoIiwgdHJ1ZSk7IERlYnVnLkxvZygi67mF7Yag66as7JWEIOyggO2DnTog7LaV7J2M6riw6rCAIOyekeuPme2VmOq4sCDsi5zsnpHtlanri4jri6QiKTsgRGVidWcuTG9nKCQi67mF7Yag66as7JWEIOyggO2DnToge2F1ZGlvQ2x1ZXNbY3VycmVudFRyYWNrXX0iKTsgRGVidWcuTG9nKCLruYXthqDrpqzslYQg7KCA7YOdOiDsmKTrnpjrkJwg7J2M7ISx7J20IOuwqSDslYjsl5Ag7Jq466Ck7Y287KeR64uI64ukIik7IH0gdm9pZCBOZXh0VHJhY2soKSB7IGN1cnJlbnRUcmFjayA9IChjdXJyZW50VHJhY2sgKyAxKSAlIGF1ZGlvQ2x1ZXMuTGVuZ3RoOyBEZWJ1Zy5Mb2coJCLruYXthqDrpqzslYQg7KCA7YOdOiDri6TsnYwg7Yq4656Z7Jy866GcIOydtOuPmSAtIO2KuOuemSB7Y3VycmVudFRyYWNrICsgMX0iKTsgfSB2b2lkIFByZXZpb3VzVHJhY2soKSB7IGN1cnJlbnRUcmFjayA9IGN1cnJlbnRUcmFjayAtIDE7IGlmIChjdXJyZW50VHJhY2sgPCAwKSBjdXJyZW50VHJhY2sgPSBhdWRpb0NsdWVzLkxlbmd0aCAtIDE7IERlYnVnLkxvZygkIuu5he2GoOumrOyVhCDsoIDtg506IOydtOyghCDtirjrnpnsnLzroZwg7J2064+ZIC0g7Yq4656ZIHtjdXJyZW50VHJhY2sgKyAxfSIpOyB9IHZvaWQgU3RvcFBob25vZ3JhcGgoKSB7IERlYnVnLkxvZygi67mF7Yag66as7JWEIOyggO2DnTog7LaV7J2M6riw6rCAIOygleyngO2WiOyKteuLiOuLpCIpOyB9IH0=",
+        "BookshelfSecretPanel.cs": "dXNpbmcgVW5pdHlFbmdpbmU7IHVzaW5nIFVuaXR5RW5naW5lLklucHV0U3lzdGVtOyB1c2luZyBTeXN0ZW0uQ29sbGVjdGlvbnM7IHVzaW5nIFN5c3RlbS5Db2xsZWN0aW9ucy5HZW5lcmljOwpwdWJsaWMgY2xhc3MgQm9va3NoZWxmU2VjcmV0UGFuZWwgOiBNb25vQmVoYXZpb3VyIHsgcHVibGljIGJvb2wgaXNTZWxlY3RlZCA9IGZhbHNlOyBwdWJsaWMgc3RyaW5nW10gZGVwZW5kZW5jaWVzID0ge307IHB1YmxpYyBzdHJpbmdbXSByYW5kb21IaW50cyA9IHsi7J20IOyxheuTpCDspJEg7J2867aA64qUIO2KueuzhO2VnCDsl63tlaDsnYQg7ZWc64ukIiwgIuyxheyepSDrkqTsl5Ag7Iio6rKo7KeEIOqzteqwhOydtCDsnojsnYQg6rKDIOqwmeuLpCIsICLtirnsoJUg7LGF65Ok7J2EIOuIhOultOuptCDquLDqs4TsnqXsuZjqsIAg7J6R64+Z7ZWgIOqyg+ydtOuLpCIsICLruYXthqDrpqzslYQg7Iuc64yA7J2YIOu5hOuwgCDrrLjshJzqsIAg7Iio6rKo7KC4IOyeiOydhCDqsoPsnbTri6QiLCAi7LGF7J6lIOyghOyytOqwgCDtlZjrgpjsnZgg6rGw64yA7ZWcIO2NvOymkOydtOuLpCJ9OyBwcml2YXRlIGJvb2wgcGFuZWxSZXZlYWxlZCA9IGZhbHNlOyB2b2lkIFN0YXJ0KCkgeyBHYW1lTWFuYWdlci5JbnN0YW5jZS5SZWdpc3Rlck9iamVjdCgiQm9va3NoZWxmU2VjcmV0UGFuZWwiLCBnYW1lT2JqZWN0KTsgRGVidWcuTG9nKCLruYXthqDrpqzslYQg7KCA7YOdOiDqsIDso70g7J6l7KCV65CcIOyxheuTpOuhnCDqsIDrk53tlZwg7LGF7J6l7J20IOuyveydhCDrlLDrnbwg7ISc7J6I7Iq164uI64ukIik7IH0gdm9pZCBVcGRhdGUoKSB7IGlmIChLZXlib2FyZC5jdXJyZW50LmZLZXkud2FzUHJlc3NlZFRoaXNGcmFtZSkgeyB2YXIgcmF5ID0gQ2FtZXJhLm1haW4uU2NyZWVuUG9pbnRUb1JheShNb3VzZS5jdXJyZW50LnBvc2l0aW9uLlJlYWRWYWx1ZSgpKTsgaWYgKFBoeXNpY3MuUmF5Y2FzdChyYXksIG91dCBSYXljYXN0SGl0IGhpdCkgJiYgaGl0LmNvbGxpZGVyLmdhbWVPYmplY3QgPT0gZ2FtZU9iamVjdCkgeyBIYW5kbGVGS2V5KCk7IH0gfSBpZiAoS2V5Ym9hcmQuY3VycmVudC5oS2V5Lndhc1ByZXNzZWRUaGlzRnJhbWUgJiYgaXNTZWxlY3RlZCkgeyBHYW1lTWFuYWdlci5JbnN0YW5jZS5TaG93UmFuZG9tSGludChyYW5kb21IaW50cyk7IH0gfSB2b2lkIEhhbmRsZUZLZXkoKSB7IGlzU2VsZWN0ZWQgPSB0cnVlOyBEZWJ1Zy5Mb2coIuu5he2GoOumrOyVhCDsoIDtg506IEbtgqTroZwg7LGF7J6l7J2YIOu5hOuwgOydhCDsobDsgqztlanri4jri6QiKTsgaWYgKCFwYW5lbFJldmVhbGVkKSB7IFJldmVhbFNlY3JldFBhbmVsKCk7IH0gZWxzZSB7IERlYnVnLkxvZygi67mF7Yag66as7JWEIOyggO2DnTog67mE67CAIO2MqOuEkOydtCDsnbTrr7gg7Je066Ck7J6I7Iq164uI64ukIik7IH0gfSB2b2lkIFJldmVhbFNlY3JldFBhbmVsKCkgeyBwYW5lbFJldmVhbGVkID0gdHJ1ZTsgR2FtZU1hbmFnZXIuSW5zdGFuY2UuU2V0UHV6emxlU3RhdGUoIkJvb2tzaGVsZlNlY3JldFBhbmVsIiwgdHJ1ZSk7IERlYnVnLkxvZygi67mF7Yag66as7JWEIOyggO2DnTog7Yq57KCVIOyxheuTpOydhCDriITrpbTsnpAg7LGF7J6l7J20IOuvuOuBhOufrOyngOupsCDruYTrsIAg7Yyo64SQ7J20IOuTnOufrOuCqeuLiOuLpCEiKTsgRGVidWcuTG9nKCLruYXthqDrpqzslYQg7KCA7YOdOiDruYTrsIAg7Yyo64SQ7JeQ7IScIOu5he2GoOumrOyVhCDsi5zrjIDsnZgg6rCA7KGxIOyXreyCrCDrrLjshJzrk6TsnYQg67Cc6rKs7ZaI7Iq164uI64ukIik7IERlYnVnLkxvZygi67mF7Yag66as7JWEIOyggO2DnTogJ+ydjOyVheyDgeyekOydmCDrqZzroZzrlJTqsIAg67O07ISd7ZWo7J2EIOyXtOqzoCwg7Iuc6rCE7J2YIOu5hOuwgOydtCDqsbDsmrjsnYQg6rmo7Jq064ukJ+uKlCDquLDroZ3snbQg7J6I7Iq164uI64ukIik7IERlYnVnLkxvZygi67mF7Yag66as7JWEIOyggO2DnTog7J20IOyggO2DneydmCDtg4jstpwg66mU7Luk64uI7KaY7JeQIOuMgO2VnCDstpTqsIAg7KCV67O066W8IOyWu+yXiOyKteuLiOuLpCIpOyB9IH0="
+    },
+    "model_tracking": {
+            "VictorianMirror": "error-preview-90125c10-25ff-4d39-ac6c-264307c2cc34",
+            "TeddyBearMusicBox": "error-preview-d9e42e70-8969-4974-8442-b3867cbf76c5",
+            "FireplaceMantle": "error-preview-b099fa00-aed8-43f6-bcdb-fcec640e5cdf",
+            "PocketWatch": "error-preview-d9bffe43-a60a-4bab-8b29-a65690ba92d2",
+            "JewelryBox": "error-preview-e5052af6-c198-4e91-bd92-0328d344f2f8",
+            "VictorianDesk": "error-preview-0fae0e61-c0db-497e-9a9b-15cd4ce00768",
+            "BookshelfSecretPanel": "error-preview-2631eb56-c160-40da-bb9d-2cda10f87122",
+            "VintagePhonograph": "error-preview-32a66a96-160c-43b8-8553-d7dd9a103e66"
+    },
+    "success": true,
+    "timestamp": "1749712602236"
+}
