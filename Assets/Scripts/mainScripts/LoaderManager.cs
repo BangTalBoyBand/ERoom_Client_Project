@@ -32,7 +32,7 @@ public class LoaderManager : MonoBehaviour
         AsyncOperation operation = SceneManager.LoadSceneAsync(sceneName);
         while (!operation.isDone)
         {
-            loader?.SetProgress(operation.progress);
+            // loader?.SetProgress(operation.progress);
             yield return null;
         }
 

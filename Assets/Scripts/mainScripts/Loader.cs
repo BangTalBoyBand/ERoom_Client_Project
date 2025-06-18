@@ -8,8 +8,19 @@ using TMPro;
 public class Loader : MonoBehaviour
 {
     public CanvasGroup loadingCanvas;  // 로딩 화면 캔버스 (투명도 조절용)
-    public Slider progressBar;         // 로딩 바
+    public Image panelBackground; // Panel 오브젝트의 Image
     public TextMeshProUGUI loadingText;           // 로딩 텍스트
+    public TextMeshProUGUI randomTipText; // 랜덤 메시지 표시
+
+    public Sprite loadingBackgroundSprite; // loadingImage1.png 연결
+
+    private string[] tips = {
+        "채영의 나이는 25입니다",
+        "코딩몬스터는 혜주입니다",
+        "오브젝트 준비중",
+        "방을 생성하는중",
+        "필요한 물품 가져오는중"
+    };
 
     private void Start()
     {
@@ -42,7 +53,6 @@ public class Loader : MonoBehaviour
 
     private void UpdateLoadingUI(float progress)
     {
-        progressBar.value = progress;
         loadingText.text = $"Loading... {Mathf.RoundToInt(progress * 100)}%";
     }
 
@@ -71,18 +81,56 @@ public class Loader : MonoBehaviour
         loadingCanvas.gameObject.SetActive(false);
     }
 
-    public void Show() {
+    public void ShowLoading()
+    {
+        // 배경 이미지 적용
+        if (panelBackground != null && loadingBackgroundSprite != null)
+            panelBackground.sprite = loadingBackgroundSprite;
+
+        // 랜덤 메시지 적용
+        if (randomTipText != null && tips.Length > 0)
+            randomTipText.text = tips[Random.Range(0, tips.Length)];
+
         loadingCanvas.gameObject.SetActive(true);
         loadingCanvas.alpha = 1f;
+
+        // "Loading . . ." 애니메이션 시작
+        StartCoroutine(LoadingDotAnimation());
     }
 
-    public void SetProgress(float progress) {
-        progressBar.value = progress;
-        loadingText.text = $"Loading... {Mathf.RoundToInt(progress * 100)}%";
-    }
-
-    public void Hide() {
+    public void HideLoading()
+    {
+        StopAllCoroutines();
         loadingCanvas.alpha = 0f;
         loadingCanvas.gameObject.SetActive(false);
+    }
+
+    private IEnumerator LoadingDotAnimation()
+    {
+        int dotCount = 1;
+        while (true)
+        {
+            loadingText.text = "Loading" + new string(' ', 1) + new string('.', dotCount);
+            dotCount = dotCount % 3 + 1;
+            yield return new WaitForSeconds(0.5f);
+        }
+    }
+
+    public void Show()
+    {
+        ShowLoading();
+    }
+
+    public void Hide()
+    {
+        HideLoading();
+    }
+
+    void Awake() {
+        if (FindObjectsOfType<Loader>().Length > 1) {
+            Destroy(gameObject);
+            return;
+        }
+        DontDestroyOnLoad(gameObject);
     }
 }
