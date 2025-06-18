@@ -7,6 +7,7 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using UnityEngine.InputSystem;
 
 namespace Calcatz.VNDetectiveGUI {
     public class Dialogue : FadingMenuBase {
@@ -35,9 +36,9 @@ namespace Calcatz.VNDetectiveGUI {
         }
 
         [Header("Control")]
-        [SerializeField] private KeyCode choiceUpKey = KeyCode.UpArrow;
-        [SerializeField] private KeyCode choiceDownKey = KeyCode.DownArrow;
-        [SerializeField] private KeyCode selectKey = KeyCode.Return;
+        [SerializeField] private Key choiceUpKey = Key.UpArrow;
+        [SerializeField] private Key choiceDownKey = Key.DownArrow;
+        [SerializeField] private Key selectKey = Key.Enter;
 
         [Header("Choices")]
         [SerializeField] private GameObject choiceSection;
@@ -195,7 +196,7 @@ namespace Calcatz.VNDetectiveGUI {
         protected override void Update() {
             base.Update();
             if (choiceSection.activeSelf) {
-                if (Input.GetKeyDown(choiceUpKey)) {
+                if (Keyboard.current[choiceUpKey].wasPressedThisFrame) {
                     int prevIndex = currentChoiceIndex;
                     do {
                         prevIndex--;
@@ -208,7 +209,7 @@ namespace Calcatz.VNDetectiveGUI {
                     MovePointer(prevIndex);
 
                 }
-                if (Input.GetKeyDown(choiceDownKey)) {
+                if (Keyboard.current[choiceDownKey].wasPressedThisFrame) {
                     int nextIndex = currentChoiceIndex;
                     do {
                         nextIndex++;
@@ -220,12 +221,12 @@ namespace Calcatz.VNDetectiveGUI {
 
                     MovePointer(nextIndex);
                 }
-                if (Input.GetKeyDown(selectKey)) {
+                if (Keyboard.current[selectKey].wasPressedThisFrame) {
                     onClickChoiceTemp(currentChoiceIndex);
                 }
             }
             else {
-                if (Input.GetKeyDown(selectKey)) {
+                if (Keyboard.current[selectKey].wasPressedThisFrame) {
                     NextMessage();
                 }
             }

@@ -1,0 +1,10 @@
+<UXML xmlns="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="project://database/Assets/UI%20Toolkit/USS/Components.uss?fileID=7433441132597879392&amp;guid=744066a59e7bb4744996b7671c008c52&amp;type=3#Components" />
+    <Style src="project://database/Assets/UI%20Toolkit/USS/MainStyle.uss?fileID=7433441132597879392&amp;guid=af25c2a8cb02f474d84f63ee4ebf8f80&amp;type=3#MainStyle" />
+    <Button name="theme-button-template" class="theme-button">
+        <Label name="theme-icon" text="🎮" class="theme-icon" />
+        <Label name="theme-name" text="테마 이름" class="theme-name" />
+        <Label name="room-count" text="(0)" class="room-count" style="display: none;" />
+        <VisualElement name="selection-indicator" class="selection-indicator" />
+    </Button>
+</UXML>

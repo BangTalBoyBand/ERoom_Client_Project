@@ -1,0 +1,355 @@
+﻿/* ===========================
+   Help Screen Styles - Mystery Theme (Updated)
+   =========================== */
+
+/* Help Container */
+.help-container {
+    flex: 1;
+    max-width: 900px;
+    align-self: center;
+    padding: 30px;
+}
+
+.help-screen {
+    flex: 1;
+    background-color: var(--bg-secondary);
+    border-width: 1px;
+    border-color: var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 30px;
+}
+
+/* Help Content */
+.help-content {
+    flex: 1;
+    padding: 30px;
+    background-color: var(--bg-tertiary);
+    border-width: 1px;
+    border-color: var(--border-color);
+    border-radius: var(--radius-sm);
+    margin-bottom: 30px;
+}
+
+.help-title {
+    font-size: 32px; /* 증가 */
+    -unity-font-style: bold;
+    color: var(--text-primary);
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--border-color);
+}
+
+.help-content-text {
+    font-size: 20px; /* 증가 */
+    color: var(--text-secondary);
+    margin-bottom: 30px;
+}
+
+/* Help Image */
+.help-image {
+    width: 100%;
+    height: 300px;
+    margin: 20px 0;
+    border-radius: var(--radius-sm);
+    border-width: 1px;
+    border-color: var(--border-color);
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.image-description {
+    font-size: 14px;
+    color: var(--text-muted);
+    -unity-text-align: middle-center;
+    margin-top: -10px;
+    margin-bottom: 20px;
+    -unity-font-style: italic;
+}
+
+/* Bullet Points */
+.bullet-container {
+    background-color: rgba(138, 180, 176, 0.05);
+    border-left-width: 3px;
+    border-left-color: var(--primary-color);
+    padding: 25px 30px;
+    border-radius: var(--radius-sm);
+    margin: 25px 0;
+}
+
+.bullet-item {
+    font-size: 18px; /* 증가 */
+    color: var(--text-secondary);
+    margin-bottom: 15px;
+}
+
+/* 마지막 bullet-item */
+.bullet-item-last {
+    margin-bottom: 0;
+}
+
+/* Help Navigation */
+.help-navigation {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 0;
+    border-top-width: 1px;
+    border-top-color: var(--border-color);
+}
+
+.nav-button {
+    padding: 10px 20px;
+    background-color: transparent;
+    border-width: 1px;
+    border-color: var(--border-color);
+    border-radius: var(--radius-sm);
+    color: var(--text-secondary);
+    font-size: 16px;
+    transition-property: all;
+    transition-duration: var(--transition-normal);
+}
+
+.nav-button:hover:enabled {
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+    background-color: rgba(138, 180, 176, 0.08);
+}
+
+.nav-button:disabled {
+    opacity: 0.3;
+}
+
+/* Page Indicator */
+.page-indicator {
+    flex-direction: row;
+    align-items: center;
+}
+
+.page-dot {
+    width: 10px;
+    height: 10px;
+    margin: 0 5px;
+    background-color: var(--bg-tertiary);
+    border-width: 1px;
+    border-color: var(--border-color);
+    border-radius: var(--radius-full);
+    transition-property: all;
+    transition-duration: var(--transition-normal);
+}
+
+.page-dot:hover {
+    background-color: rgba(138, 180, 176, 0.3);
+    border-color: var(--primary-color);
+}
+
+.page-dot.active {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+    scale: 1.2;
+}
+
+.page-number {
+    font-size: 18px; /* 증가 */
+    color: var(--text-secondary);
+    margin: 0 20px;
+}
+
+/* Screen Title - Global style for all screens */
+.screen-title {
+    font-size: 30px; /* 증가 */
+    -unity-font-style: bold;
+    color: var(--text-primary);
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--border-color);
+}
+
+/* Creation Screen Styles */
+.creation-container {
+    flex: 1;
+    max-width: 1000px;
+    align-self: center;
+    padding: 30px;
+}
+
+.creation-scroll {
+    flex: 1;
+}
+
+.creation-form {
+    background-color: var(--bg-secondary);
+    border-width: 1px;
+    border-color: var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 30px;
+    margin-bottom: 25px;
+}
+
+.preview-section {
+    background-color: var(--bg-secondary);
+    border-width: 1px;
+    border-color: var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 30px;
+}
+
+.preview-title {
+    font-size: 20px; /* 증가 */
+    -unity-font-style: bold;
+    color: var(--text-secondary);
+    margin-bottom: 20px;
+}
+
+.room-card.preview {
+    margin: 0 auto;
+}
+
+.creation-buttons {
+    flex-direction: row;
+    justify-content: flex-end;
+    padding: 25px 0;
+}
+
+.creation-buttons Button {
+    margin-left: 12px;
+}
+
+/* Shop Screen Styles */
+.shop-container {
+    flex: 1;
+    max-width: 1200px;
+    align-self: center;
+    padding: 30px;
+}
+
+.shop-scroll {
+    flex: 1;
+}
+
+.credit-balance {
+    font-size: 22px; /* 증가 */
+    color: var(--accent-color);
+    -unity-font-style: bold;
+    margin-bottom: 25px;
+    -unity-text-align: middle-center;
+}
+
+.credit-info-section {
+    width: 100%;
+    background-color: rgba(180, 134, 107, 0.08);
+    border-width: 1px;
+    border-color: rgba(180, 134, 107, 0.3);
+    border-radius: var(--radius-md);
+    padding: 25px;
+    margin-bottom: 30px;
+}
+
+.info-title {
+    font-size: 20px; /* 증가 */
+    -unity-font-style: bold;
+    color: var(--accent-color);
+    margin-bottom: 12px;
+}
+
+.info-text {
+    font-size: 16px; /* 증가 */
+    color: var(--text-secondary);
+}
+
+/* Profile Screen Styles */
+.profile-container {
+    flex: 1;
+    max-width: 800px;
+    align-self: center;
+    padding: 30px;
+}
+
+/* Loading States */
+.loading-indicator {
+    background-color: rgba(18, 24, 22, 0.95);
+}
+
+/* Form Enhancements */
+.form-input-small {
+    width: 100px;
+}
+
+.difficulty-group {
+    flex-direction: row;
+}
+
+.difficulty-group RadioButton {
+    margin-right: 20px;
+    color: var(--text-secondary);
+    font-size: 18px;
+}
+
+.thumbnail-button {
+    padding: 10px 20px;
+    background-color: var(--bg-tertiary);
+    border-width: 1px;
+    border-color: var(--border-color);
+    border-radius: var(--radius-sm);
+    color: var(--text-secondary);
+    font-size: 16px;
+}
+
+.thumbnail-button:hover {
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+}
+
+/* Animation Classes */
+.credit-increased {
+    scale: 1.1;
+    color: var(--success-color);
+}
+
+.theme-selected {
+    background-color: rgba(138, 180, 176, 0.1);
+}
+
+/* Purchase Particle */
+.purchase-particle {
+    position: absolute;
+    font-size: 24px;
+}
+
+/* 애니메이션 상태 클래스 */
+.pulse-glow-start {
+    scale: 1;
+    color: var(--accent-color);
+}
+
+.pulse-glow-mid {
+    scale: 1.1;
+    color: var(--success-color);
+}
+
+.pulse-glow-end {
+    scale: 1;
+    color: var(--accent-color);
+}
+
+.highlight-flash-start {
+    background-color: transparent;
+}
+
+.highlight-flash-mid {
+    background-color: rgba(138, 180, 176, 0.1);
+}
+
+.highlight-flash-end {
+    background-color: transparent;
+}
+
+.float-up-start {
+    translate: 0 0;
+    opacity: 1;
+}
+
+.float-up-end {
+    translate: 0 -100px;
+    opacity: 0;
+}

@@ -4,15 +4,16 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using UnityEngine.InputSystem;
 
 namespace Calcatz.VNDetectiveGUI {
     public class Gallery : PageMenuBase {
 
         [Header("Controls")]
-        [SerializeField] private KeyCode leftKey = KeyCode.LeftArrow;
-        [SerializeField] private KeyCode rightKey = KeyCode.RightArrow;
-        [SerializeField] private KeyCode upKey = KeyCode.UpArrow;
-        [SerializeField] private KeyCode downKey = KeyCode.DownArrow;
+        [SerializeField] private Key leftKey = Key.LeftArrow;
+        [SerializeField] private Key rightKey = Key.RightArrow;
+        [SerializeField] private Key upKey = Key.UpArrow;
+        [SerializeField] private Key downKey = Key.DownArrow;
 
         protected override void Awake() {
             base.Awake();
@@ -20,16 +21,16 @@ namespace Calcatz.VNDetectiveGUI {
 
         protected override void Update() {
             base.Update();
-            if (Input.GetKeyDown(leftKey)) {
+            if (Keyboard.current[leftKey].wasPressedThisFrame) {
                 PrevItem(1);
             }
-            if (Input.GetKeyDown(rightKey)) {
+            if (Keyboard.current[rightKey].wasPressedThisFrame) {
                 NextItem(1);
             }
-            if (Input.GetKeyDown(upKey)) {
+            if (Keyboard.current[upKey].wasPressedThisFrame) {
                 PrevItem(3);
             }
-            if (Input.GetKeyDown(downKey)) {
+            if (Keyboard.current[downKey].wasPressedThisFrame) {
                 NextItem(3);
             }
         }

@@ -12,7 +12,8 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Emit;
 using TriLibCore;
 using UnityEngine;
-using TriLibCore.HDRP; // HDRP 모듈이 설치되어야 인식됨
+using TriLibCore.HDRP;
+using UnityEditor; // HDRP 모듈이 설치되어야 인식됨
 using UnityEngine.AddressableAssets;
 
 public static class RendererBoundsUtility
@@ -676,83 +677,60 @@ namespace RoomCreateScripts
             options.ImportTextures = true;
             options.UseCoroutines = true;
             options.LoadTexturesViaWebRequest = false;
-            options.LoadTexturesAsSRGB = false; // HDRP용
-            options.ShowLoadingWarnings = true; // 워닝 로깅 활성화
-
-            // 최적화 워닝 대응
-            options.GetCompatibleTextureFormat = false; // 메모리 최적화
-            options.EnforceAlphaChannelTextures = false; // 불필요한 알파 제거
-            options.UseUnityNativeTextureLoader = false; // 유니티 내부 텍스쳐 로드 기능 사용 (jpg, png)
-            options.UseUnityNativeNormalCalculator = true; // 유니티 내부 노말 텍스쳐 생성 기능 사용
-
-            options.CreateMaterialsForAllModels = true; // 머터리얼 강제 생성
+            options.LoadTexturesAsSRGB = false;
+            options.ShowLoadingWarnings = true;
+            options.GetCompatibleTextureFormat = false;
+            options.EnforceAlphaChannelTextures = false;
+            options.UseUnityNativeTextureLoader = false;
+            options.UseUnityNativeNormalCalculator = true;
+            options.CreateMaterialsForAllModels = true;
             options.ApplyGammaCurveToMaterialColors = false;
             options.DoPBRConversion = false;
 
             bool done = false;
+            bool materialsProcessed = false;
 
             AssetLoader.LoadModelFromFile(
                 localPath,
                 onLoad: ctx =>
                 {
+                    Debug.Log($"🎯 onLoad 콜백 실행: {ctx?.RootGameObject?.name}");
+            
                     var root = ctx.RootGameObject;
-                    Shader shader = Shader.Find("HDRP/Lit");
-                    foreach (var renderer in root.GetComponentsInChildren<Renderer>())
+                    
+                    // 머터리얼이 아직 처리되지 않았다면 여기서 처리
+                    if (!materialsProcessed)
                     {
-                        Material[] newMats = new Material[renderer.sharedMaterials.Length];
-                        for (int i = 0; i < renderer.sharedMaterials.Length; i++)
-                        {
-                            // 구 머터리얼 정보
-                            var oldMat = renderer.sharedMaterials[i];
-                            var newMat = new Material(shader);
-
-                            // 기본 색상 및 텍스처 복사
-                            if (oldMat)
-                            {
-                                if (oldMat.HasProperty("_BaseColor"))
-                                    newMat.SetColor("_BaseColor", oldMat.GetColor("_BaseColor"));
-                                if (oldMat.HasProperty("_BaseMap"))
-                                    newMat.SetTexture("_BaseColorMap",
-                                        oldMat.GetTexture("_BaseMap")); // HDRP는 "_BaseColorMap"
-                                if (oldMat.HasProperty("_MainTex"))
-                                    newMat.SetTexture("_BaseColorMap", oldMat.GetTexture("_MainTex")); // Legacy에서 사용
-
-                                // 필요시 알파/금속성/노멀 등 추가 복사
-                            }
-
-                            newMats[i] = newMat;
-                        }
-
-                        renderer.sharedMaterials = newMats;
+                        ProcessMaterials(root);
+                        materialsProcessed = true;
                     }
-
-                    root.transform.SetParent(parent.transform, false);
-                    root.transform.position = pos;
-                    root.transform.localScale = new Vector3(0.2f, 0.2f, 0.2f);
+                    
+                    SetupGameObject(root, parent, pos);
                     result.Instance = root;
                     done = true;
                 },
                 onMaterialsLoad: ctx =>
                 {
-                    Debug.Log($"🧾 머터리얼 로드 시도: {ctx?.RootGameObject?.name}");
-
-                    foreach (var renderer in ctx.RootGameObject.GetComponentsInChildren<Renderer>())
+                    Debug.Log($"🧾 onMaterialsLoad 콜백 실행: {ctx?.RootGameObject?.name}");
+            
+                    var root = ctx.RootGameObject;
+            
+                    // 머터리얼 처리
+                    ProcessMaterials(root);
+                    materialsProcessed = true;
+            
+                    // onLoad가 아직 실행되지 않았다면 여기서 GameObject 설정
+                    if (result.Instance == null)
                     {
-                        foreach (var mat in renderer.sharedMaterials)
-                        {
-                            Debug.Log($"📦 머터리얼: {mat?.name}, 텍스처 있음?: {mat?.mainTexture != null}");
-                        }
+                        SetupGameObject(root, parent, pos);
+                        result.Instance = root;
+                        done = true;
                     }
-
-                    var go = ctx.RootGameObject;
-                    go.transform.SetParent(parent.transform, false);
-                    go.transform.position = pos;
-                    result.Instance = go;
-                    done = true;
                 },
                 onProgress: (ctx, prog) => { Debug.Log($"[LoadModel] progress {localPath}: {prog:P1}"); },
                 onError: err =>
                 {
+                    Debug.LogError($"❌ 모델 로드 실패: {err}");
                     result.Error = new Exception(err.ToString());
                     done = true;
                 },
@@ -763,6 +741,164 @@ namespace RoomCreateScripts
             Debug.Log($"[LoadModel] 시작: {localPath}");
             yield return new WaitUntil(() => done);
             Debug.Log($"[LoadModel] 종료: {localPath}, 성공? {result.Instance != null}");
+        }
+
+        private void ProcessMaterials(GameObject root)
+        {
+            Shader hdrpShader = Shader.Find("HDRP/Lit");
+            if (hdrpShader == null)
+            {
+                Debug.LogWarning("⚠️ HDRP/Lit 쉐이더를 찾을 수 없습니다. 기본 쉐이더를 사용합니다.");
+                hdrpShader = Shader.Find("Standard"); // 대체 쉐이더
+            }
+
+            foreach (var renderer in root.GetComponentsInChildren<Renderer>())
+            {
+                Material[] newMats = new Material[renderer.sharedMaterials.Length];
+        
+                for (int i = 0; i < renderer.sharedMaterials.Length; i++)
+                {
+                    var oldMat = renderer.sharedMaterials[i];
+            
+                    if (oldMat == null)
+                    {
+                        // null 머터리얼인 경우 기본 머터리얼 생성
+                        newMats[i] = new Material(hdrpShader);
+                        continue;
+                    }
+
+                    // 🔍 원본 머터리얼 속성 디버깅 - 여기서 호출!
+                    DebugMaterialProperties(oldMat);
+                    
+                    Debug.Log($"📦 기존 머터리얼: {oldMat.name}, 쉐이더: {oldMat.shader.name}");
+            
+                    var newMat = new Material(hdrpShader);
+                    newMat.name = oldMat.name + "_HDRP";
+
+                    // 다양한 속성명 시도해서 복사
+                    CopyMaterialProperties(oldMat, newMat);
+            
+                    newMats[i] = newMat;
+                    Debug.Log($"✅ 새 머터리얼 생성: {newMat.name}");
+                }
+
+                renderer.sharedMaterials = newMats;
+                Debug.Log($"🔄 렌더러 {renderer.name}의 머터리얼 교체 완료");
+            }
+        }
+
+        private void CopyMaterialProperties(Material source, Material target)
+        {
+            // 기본 색상 복사 (여러 속성명 시도)
+            string[] colorProperties = { "_BaseColor", "_Color", "_MainColor", "_Diffuse" };
+            foreach (var prop in colorProperties)
+            {
+                if (source.HasProperty(prop))
+                {
+                    Color color = source.GetColor(prop);
+                    target.SetColor("_BaseColor", color);
+                    Debug.Log($"🎨 색상 복사: {prop} -> _BaseColor = {color}");
+                    break;
+                }
+            }
+
+            // 메인 텍스처 복사 (여러 속성명 시도)
+            string[] textureProperties = { "_BaseMap", "_MainTex", "_Diffuse", "_DiffuseMap", "_AlbedoMap" };
+            foreach (var prop in textureProperties)
+            {
+                if (source.HasProperty(prop))
+                {
+                    Texture tex = source.GetTexture(prop);
+                    if (tex != null)
+                    {
+                        target.SetTexture("_BaseColorMap", tex);
+                        Debug.Log($"🖼️ 텍스처 복사: {prop} -> _BaseColorMap = {tex.name}");
+                        break;
+                    }
+                }
+            }
+
+            // 노멀맵 복사
+            string[] normalProperties = { "_BumpMap", "_NormalMap", "_Normal" };
+            foreach (var prop in normalProperties)
+            {
+                if (source.HasProperty(prop))
+                {
+                    Texture normalTex = source.GetTexture(prop);
+                    if (normalTex != null)
+                    {
+                        target.SetTexture("_NormalMap", normalTex);
+                        target.SetFloat("_NormalScale", source.HasProperty("_BumpScale") ? source.GetFloat("_BumpScale") : 1.0f);
+                        Debug.Log($"🗺️ 노멀맵 복사: {prop} -> _NormalMap = {normalTex.name}");
+                        break;
+                    }
+                }
+            }
+
+            // 메탈릭/러프니스 복사
+            if (source.HasProperty("_Metallic"))
+            {
+                target.SetFloat("_Metallic", source.GetFloat("_Metallic"));
+            }
+            if (source.HasProperty("_Glossiness") || source.HasProperty("_Smoothness"))
+            {
+                float smoothness = source.HasProperty("_Smoothness") ? source.GetFloat("_Smoothness") : source.GetFloat("_Glossiness");
+                target.SetFloat("_Smoothness", smoothness);
+            }
+        }
+
+        private void SetupGameObject(GameObject root, GameObject parent, Vector3 pos)
+        {
+            root.transform.SetParent(parent.transform, false);
+            root.transform.position = pos;
+            root.transform.localScale = new Vector3(0.2f, 0.2f, 0.2f);
+        }
+        
+        private void DebugMaterialProperties(Material mat)
+        {
+            if (mat == null) 
+            {
+                Debug.Log("🔍 머터리얼이 null입니다.");
+                return;
+            }
+    
+            Debug.Log($"🔍 머터리얼 '{mat.name}' 속성 분석:");
+            Debug.Log($"   쉐이더: {mat.shader.name}");
+    
+            // 쉐이더의 모든 속성 확인
+            var shader = mat.shader;
+            int propCount = ShaderUtil.GetPropertyCount(shader);
+    
+            for (int i = 0; i < propCount; i++)
+            {
+                string propName = ShaderUtil.GetPropertyName(shader, i);
+                var propType = ShaderUtil.GetPropertyType(shader, i);
+        
+                try
+                {
+                    switch (propType)
+                    {
+                        case ShaderUtil.ShaderPropertyType.Color:
+                            Debug.Log($"   🎨 {propName} (색상): {mat.GetColor(propName)}");
+                            break;
+                        case ShaderUtil.ShaderPropertyType.TexEnv:
+                            var tex = mat.GetTexture(propName);
+                            Debug.Log($"   🖼️ {propName} (텍스처): {(tex != null ? tex.name : "null")}");
+                            break;
+                        case ShaderUtil.ShaderPropertyType.Float:
+                        case ShaderUtil.ShaderPropertyType.Range:
+                            Debug.Log($"   🔢 {propName} (값): {mat.GetFloat(propName)}");
+                            break;
+                        case ShaderUtil.ShaderPropertyType.Vector:
+                            Debug.Log($"   📐 {propName} (벡터): {mat.GetVector(propName)}");
+                            break;
+                    }
+                }
+                catch (System.Exception e)
+                {
+                    Debug.Log($"   ❌ {propName}: 속성 읽기 실패 - {e.Message}");
+                }
+            }
         }
 
         // FBX 오브젝트 생성 후 호출

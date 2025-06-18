@@ -1,0 +1,656 @@
+/* Root Variables */
+:root {
+    /* Colors - Dark Mystery Palette */
+    --primary-color: rgb(138, 180, 176);
+    --secondary-color: rgb(107, 142, 138);
+    --accent-color: rgb(180, 134, 107);
+    --success-color: rgb(138, 180, 176);
+    --warning-color: rgb(180, 159, 107);
+    --error-color: rgb(180, 107, 107);
+
+    /* Background Colors */
+    --bg-primary: rgb(18, 24, 22);
+    --bg-secondary: rgb(24, 32, 30);
+    --bg-tertiary: rgb(32, 42, 39);
+    --bg-card: rgba(28, 38, 35, 0.95);
+
+    /* Text Colors */
+    --text-primary: rgb(220, 220, 210);
+    --text-secondary: rgb(160, 165, 158);
+    --text-muted: rgb(110, 115, 108);
+
+    /* Borders */
+    --border-color: rgba(138, 180, 176, 0.3);
+    --border-hover: rgba(138, 180, 176, 0.5);
+
+    /* Spacing */
+    --spacing-xs: 4px;
+    --spacing-sm: 8px;
+    --spacing-md: 16px;
+    --spacing-lg: 24px;
+    --spacing-xl: 32px;
+
+    /* Border Radius */
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-full: 50%;
+
+    /* Transitions */
+    --transition-fast: 0.3s ease;
+    --transition-normal: 0.4s ease;
+    --transition-slow: 0.6s ease;
+}
+
+/* Base Styles */
+Label {
+    -unity-text-align: middle-left;
+    font-size: 18px;
+}
+
+Button Label {
+    -unity-text-align: middle-center;
+}
+
+TextField > TextInput {
+    -unity-text-align: middle-left;
+    color: var(--text-primary);
+    background-color: transparent;
+    font-size: 18px;
+}
+
+/* Emoji Support */
+@font-face {
+    src: url('project://database/Assets/Resources/Fonts/NotoColorEmoji.ttf');
+}
+
+.emoji-text, .theme-icon, .stat-icon, .empty-icon, .room-thumbnail-icon,
+.game-logo, .search-icon, .coin-icon, .sidebar-title {
+    -unity-font: resource("Fonts/NotoColorEmoji");
+}
+
+.stat-icon {
+    font-size: 20px;
+    -unity-text-align: middle-center;
+}
+
+.theme-icon {
+    font-size: 28px;
+    -unity-text-align: middle-center;
+}
+
+/* Main Container */
+.main-container {
+    flex: 1;
+    background-color: var(--bg-primary);
+}
+
+/* ScrollView Base Styles */
+ScrollView {
+    flex: 1;
+}
+
+ScrollView > .unity-scroll-view__content-viewport {
+    flex: 1;
+}
+
+ScrollView > .unity-scroll-view__content-container {
+    flex-grow: 0;
+}
+
+.unity-scroller--vertical,
+.unity-scroller--horizontal {
+    display: none;
+}
+
+/* Navigation Bar */
+.navigation-bar {
+    height: 80px;
+    background-color: rgba(18, 24, 22, 0.98);
+    border-bottom-width: 1px;
+    border-bottom-color: var(--border-color);
+    flex-direction: row;
+    align-items: center;
+    padding: 0 30px;
+    justify-content: space-between;
+}
+
+.game-logo {
+    font-size: 36px;
+    -unity-font-style: bold;
+    color: var(--text-primary);
+    -unity-text-align: middle-center;
+}
+
+.nav-menu {
+    flex-direction: row;
+    align-items: center;
+}
+
+.nav-item {
+    margin: 0 10px;
+    padding: 14px 28px;
+    background-color: transparent;
+    border-width: 1px;
+    border-color: transparent;
+    border-radius: var(--radius-sm);
+    color: var(--text-secondary);
+    font-size: 20px;
+    transition-property: all;
+    transition-duration: var(--transition-normal);
+    -unity-text-align: middle-center;
+}
+
+.nav-item:hover {
+    background-color: rgba(138, 180, 176, 0.08);
+    border-color: var(--border-hover);
+    color: var(--text-primary);
+    translate: 0 -1px;
+}
+
+.nav-item.active {
+    background-color: rgba(138, 180, 176, 0.15);
+    color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+/* User Section */
+.user-section {
+    flex-direction: row;
+    align-items: center;
+}
+
+.search-container {
+    margin-right: 20px;
+    position: relative;
+}
+
+.search-input {
+    width: 320px;
+    height: 48px;
+    background-color: rgba(28, 38, 35, 0.8);
+    border-width: 1px;
+    border-color: var(--border-color);
+    border-radius: var(--radius-sm);
+    padding-left: 50px;
+    padding-right: 20px;
+    color: var(--text-primary);
+    font-size: 18px;
+    -unity-text-align: middle-left;
+}
+
+.search-input:focus {
+    border-color: var(--primary-color);
+    background-color: rgba(32, 42, 39, 0.9);
+}
+
+.search-icon {
+    position: absolute;
+    left: 15px;
+    top: 14px;
+    font-size: 22px;
+    color: var(--text-secondary);
+}
+
+.coins-display {
+    flex-direction: row;
+    align-items: center;
+    background-color: rgba(180, 134, 107, 0.15);
+    border-width: 1px;
+    border-color: rgba(180, 134, 107, 0.3);
+    border-radius: var(--radius-sm);
+    padding: 12px 24px;
+    margin-right: 20px;
+}
+
+.coins-amount {
+    color: var(--accent-color);
+    font-size: 20px;
+    -unity-font-style: bold;
+}
+
+.user-avatar {
+    width: 54px;
+    height: 54px;
+    background-color: var(--bg-tertiary);
+    border-radius: var(--radius-full);
+    border-width: 2px;
+    border-color: var(--border-color);
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    transition-property: all;
+    transition-duration: var(--transition-normal);
+}
+
+.user-avatar Label {
+    -unity-text-align: middle-center;
+}
+
+.user-avatar:hover {
+    scale: 1.05;
+    border-color: var(--primary-color);
+}
+
+/* Content Area */
+.content-area {
+    flex: 1;
+    padding: 15px;
+}
+
+.screen {
+    display: none;
+    flex: 1;
+}
+
+.screen.active {
+    display: flex;
+}
+
+/* Content Layout */
+.content-layout {
+    flex-direction: row;
+    flex: 1;
+    max-width: 100%;
+    align-self: stretch;
+    width: 100%;
+}
+
+/* Sidebar */
+.game-sidebar {
+    width: 240px;
+    background-color: var(--bg-secondary);
+    padding: 25px 15px;
+    margin-right: 15px;
+    margin-left: -15px;
+}
+
+.sidebar-title {
+    font-size: 22px;
+    -unity-font-style: bold;
+    color: var(--primary-color);
+    margin-bottom: 20px;
+    -unity-text-align: middle-left;
+}
+
+.theme-container {
+    flex: 1;
+    overflow: hidden;
+    flex-direction: column;
+}
+
+/* Main Content */
+.main-content {
+    flex: 1;
+    background-color: var(--bg-secondary);
+    border-width: 1px;
+    border-color: var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 35px;
+}
+
+.content-header {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--border-color);
+}
+
+.page-title, .screen-title {
+    font-size: 40px;
+    -unity-font-style: bold;
+    color: var(--text-primary);
+    margin-bottom: 40px;
+}
+
+.total-rooms {
+    color: var(--text-secondary);
+    font-size: 20px;
+}
+
+/* Filters */
+.filters-section {
+    margin-bottom: 30px;
+}
+
+.filter-container {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.filter-label {
+    color: var(--text-secondary);
+    margin-right: 20px;
+    font-size: 20px;
+}
+
+.filter-chip {
+    margin: 5px;
+    padding: 12px 24px;
+    background-color: transparent;
+    border-width: 1px;
+    border-color: var(--border-color);
+    border-radius: var(--radius-sm);
+    color: var(--text-secondary);
+    font-size: 18px;
+    transition-property: all;
+    transition-duration: var(--transition-normal);
+    -unity-text-align: middle-center;
+}
+
+.filter-chip:hover {
+    background-color: rgba(138, 180, 176, 0.08);
+    border-color: var(--primary-color);
+    color: var(--text-primary);
+}
+
+.filter-chip.active {
+    background-color: rgba(138, 180, 176, 0.15);
+    color: var(--primary-color);
+    border-color: var(--primary-color);
+}
+
+.filter-separator {
+    margin: 0 15px;
+    color: var(--border-color);
+    font-size: 20px;
+}
+
+/* Room Grid */
+.room-grid-scroll {
+    flex: 1;
+    overflow: hidden;
+}
+
+.rooms-grid {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    align-content: flex-start;
+    padding-top: 0;
+    min-height: 100%;
+}
+
+/* Room Creation Screen */
+#room-creation-screen {
+    overflow: scroll;
+}
+
+.creation-wrapper {
+    flex: 1;
+    align-items: stretch;
+    justify-content: flex-start;
+}
+
+.creation-container {
+    width: 100%;
+    flex: 1;
+    background-color: var(--bg-secondary);
+    padding: 40px 60px;
+    display: flex;
+    flex-direction: column;
+}
+
+.creation-content {
+    flex: 1;
+}
+
+/* --- 수정: gap 속성 제거 --- */
+.creation-main {
+    flex-grow: 1;
+    flex-direction: row;
+}
+
+/* --- 수정: gap 대안으로 margin-right 추가 --- */
+.creation-form {
+    flex: 2; /* flex-grow: 2 와 유사하게 동작 */
+    min-width: 400px;
+    margin-right: var(--spacing-xl); /* 오른쪽 요소와의 간격 (32px) */
+}
+
+.preview-section {
+    flex: 1;
+    min-width: 380px;
+    flex-shrink: 0;
+}
+
+.preview-title {
+    font-size: 24px;
+    -unity-font-style: bold;
+    color: var(--primary-color);
+    margin-bottom: 20px;
+}
+
+.creation-buttons {
+    flex-direction: row;
+    justify-content: center;
+    padding-top: 40px;
+    margin-top: 40px;
+    border-top-width: 1px;
+    border-top-color: var(--border-color);
+}
+
+.creation-buttons > * {
+    margin: 0 15px;
+}
+
+/* Form Elements */
+.form-group {
+    margin-bottom: 25px; /* 값을 약간 줄여 전체적인 균형을 맞춥니다. */
+}
+
+.form-label {
+    font-size: 20px;
+    -unity-font-style: bold;
+    color: var(--text-secondary);
+
+    /* --- 💡 수정된 부분 --- */
+    margin-bottom: 15px; /* 레이블과 입력 필드 사이의 여백을 늘립니다. */
+    display: flex; /* 레이블의 블록 속성을 강화하여 겹침을 방지합니다. */
+}
+
+.unity-text-field__label,
+.unity-dropdown-field__label {
+    /* 기존 .form-label과 동일한 스타일 적용 */
+    font-size: 20px !important;
+    -unity-font-style: bold !important;
+    color: var(--text-secondary) !important;
+
+    /* 레이아웃 겹침 방지를 위한 여백 설정 */
+    margin: 0 0 15px !important;
+
+    /* UI Toolkit 기본 스타일 덮어쓰기 */
+    padding-left: 0 !important;
+    -unity-text-align: middle-left !important;
+
+    /* 레이블이 잘리지 않도록 최소 너비 설정 해제 */
+    min-width: 0 !important;
+}
+
+.form-label {
+    font-size: 20px;
+    -unity-font-style: bold;
+    color: var(--text-secondary);
+    margin-bottom: 15px;
+    display: flex;
+}
+
+/* '난이도'와 '썸네일'을 가로로 배치하기 위한 스타일 */
+.form-row {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+}
+
+.form-row > .form-group {
+    flex-grow: 1;
+    margin-bottom: 0;
+}
+
+/* 두 요소 사이에만 간격을 주기 위한 스타일 (오류 수정) */
+.form-row > .first-in-row {
+    margin-right: 20px;
+}
+
+
+/* '방 설명' 입력 필드의 세로 크기를 확장하기 위한 스타일 */
+.form-group-expand {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group-expand > .form-input.multiline {
+    flex-grow: 1;
+}
+
+.form-input {
+    width: 100%;
+    padding: 20px 28px;
+    background-color: var(--bg-tertiary);
+    border-width: 1px;
+    border-color: var(--border-color);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font-size: 22px;
+}
+
+.form-input:focus {
+    border-color: var(--primary-color);
+    background-color: rgba(32, 42, 39, 0.9);
+}
+
+.form-input.multiline {
+    min-height: 180px;
+    padding-top: 20px;
+    padding-bottom: 20px;
+}
+
+.form-dropdown {
+    width: 100%;
+    padding: 20px 28px;
+    background-color: var(--bg-tertiary);
+    border-width: 1px;
+    border-color: var(--border-color);
+    border-radius: var(--radius-sm);
+    color: var(--text-primary);
+    font-size: 22px;
+}
+
+.thumbnail-button {
+    padding: 18px 36px;
+    background-color: rgba(138, 180, 176, 0.15);
+    border-width: 2px;
+    border-color: var(--primary-color);
+    border-radius: var(--radius-sm);
+    color: var(--primary-color);
+    font-size: 18px;
+    transition-property: all;
+    transition-duration: var(--transition-normal);
+}
+
+.thumbnail-button:hover {
+    background-color: rgba(138, 180, 176, 0.25);
+}
+
+.difficulty-group {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+.difficulty-group > * {
+    margin-right: 30px;
+    margin-bottom: 10px;
+}
+
+/* Shop UI */
+.price-buy-container {
+    flex-direction: column; /* 'row'를 'column'으로 변경하여 세로로 쌓이도록 함 */
+    align-items: stretch; /* 내부 요소(버튼 등)가 가로로 꽉 차도록 설정 */
+    width: 100%; /* 컨테이너가 카드 너비 전체를 사용하도록 보장 */
+    margin-top: auto; /* 카드 하단에 고정하는 역할 (유지) */
+    padding-top: var(--spacing-md);
+}
+
+.shop-item-card .item-price,
+.shop-item-card .buy-button {
+    margin: 0;
+}
+
+/* Help UI */
+.help-content {
+    flex-grow: 1;
+    background-color: var(--bg-tertiary);
+    border-radius: var(--radius-md);
+    padding: var(--spacing-md) var(--spacing-lg);
+    margin-bottom: var(--spacing-md);
+}
+
+/* --- 수정: line-height 제거 --- */
+.help-content-text {
+    white-space: normal;
+    color: var(--text-secondary);
+    font-size: 18px;
+}
+
+/* --- 수정: line-height 제거 및 margin-bottom 추가 --- */
+.bullet-item {
+    white-space: normal;
+    margin-bottom: var(--spacing-sm);
+}
+
+
+/* Loading & Empty States */
+.loading-overlay {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(18, 24, 22, 0.95);
+    align-items: center;
+    justify-content: center;
+}
+
+.loading-spinner {
+    width: 60px;
+    height: 60px;
+    border-width: 4px;
+    border-color: var(--bg-tertiary);
+    border-radius: var(--radius-full);
+    border-top-color: var(--primary-color);
+}
+
+.empty-state {
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    padding: 80px;
+    background-color: transparent;
+    min-height: 400px;
+}
+
+.empty-icon {
+    font-size: 72px;
+    margin-bottom: 30px;
+    opacity: 0.5;
+    color: var(--text-muted);
+}
+
+.empty-message {
+    font-size: 24px;
+    color: var(--text-secondary);
+    -unity-text-align: middle-center;
+}
+
+/* Utility Classes */
+.ui-transition {
+    transition-property: all;
+    transition-duration: var(--transition-normal);
+    transition-timing-function: ease-out;
+}

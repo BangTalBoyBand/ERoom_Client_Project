@@ -1,0 +1,122 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4f6c5502aa056c4c8961290006c22e2, type: 3}
+  m_Name: RoomDatabase
+  m_EditorClassIdentifier: 
+  rooms:
+  - roomId: romm_yteryd51
+    roomTitle: "\uD14C\uC2A4\uD2B8 \uB8F8\uC785\uB2C8\uB2E4"
+    roomDescription: "\uD14C\uC2A4\uD2B8 \uC124\uBA85 \uAE00..."
+    thumbnail: {fileID: 0}
+    themeName: "\uBE45\uD1A0\uB9AC\uC544"
+    likeCount: 5024
+    playCount: 20005
+    commentCount: 0
+    difficulty: 1
+    currentPlayers: 50
+    creatorName: user_ersger254
+  - roomId: e73ce726-80d6-4e95-b859-8ba0b5854b75
+    roomTitle: rdyyy
+    roomDescription: ryyry
+    thumbnail: {fileID: 0}
+    themeName: "\uC6B0\uC8FC\uC120"
+    likeCount: 0
+    playCount: 0
+    commentCount: 0
+    difficulty: 0
+    currentPlayers: 0
+    creatorName: Player
+  - roomId: b5e3c5bb-1d2a-4259-8c20-231f0cc3fa81
+    roomTitle: gfjfgj
+    roomDescription: gfjgfj
+    thumbnail: {fileID: 0}
+    themeName: "\uC6B0\uC8FC\uC120"
+    likeCount: 0
+    playCount: 0
+    commentCount: 0
+    difficulty: 1
+    currentPlayers: 0
+    creatorName: Player
+  themes:
+  - themeId: spaceship
+    themeName: "\uC6B0\uC8FC\uC120"
+    themeDescription: "\uBBF8\uB798\uC758 \uC6B0\uC8FC \uC815\uAC70\uC7A5\uACFC \uC6B0\uC8FC\uC120"
+    iconEmoji: "\U0001F680"
+    primaryColor: {r: 0, g: 0.831, b: 1, a: 1}
+    secondaryColor: {r: 0.153, g: 0.239, b: 0.341, a: 1}
+    themeIcon: {fileID: 0}
+    category: 0
+    isActive: 1
+  - themeId: warehouse
+    themeName: "\uBB3C\uB958\uCC3D\uACE0"
+    themeDescription: "\uAC70\uB300\uD55C \uC0B0\uC5C5 \uCC3D\uACE0\uC640 \uACF5\uC7A5"
+    iconEmoji: "\U0001F4E6"
+    primaryColor: {r: 1, g: 0.596, b: 0, a: 1}
+    secondaryColor: {r: 0.341, g: 0.239, b: 0.153, a: 1}
+    themeIcon: {fileID: 0}
+    category: 1
+    isActive: 1
+  - themeId: victorian
+    themeName: "\uBE45\uD1A0\uB9AC\uC544"
+    themeDescription: "19\uC138\uAE30 \uC601\uAD6D\uC758 \uC800\uD0DD\uACFC \uC131"
+    iconEmoji: "\U0001F3F0"
+    primaryColor: {r: 0.541, g: 0.169, b: 0.886, a: 1}
+    secondaryColor: {r: 0.204, g: 0.063, b: 0.333, a: 1}
+    themeIcon: {fileID: 0}
+    category: 2
+    isActive: 1
+  - themeId: asylum
+    themeName: "\uC815\uC2E0\uBCD1\uB3D9"
+    themeDescription: "\uBC84\uB824\uC9C4 \uBCD1\uC6D0\uACFC \uC694\uC591\uC6D0"
+    iconEmoji: "\U0001F3E5"
+    primaryColor: {r: 0.722, g: 0, b: 0, a: 1}
+    secondaryColor: {r: 0.2, g: 0, b: 0, a: 1}
+    themeIcon: {fileID: 0}
+    category: 3
+    isActive: 1
+  - themeId: temple
+    themeName: "\uACE0\uB300\uC2E0\uC804"
+    themeDescription: "\uC2E0\uBE44\uB85C\uC6B4 \uACE0\uB300 \uC720\uC801\uC9C0"
+    iconEmoji: "\U0001F3DB\uFE0F"
+    primaryColor: {r: 0.855, g: 0.647, b: 0.125, a: 1}
+    secondaryColor: {r: 0.341, g: 0.259, b: 0.05, a: 1}
+    themeIcon: {fileID: 0}
+    category: 7
+    isActive: 1
+  - themeId: laboratory
+    themeName: "\uC5F0\uAD6C\uC18C"
+    themeDescription: "\uBE44\uBC00 \uC2E4\uD5D8\uC2E4\uACFC \uC5F0\uAD6C \uC2DC\uC124"
+    iconEmoji: "\U0001F9EA"
+    primaryColor: {r: 0, g: 1, b: 0.498, a: 1}
+    secondaryColor: {r: 0, g: 0.4, b: 0.2, a: 1}
+    themeIcon: {fileID: 0}
+    category: 0
+    isActive: 1
+  - themeId: mansion
+    themeName: "\uC800\uD0DD"
+    themeDescription: "\uBBF8\uC2A4\uD130\uB9AC\uD55C \uB300\uC800\uD0DD"
+    iconEmoji: "\U0001F3DA\uFE0F"
+    primaryColor: {r: 0.478, g: 0.318, b: 0.2, a: 1}
+    secondaryColor: {r: 0.239, g: 0.159, b: 0.1, a: 1}
+    themeIcon: {fileID: 0}
+    category: 6
+    isActive: 1
+  - themeId: school
+    themeName: "\uD559\uAD50"
+    themeDescription: "\uBC84\uB824\uC9C4 \uD559\uAD50 \uAC74\uBB3C"
+    iconEmoji: "\U0001F3EB"
+    primaryColor: {r: 0.251, g: 0.459, b: 0.882, a: 1}
+    secondaryColor: {r: 0.125, g: 0.229, b: 0.441, a: 1}
+    themeIcon: {fileID: 0}
+    category: 3
+    isActive: 1
+  jsonFilePath: RoomData/rooms.json

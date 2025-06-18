@@ -1,0 +1,268 @@
+/* ===========================
+   Responsive Styles - Mystery Theme (Updated)
+   Unity UI Toolkit은 media query를 지원하지 않으므로,
+   반응형 디자인은 C# 코드에서 Screen.width/height를 체크하여 처리해야 합니다.
+   이 파일에는 기본 스타일과 유틸리티 클래스만 포함합니다.
+   =========================== */
+
+/* Dynamic Grid Columns - 기본 그리드 설정 */
+.rooms-grid {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+/* Room Card 기본 크기 */
+.room-card {
+    width: 380px;
+    margin: 15px;
+}
+
+/* 다양한 화면 크기를 위한 클래스 (C#에서 동적으로 적용) */
+.room-card-ultra-wide {
+    width: 340px;
+}
+
+.room-card-4k {
+    width: 450px;
+}
+
+.room-card-wqhd {
+    width: 400px;
+}
+
+.room-card-hd {
+    width: 340px;
+}
+
+.room-card-small {
+    width: 300px;
+}
+
+.room-card-mobile {
+    width: 100%;
+    margin: 12px 0;
+}
+
+/* Navigation Bar 크기 변형 */
+.navigation-bar-4k {
+    height: 90px;
+    padding: 0 50px;
+}
+
+.navigation-bar-small {
+    height: 70px;
+    padding: 0 25px;
+}
+
+/* Logo 크기 변형 */
+.game-logo-4k {
+    font-size: 40px;
+}
+
+.game-logo-small {
+    font-size: 28px;
+}
+
+/* Content Layout 변형 */
+.content-layout-vertical {
+    flex-direction: column;
+}
+
+/* Sidebar 변형 */
+.game-sidebar-full-width {
+    width: 100%;
+    margin-right: 0;
+    margin-bottom: 20px;
+    max-height: 200px;
+}
+
+.game-sidebar-wide {
+    width: 320px;
+}
+
+.game-sidebar-narrow {
+    width: 220px;
+}
+
+/* 테마 컨테이너 변형 */
+.theme-container-horizontal {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+/* 테마 버튼 변형 */
+.theme-button-compact {
+    width: auto;
+    margin: 5px;
+    padding: 10px 16px;
+}
+
+/* 페이지 제목 크기 변형 */
+.page-title-4k {
+    font-size: 44px;
+}
+
+.page-title-small {
+    font-size: 32px;
+}
+
+/* 검색 입력 크기 변형 */
+.search-input-wide {
+    width: 360px;
+}
+
+.search-input-narrow {
+    width: 240px;
+}
+
+/* Room Thumbnail 높이 변형 */
+.room-thumbnail-4k {
+    height: 260px;
+}
+
+.room-thumbnail-wqhd {
+    height: 240px;
+}
+
+.room-thumbnail-small {
+    height: 180px;
+}
+
+/* Content Area 패딩 변형 */
+.content-area-compact {
+    padding: 15px;
+}
+
+/* Max Width 변형 */
+.content-layout-ultra-wide {
+    max-width: 1800px;
+}
+
+.content-layout-4k {
+    max-width: 1600px;
+}
+
+.content-layout-standard {
+    max-width: 1400px;
+}
+
+.content-layout-hd {
+    max-width: 1200px;
+}
+
+/* Visibility Utilities */
+.hide-on-small {
+    display: flex;
+}
+
+.show-on-small {
+    display: none;
+}
+
+/* Touch Device 스타일 (C#에서 Input.touchSupported 체크 후 적용) */
+.touch-device .nav-item {
+    padding: 12px 24px;
+}
+
+.touch-device .room-card:hover {
+    translate: 0 0;
+    scale: 1;
+}
+
+.touch-device .theme-button:hover {
+    translate: 0 0;
+}
+
+.touch-device .hover-overlay {
+    opacity: 0.8;
+    background-color: rgba(18, 24, 22, 0.7);
+}
+
+/* 애니메이션 비활성화 (C#에서 설정에 따라 적용) */
+.reduced-motion * {
+    transition-duration: 0.01ms !important;
+}
+
+/* High DPI 디스플레이 (C#에서 Screen.dpi 체크 후 적용) */
+.high-dpi .game-logo {
+    -unity-text-outline-width: 0;
+}
+
+.high-dpi .room-card {
+    border-width: 0.5px;
+}
+
+.high-dpi .theme-button {
+    border-width: 0.5px;
+}
+
+/* Dark Theme 강화 */
+.dark-theme-enhanced .modal-overlay {
+    background-color: rgba(8, 12, 11, 0.95);
+}
+
+.dark-theme-enhanced .loading-overlay {
+    background-color: rgba(18, 24, 22, 0.98);
+}
+
+/* Print Styles (Unity에서는 실제로 사용되지 않지만 참고용) */
+.print-mode .navigation-bar,
+.print-mode .game-sidebar,
+.print-mode .filter-container,
+.print-mode .user-section {
+    display: none;
+}
+
+.print-mode .room-card {
+    border-width: 1px;
+    border-color: rgb(204, 204, 204);
+    border-radius: var(--radius-sm);
+}
+
+.print-mode .content-area {
+    padding: 0;
+}
+
+.print-mode .main-content {
+    background-color: white;
+    color: black;
+}
+
+/* Aspect Ratio 기반 스타일 (C#에서 Screen.width/height 비율 계산 후 적용) */
+.aspect-square .rooms-grid {
+    justify-content: center;
+}
+
+.aspect-square .room-card {
+    width: 45%;
+    margin: 2.5%;
+}
+
+.aspect-wide .content-area {
+    padding: 25px;
+}
+
+/* 동적 그리드 컬럼 (C#에서 화면 크기에 따라 적용) */
+.grid-6-columns .room-card {
+    flex: 0 0 16.666%;
+}
+
+.grid-5-columns .room-card {
+    flex: 0 0 20%;
+}
+
+.grid-4-columns .room-card {
+    flex: 0 0 25%;
+}
+
+.grid-3-columns .room-card {
+    flex: 0 0 33.333%;
+}
+
+.grid-2-columns .room-card {
+    flex: 0 0 50%;
+}
+
+.grid-1-column .room-card {
+    flex: 0 0 100%;
+}

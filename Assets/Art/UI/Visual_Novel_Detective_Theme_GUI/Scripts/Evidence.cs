@@ -6,6 +6,7 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using UnityEngine.InputSystem;
 
 namespace Calcatz.VNDetectiveGUI {
     public class Evidence : FadingMenuBase {
@@ -16,10 +17,10 @@ namespace Calcatz.VNDetectiveGUI {
         [SerializeField] private EvidenceSectionItem[] evidenceSectionItems;
 
         [Header("Control")]
-        [SerializeField] private KeyCode leftKey = KeyCode.LeftArrow;
-        [SerializeField] private KeyCode rightKey = KeyCode.RightArrow;
-        [SerializeField] private KeyCode selectKey = KeyCode.Return;
-        [SerializeField] private KeyCode backKey = KeyCode.Escape;
+        [SerializeField] private Key leftKey = Key.LeftArrow;
+        [SerializeField] private Key rightKey = Key.RightArrow;
+        [SerializeField] private Key selectKey = Key.Enter;
+        [SerializeField] private Key backKey = Key.Escape;
 
         private int currentEvidenceIndex = -1;
 
@@ -75,7 +76,7 @@ namespace Calcatz.VNDetectiveGUI {
             base.Update();
             if (!examineSection.activeSelf) {
 
-                if (Input.GetKeyDown(leftKey)) {
+                if (Keyboard.current[leftKey].wasPressedThisFrame) {
                     int prevIndex = currentEvidenceIndex;
                     do {
                         prevIndex--;
@@ -87,7 +88,7 @@ namespace Calcatz.VNDetectiveGUI {
                     HighlightEvidence(prevIndex);
                 }
 
-                if (Input.GetKeyDown(rightKey)) {
+                if (Keyboard.current[rightKey].wasPressedThisFrame) {
                     int nextIndex = currentEvidenceIndex;
                     do {
                         nextIndex++;
@@ -99,15 +100,15 @@ namespace Calcatz.VNDetectiveGUI {
                     HighlightEvidence(nextIndex);
                 }
 
-                if (Input.GetKeyDown(selectKey)) {
+                if (Keyboard.current[selectKey].wasPressedThisFrame) {
                     
                 }
             }
             else {
-                if (Input.GetKeyDown(backKey)) {
+                if (Keyboard.current[backKey].wasPressedThisFrame) {
                     CloseExamineSection();
                 }
-                if (Input.GetKeyDown(selectKey)) {
+                if (Keyboard.current[selectKey].wasPressedThisFrame) {
                     
                 }
             }
