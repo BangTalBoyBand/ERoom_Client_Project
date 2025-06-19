@@ -5,28 +5,43 @@
         src="project://database/Assets/UI%20Toolkit/USS/Components.uss?fileID=7433441132597879392&amp;guid=744066a59e7bb4744996b7671c008c52&amp;type=3#Components" />
     <Style
         src="project://database/Assets/UI%20Toolkit/USS/Responsive.uss?fileID=7433441132597879392&amp;guid=c1212f672572c1f44a0e7742ed3886bd&amp;type=3#Responsive" />
+    <Style
+        src="project://database/Assets/UI%20Toolkit/USS/FormStyles.uss?fileID=7433441132597879392&amp;guid=formstylesguid&amp;type=3#FormStyles" />
+    <Style
+        src="project://database/Assets/UI%20Toolkit/USS/DifficultyOverride.uss?fileID=7433441132597879392&amp;guid=difficultyoverrideguid&amp;type=3#DifficultyOverride" />
+    <Style
+        src="project://database/Assets/UI%20Toolkit/USS/ResolutionSlider.uss?fileID=7433441132597879392&amp;guid=resolutionsliderguid&amp;type=3#ResolutionSlider" />
+            <Style
+        src="project://database/Assets/UI%20Toolkit/USS/Effects.uss?fileID=7433441132597879392&amp;guid=effectsguid&amp;type=3#Effects" />
+            <Style
+        src="project://database/Assets/UI%20Toolkit/USS/BorderFixes.uss?fileID=7433441132597879392&amp;guid=borderfixesguid&amp;type=3#BorderFixes" />
+            <Style
+        src="project://database/Assets/UI%20Toolkit/USS/CSSCompatibility.uss?fileID=7433441132597879392&amp;guid=csscompatibilityguid&amp;type=3#CSSCompatibility" />
     <VisualElement name="main-container" class="main-container">
         <VisualElement name="navigation-bar" class="navigation-bar">
-            <Label name="game-logo" text="EROOM" class="game-logo" />
-            <VisualElement name="nav-menu" class="nav-menu">
-                <Button name="btn-profile" text="프로필" class="nav-item" />
-                <Button name="btn-room-list" text="게임" class="nav-item active" />
-                <Button name="btn-create" text="방 만들기" class="nav-item" />
-                <Button name="btn-shop" text="상점" class="nav-item" />
-                <Button name="btn-help" text="도움말" class="nav-item" />
+            <VisualElement name="nav-left-section" class="nav-left-section">
+                <Label name="game-logo" text="EROOM" class="game-logo" />
+                <Button name="help-button" text="?" class="help-icon-button" />
+            </VisualElement>
+            <VisualElement name="nav-center-section" class="nav-center-section">
+                <Button name="btn-play" text="플레이" class="nav-tab active" />
+                <Button name="btn-create" text="방 만들기" class="nav-tab" />
             </VisualElement>
             <VisualElement name="user-section" class="user-section">
                 <VisualElement name="search-container" class="search-container">
-                    <Label text="🔍" class="search-icon" />
                     <TextField name="search-field" placeholder="방 검색..." class="search-input" />
+                    <Button name="search-button" text="검색" class="search-button" />
                 </VisualElement>
-                <VisualElement name="coins-display" class="coins-display">
-                    <Label text="💰 " class="coin-icon" />
-                    <Label name="coins-amount" text="1,250" class="coins-amount" />
+                <VisualElement name="credits-container" class="credits-container">
+                    <VisualElement name="credits-display" class="credits-display">
+                        <Label name="credits-amount" text="1,250" class="credits-amount" />
+                        <Label name="credits-symbol" text="ⓒ" class="credits-symbol" />
+                    </VisualElement>
+                    <Button name="add-credits-button" text="+" class="add-credits-button" />
                 </VisualElement>
-                <Button name="profile-avatar" class="user-avatar">
-                    <Label text="👤" />
+                <Button name="profile-avatar" text="P" class="user-avatar">
                 </Button>
+                <Button name="settings-button" text="S" class="settings-button" />
             </VisualElement>
         </VisualElement>
 
@@ -39,7 +54,7 @@
                     </VisualElement>
                     <VisualElement name="main-content" class="main-content">
                         <VisualElement name="content-header" class="content-header">
-                            <Label name="page-title" text="🚪 미스터리 룸" class="page-title" />
+                            <Label name="page-title" text="방탈출 룸 목록" class="page-title" />
                             <Label name="total-rooms" text="총 0개의 방" class="total-rooms" />
                         </VisualElement>
                         <VisualElement name="filters-section" class="filters-section">
@@ -59,7 +74,6 @@
                             <VisualElement name="scroll-content-wrapper" style="flex: 1;">
                                 <VisualElement name="room-grid" class="rooms-grid" />
                                 <VisualElement name="empty-state" class="empty-state" style="display: none;">
-                                    <Label text="🕵️" name="empty-icon" class="empty-icon" />
                                     <Label name="empty-message" text="아직 생성된 방이 없습니다." class="empty-message" />
                                     <Label text="위의 &apos;방 만들기&apos; 버튼을 눌러 첫 번째 방을 만들어보세요!" class="empty-hint" />
                                 </VisualElement>
@@ -76,18 +90,18 @@
             <VisualElement name="room-creation-screen" class="screen" style="display: none;">
                 <VisualElement name="creation-wrapper" class="creation-wrapper">
                     <VisualElement name="creation-container" class="creation-container">
-                        <Label text="🔐 새로운 미스터리 생성" class="screen-title" />
+                        <Label text="새로운 방탈출 룸 생성" class="screen-title" />
                         <VisualElement name="creation-content" class="creation-content">
                             <VisualElement name="creation-main" class="creation-main">
                                 <VisualElement name="creation-form" class="creation-form">
                                     <VisualElement class="form-group">
-                                        <TextField name="room-title-input" label="방 제목" placeholder="미스터리한 제목을 입력하세요"
+                                        <TextField name="room-title-input" label="방 제목" placeholder="흥미로운 제목을 입력하세요"
                                                    class="form-input" />
                                     </VisualElement>
 
-                                    <VisualElement class="form-group form-group-expand">
+                                    <VisualElement class="form-group">
                                         <TextField name="room-description-input" label="방 설명" multiline="true"
-                                                   placeholder="방의 배경 스토리를 입력하세요" class="form-input multiline" />
+                                                   placeholder="방의 배경 스토리를 입력하세요" class="form-input multiline-compact" />
                                     </VisualElement>
 
                                     <VisualElement class="form-group">
@@ -96,8 +110,8 @@
 
                                     <VisualElement class="form-row">
                                         <VisualElement class="form-group first-in-row">
-                                            <Label text="난이도" class="form-label" />
-                                            <RadioButtonGroup name="difficulty-radio" class="difficulty-group" />
+                                            <Label text="난이도" class="form-label difficulty-title" style="color: rgb(220, 220, 210);" />
+                                            <RadioButtonGroup name="difficulty-radio" class="difficulty-group bright-text" />
                                         </VisualElement>
                                         <VisualElement class="form-group">
                                             <Label text="썸네일 이미지" class="form-label" />
@@ -128,8 +142,12 @@
 
             <VisualElement name="shop-screen" class="screen" style="display: none;">
                 <VisualElement name="shop-container" class="shop-container">
-                    <Label text="💰 탐정 도구 상점" class="screen-title" />
-                    <Label name="credit-balance" text="보유 크레딧: 💰 1,250" class="credit-balance" />
+                    <Label text="크레딧 상점" class="screen-title" />
+                    <VisualElement name="shop-credit-display" class="shop-credit-display">
+                        <Label name="shop-credit-balance" text="보유 크레딧: " class="shop-credit-label" />
+                        <Label name="shop-credit-amount" text="1,250" class="shop-credit-amount" />
+                        <Label text=" ⓒ" class="shop-credit-symbol" />
+                    </VisualElement>
                     <ScrollView class="shop-scroll">
                         <VisualElement name="shop-grid" class="shop-grid" />
                     </ScrollView>
@@ -139,25 +157,25 @@
 
             <VisualElement name="help-screen" class="screen" style="display: none;">
                 <VisualElement name="help-container" class="help-container">
-                    <Label text="📖 탐정 가이드" class="screen-title" />
+                    <Label text="ERoom 가이드" class="screen-title" />
                     <ScrollView name="help-content" class="help-content" />
                     <VisualElement name="help-navigation" class="help-navigation">
-                        <Button name="prev-button" text="◀ 이전" class="nav-button" />
+                        <Button name="prev-button" text="이전" class="nav-button" />
                         <VisualElement name="page-indicator" class="page-indicator" />
                         <Label name="page-number" text="1 / 8" class="page-number" />
-                        <Button name="next-button" text="다음 ▶" class="nav-button" />
+                        <Button name="next-button" text="다음" class="nav-button" />
                     </VisualElement>
                 </VisualElement>
             </VisualElement>
 
             <VisualElement name="profile-screen" class="screen" style="display: none;">
                 <VisualElement name="profile-container" class="profile-container">
-                    <Label text="🕵️ 탐정 프로필" class="screen-title" />
+                    <Label text="탐정 프로필" class="screen-title" />
                     <VisualElement name="profile-content" class="profile-content">
                         <VisualElement name="profile-header" class="profile-header">
                             <VisualElement name="avatar-section" class="avatar-section">
                                 <VisualElement name="avatar-image" class="avatar-image">
-                                    <Label text="👤" class="avatar-icon" />
+                                    <Label text="P" class="avatar-text" />
                                 </VisualElement>
                                 <Button name="change-avatar-btn" text="아바타 변경" class="btn-secondary" />
                             </VisualElement>
@@ -170,16 +188,24 @@
                         <VisualElement name="profile-stats" class="profile-stats">
                             <Label text="통계" class="stats-title" />
                             <VisualElement class="stat-row">
-                                <Label text="해결한 미스터리:" class="stat-label" />
-                                <Label name="solved-count" text="0" class="stat-value" />
+                                <Label text="해결한 룸:" class="stat-label" />
+                                <Label name="solved-count" text="0개" class="stat-value" />
                             </VisualElement>
                             <VisualElement class="stat-row">
                                 <Label text="제작한 방:" class="stat-label" />
-                                <Label name="created-count" text="0" class="stat-value" />
+                                <Label name="created-count" text="0개" class="stat-value" />
                             </VisualElement>
                             <VisualElement class="stat-row">
                                 <Label text="총 플레이 시간:" class="stat-label" />
                                 <Label name="play-time" text="0시간" class="stat-value" />
+                            </VisualElement>
+                            <VisualElement class="stat-row">
+                                <Label text="획득한 포인트:" class="stat-label" />
+                                <Label name="total-points" text="0점" class="stat-value" />
+                            </VisualElement>
+                            <VisualElement class="stat-row">
+                                <Label text="작성한 리뷰:" class="stat-label" />
+                                <Label name="review-count" text="0개" class="stat-value" />
                             </VisualElement>
                         </VisualElement>
                     </VisualElement>
@@ -188,4 +214,60 @@
         </VisualElement>
     </VisualElement>
     <VisualElement name="modal-container" class="modal-container" style="display: none;" />
+
+    <!-- Settings Popup -->
+    <VisualElement name="settings-popup-overlay" class="modal-overlay bright-text" style="display: none;">
+        <VisualElement name="settings-popup" class="settings-popup">
+            <Label text="게임 설정" class="settings-popup-title" />
+
+            <!-- 해상도 설정 -->
+            <VisualElement name="resolution-section" class="settings-section">
+                <Label text="화면 해상도" class="settings-label" />
+                <VisualElement name="resolution-slider-container" class="resolution-slider-container">
+                    <!-- 해상도 슬라이더는 여기에 동적으로 추가됨 -->
+                </VisualElement>
+            </VisualElement>
+
+            <!-- 화면 모드 -->
+            <VisualElement name="screen-mode-section" class="settings-section">
+                <Label text="화면 모드" class="settings-label" />
+                <RadioButtonGroup name="screen-mode-radio" class="screen-mode-radio bright-text" />
+            </VisualElement>
+
+            <!-- 소리 설정 -->
+            <VisualElement name="audio-section" class="settings-section">
+                <Label text="소리 설정" class="settings-label" />
+                <Slider name="master-volume" label="전체 볼륨" high-value="100" low-value="0" value="80" class="settings-slider" />
+                <Slider name="music-volume" label="배경음 볼륨" high-value="100" low-value="0" value="70" class="settings-slider" />
+                <Slider name="sfx-volume" label="효과음 볼륨" high-value="100" low-value="0" value="80" class="settings-slider" />
+            </VisualElement>
+
+            <!-- 게임 설정 -->
+            <VisualElement name="game-settings-section" class="settings-section last-section">
+                <Label text="게임 설정" class="settings-label" />
+                <VisualElement class="slider-container">
+                    <VisualElement class="slider-row">
+                        <Label text="마우스 감도" class="slider-label" />
+                        <Slider name="mouse-sensitivity-slider" low-value="0.1" high-value="2.0" value="1.0" />
+                        <Label name="mouse-sensitivity-value" text="1.0" class="slider-value" />
+                    </VisualElement>
+                </VisualElement>
+            </VisualElement>
+
+            <VisualElement class="settings-buttons">
+                <Button name="close-settings" text="닫기" class="btn-secondary" />
+                <Button name="apply-settings" text="적용" class="btn-primary" />
+            </VisualElement>
+        </VisualElement>
+    </VisualElement>
+
+    <!-- Validation Popup -->
+    <VisualElement name="validation-popup-overlay" class="modal-overlay" style="display: none;">
+        <VisualElement name="validation-popup" class="validation-popup">
+            <VisualElement class="validation-popup-content">
+                <Label name="validation-message" text="" class="validation-popup-message" />
+                <Button name="validation-ok-button" text="확인" class="validation-popup-button" />
+            </VisualElement>
+        </VisualElement>
+    </VisualElement>
 </UXML>

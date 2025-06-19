@@ -1,0 +1,63 @@
+﻿/* 난이도 선택 라벨 문제 해결을 위한 오버라이드 스타일 */
+
+/* 모든 UI 요소의 기본 라벨 텍스트 색상 */
+Label {
+    color: var(--text-primary) !important;
+    opacity: 1 !important;
+}
+
+/* 추가된 명시적 클래스들 */
+.difficulty-title {
+    color: rgb(220, 220, 210) !important;
+    opacity: 1 !important;
+    -unity-font-style: bold;
+}
+
+.bright-text .unity-radio-button__label {
+    color: rgb(220, 220, 210) !important;
+    opacity: 1 !important;
+}
+
+/* 설정 메뉴 화면 모드 라디오 버튼 텍스트 색상 */
+.unity-radio-button-group .unity-radio-button__label {
+    color: rgb(220, 220, 210) !important;
+    opacity: 1 !important;
+    font-size: 16px;
+}
+
+/* 설정 메뉴 라벨 텍스트 */
+.settings-section Label {
+    color: rgb(220, 220, 210) !important;
+    opacity: 1 !important;
+}
+
+/* 설정 팝업의 모든 라디오 버튼 텍스트 */
+.settings-popup .unity-radio-button__label {
+    color: rgb(220, 220, 210) !important;
+    opacity: 1 !important;
+}
+
+/* 방 생성 화면의 모든 라벨 텍스트 색상 강제 설정 */
+.creation-form Label {
+    color: var(--text-primary) !important;
+    opacity: 1 !important;
+}
+
+/* 특별히 난이도 라벨에 대한 스타일 강제 적용 */
+.creation-form .form-label {
+    color: rgb(220, 220, 210) !important;
+    -unity-font-style: bold;
+    opacity: 1 !important;
+}
+
+/* 라디오 버튼 그룹의 텍스트 색상 */
+.unity-radio-button__label {
+    color: rgb(220, 220, 210) !important;
+    opacity: 1 !important;
+}
+
+/* 선택된 라디오 버튼 색상 */
+.unity-radio-button:checked .unity-radio-button__label {
+    -unity-font-style: bold;
+    color: var(--primary-color) !important;
+}

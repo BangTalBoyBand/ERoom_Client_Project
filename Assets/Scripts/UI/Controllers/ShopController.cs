@@ -1,13 +1,14 @@
-using UnityEngine;
-using UnityEngine.UIElements;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using UnityEngine;
+using UnityEngine.UIElements;
+using Random = UnityEngine.Random;
 
 namespace UI.Controllers
 {
     /// <summary>
-    /// 상점 UI를 제어하는 컨트롤러 (결제창 연동)
+    /// 상점 UI를 제어하는 컨트롤러 (크레딧 표시 개선)
     /// </summary>
     public class ShopController : MonoBehaviour
     {
@@ -15,7 +16,7 @@ namespace UI.Controllers
         private VisualElement root;
         private VisualElement shopScreen;
         private VisualElement shopGrid;
-        private Label creditBalanceLabel;
+        private Label creditAmountLabel;
         private VisualElement purchaseModal;
 
         // 상점 아이템 데이터
@@ -71,7 +72,7 @@ namespace UI.Controllers
             }
 
             shopGrid = shopScreen.Q<VisualElement>("shop-grid");
-            creditBalanceLabel = shopScreen.Q<Label>("credit-balance");
+            creditAmountLabel = shopScreen.Q<Label>("shop-credit-amount");
             purchaseModal = shopScreen.Q<VisualElement>("purchase-modal");
 
             // 초기 상태 설정
@@ -190,16 +191,16 @@ namespace UI.Controllers
             var infoSection = new VisualElement();
             infoSection.AddToClassList("credit-info-section");
 
-            var infoTitle = new Label("💎 크레딧이란?");
+            var infoTitle = new Label("크레딧이란?");
             infoTitle.AddToClassList("info-title");
             infoSection.Add(infoTitle);
 
             var infoText = new Label(
-                "크레딧은 게임 내에서 특별한 아이템을 구매하거나 " +
-                "프리미엄 기능을 이용할 때 사용되는 게임 재화입니다.\n\n" +
-                "• 특별한 방 테마 잠금 해제\n" +
-                "• 캐릭터 커스터마이징 아이템\n" +
-                "• 게임 부스터 및 힌트 구매"
+                "크레딧은 방 생성시에 또는 무료 모델 대신 유료 모델을 사용하여 " +
+                "더욱 퀄리티 높고 몰입도 있는 모델들을 생성 할때 사용할 수 있습니다.\n\n" +
+                "• 방 생성\n" +
+                "• 유료 모델\n" +
+                "• 레벨 부스터"
             );
             infoText.AddToClassList("info-text");
             infoSection.Add(infoText);
@@ -208,7 +209,7 @@ namespace UI.Controllers
         }
 
         /// <summary>
-        /// 상점 아이템 카드 생성 (최종 수정본)
+        /// 상점 아이템 카드 생성
         /// </summary>
         private void CreateShopItemCard(ShopItem item, int index)
         {
@@ -229,14 +230,6 @@ namespace UI.Controllers
                 card.Add(badge);
             }
 
-            // 아이콘
-            var iconContainer = new VisualElement();
-            iconContainer.AddToClassList("item-icon");
-            iconContainer.style.unityBackgroundImageTintColor = GetItemColor(item.creditAmount);
-            card.Add(iconContainer);
-            var iconLabel = new Label("💎");
-            iconLabel.AddToClassList("icon-emoji");
-            iconContainer.Add(iconLabel);
 
             // 아이템 이름
             var nameLabel = new Label(item.itemName);
@@ -256,7 +249,7 @@ namespace UI.Controllers
             descLabel.AddToClassList("item-description");
             card.Add(descLabel);
 
-            // 하단 요소를 맨 아래로 밀어내기 위한 스페이서 (카드 간 높이 정렬을 위해 필수)
+            // 하단 요소를 맨 아래로 밀어내기 위한 스페이서
             var spacer = new VisualElement();
             spacer.style.flexGrow = 1;
             card.Add(spacer);
@@ -532,16 +525,14 @@ namespace UI.Controllers
             int currentCredits = 1250; // 예시
             int newCredits = currentCredits + addedCredits;
 
-            if (creditBalanceLabel != null)
+            if (creditAmountLabel != null)
             {
-                creditBalanceLabel.text = $"💎 {newCredits}";
+                creditAmountLabel.text = string.Format("{0:N0}", newCredits);
 
                 // 증가 애니메이션
-                creditBalanceLabel.AddToClassList("credit-increased");
-                creditBalanceLabel.schedule.Execute(() =>
-                {
-                    creditBalanceLabel.RemoveFromClassList("credit-increased");
-                }).StartingIn(1000);
+                creditAmountLabel.AddToClassList("credit-increased");
+                creditAmountLabel.schedule.Execute(() => { creditAmountLabel.RemoveFromClassList("credit-increased"); })
+                    .StartingIn(1000);
             }
         }
 
@@ -568,17 +559,17 @@ namespace UI.Controllers
             // 화면에 파티클 효과
             for (int i = 0; i < 10; i++)
             {
-                var particle = new Label("💎");
+                var particle = new Label("ⓒ");
                 particle.AddToClassList("purchase-particle");
                 particle.style.position = Position.Absolute;
-                particle.style.left = UnityEngine.Random.Range(20, 80);
+                particle.style.left = Random.Range(20, 80);
                 particle.style.top = 50;
 
                 shopScreen.Add(particle);
 
                 // 애니메이션
-                float randomX = UnityEngine.Random.Range(-100, 100);
-                float randomDelay = UnityEngine.Random.Range(0, 0.5f);
+                float randomX = Random.Range(-100, 100);
+                float randomDelay = Random.Range(0, 0.5f);
 
                 particle.schedule.Execute(() =>
                 {

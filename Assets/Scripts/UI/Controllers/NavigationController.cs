@@ -6,41 +6,76 @@ using UnityEngine.UIElements;
 namespace UI.Controllers
 {
     /// <summary>
-    /// 상단 네비게이션 바를 제어하는 컨트롤러
+    /// 네비게이션 바 컨트롤러 (리디자인된 UI)
     /// </summary>
     public class NavigationController : MonoBehaviour
     {
         // UI 요소
         private VisualElement root;
         private VisualElement navigationBar;
-        private Dictionary<string, Button> menuButtons;
-        private Label coinsLabel;
-        private Button profileButton;
+
+        // 왼쪽 섹션
+        private Label gameLogoLabel;
+        private Button helpButton;
+
+        // 중앙 섹션
+        private Button playTab;
+        private Button createTab;
+
+        // 오른쪽 섹션
+        private VisualElement userSection;
         private TextField searchField;
+        private Button searchButton;
+        private Label creditsAmountLabel;
+        private Button addCreditsButton;
+        private Button profileAvatar;
+        private Button settingsButton;
 
-        // 상태
-        private string currentMenu = "room-list";
-        private int playerCoins = 1250; // 예시 값
+        // 설정 팝업
+        private VisualElement settingsPopupOverlay;
+        private DropdownField resolutionDropdown;
+        private RadioButtonGroup screenModeRadio;
+        private ResolutionController resolutionController;
+        private Slider mouseSensitivitySlider;
+        private Slider bgmVolumeSlider;
+        private Slider sfxVolumeSlider;
+        private Label mouseSensitivityValue;
+        private Label bgmVolumeValue;
+        private Label sfxVolumeValue;
 
-        // 이벤트
-        public event Action<string> OnMenuSelected;
-        public event Action<string> OnSearchSubmitted;
-        public event Action OnProfileClicked;
+        // 검증 팝업
+        private VisualElement validationPopupOverlay;
+        private Label validationMessage;
+        private Button validationOkButton;
 
         // 메인 컨트롤러 참조
         private MainUIController mainController;
 
+        // 현재 선택된 탭
+        private string currentTab = "play";
+
+        // 크레딧 관련
+        private int currentCredits = 1250;
+
+        // 이벤트
+        public event Action<string> OnTabSelected;
+        public event Action<string> OnSearchSubmitted;
+        public event Action OnAddCreditsClicked;
+        public event Action OnProfileClicked;
+        public event Action OnHelpClicked;
+        public event Action OnSettingsClicked;
+
         /// <summary>
         /// 컨트롤러 초기화
         /// </summary>
-        public void Initialize(VisualElement rootElement, MainUIController main)
+        public void Initialize(VisualElement rootElement, MainUIController controller)
         {
             root = rootElement;
-            mainController = main;
+            mainController = controller;
 
             FindUIElements();
             SetupEventHandlers();
-            UpdateUI();
+            UpdateCreditsDisplay();
 
             Debug.Log("[NavigationController] 초기화 완료");
         }
@@ -57,31 +92,117 @@ namespace UI.Controllers
                 return;
             }
 
-            // 메뉴 버튼들 찾기
-            menuButtons = new Dictionary<string, Button>();
+            // 왼쪽 섹션
+            gameLogoLabel = navigationBar.Q<Label>("game-logo");
+            helpButton = navigationBar.Q<Button>("help-button");
 
-            var profileBtn = navigationBar.Q<Button>("btn-profile");
-            if (profileBtn != null) menuButtons["profile"] = profileBtn;
+            // 중앙 섹션
+            playTab = navigationBar.Q<Button>("btn-play");
+            createTab = navigationBar.Q<Button>("btn-create");
 
-            var roomListBtn = navigationBar.Q<Button>("btn-room-list");
-            if (roomListBtn != null) menuButtons["room-list"] = roomListBtn;
+            // 오른쪽 섹션
+            userSection = navigationBar.Q<VisualElement>("user-section");
+            if (userSection != null)
+            {
+                searchField = userSection.Q<TextField>("search-field");
+                searchButton = userSection.Q<Button>("search-button");
+                creditsAmountLabel = userSection.Q<Label>("credits-amount");
+                addCreditsButton = userSection.Q<Button>("add-credits-button");
+                profileAvatar = userSection.Q<Button>("profile-avatar");
+                settingsButton = userSection.Q<Button>("settings-button");
+            }
 
-            var createBtn = navigationBar.Q<Button>("btn-create");
-            if (createBtn != null) menuButtons["room-creation"] = createBtn;
+            // 설정 팝업 요소들
+            settingsPopupOverlay = root.Q<VisualElement>("settings-popup-overlay");
+            if (settingsPopupOverlay != null)
+            {
+                resolutionDropdown = settingsPopupOverlay.Q<DropdownField>("resolution-dropdown");
+                screenModeRadio = settingsPopupOverlay.Q<RadioButtonGroup>("screen-mode-radio");
+                mouseSensitivitySlider = settingsPopupOverlay.Q<Slider>("mouse-sensitivity-slider");
+                bgmVolumeSlider = settingsPopupOverlay.Q<Slider>("bgm-volume-slider");
+                sfxVolumeSlider = settingsPopupOverlay.Q<Slider>("sfx-volume-slider");
+                mouseSensitivityValue = settingsPopupOverlay.Q<Label>("mouse-sensitivity-value");
+                bgmVolumeValue = settingsPopupOverlay.Q<Label>("bgm-volume-value");
+                sfxVolumeValue = settingsPopupOverlay.Q<Label>("sfx-volume-value");
 
-            var shopBtn = navigationBar.Q<Button>("btn-shop");
-            if (shopBtn != null) menuButtons["shop"] = shopBtn;
+                var closeButton = settingsPopupOverlay.Q<Button>("settings-close-button");
+                var applyButton = settingsPopupOverlay.Q<Button>("settings-apply-button");
 
-            var helpBtn = navigationBar.Q<Button>("btn-help");
-            if (helpBtn != null) menuButtons["help"] = helpBtn;
+                if (closeButton != null) closeButton.clicked += CloseSettings;
+                if (applyButton != null) applyButton.clicked += ApplySettings;
 
-            // 기타 UI 요소
-            coinsLabel = navigationBar.Q<Label>("coins-amount");
-            profileButton = navigationBar.Q<Button>("profile-avatar");
-            searchField = navigationBar.Q<TextField>("search-field");
+                // 오버레이 클릭 시 닫기
+                settingsPopupOverlay.RegisterCallback<ClickEvent>(evt =>
+                {
+                    if (evt.target == settingsPopupOverlay)
+                    {
+                        CloseSettings();
+                    }
+                });
 
-            // 디버그 출력
-            Debug.Log($"[NavigationController] 찾은 메뉴 버튼 수: {menuButtons.Count}");
+                // 해상도 옵션 설정
+                if (resolutionDropdown != null)
+                {
+                    resolutionDropdown.choices = new List<string>
+                    {
+                        "SD (640x480)",
+                        "HD (1280x720)",
+                        "FHD (1920x1080)",
+                        "WFHD (2560x1080)",
+                        "WQHD (2560x1440)",
+                        "UHD (3840x2160)",
+                        "WUHD (5120x2160)",
+                        "4K (4096x2160)"
+                    };
+                    resolutionDropdown.value = "FHD (1920x1080)";
+                }
+
+                // 화면 모드 옵션
+                if (screenModeRadio != null)
+                {
+                    screenModeRadio.choices = new List<string> { "전체화면", "창 모드" };
+                    screenModeRadio.value = 0;
+                }
+
+                // 슬라이더 이벤트
+                if (mouseSensitivitySlider != null)
+                {
+                    mouseSensitivitySlider.RegisterValueChangedCallback(evt =>
+                    {
+                        if (mouseSensitivityValue != null)
+                            mouseSensitivityValue.text = evt.newValue.ToString("F1");
+                    });
+                }
+
+                if (bgmVolumeSlider != null)
+                {
+                    bgmVolumeSlider.RegisterValueChangedCallback(evt =>
+                    {
+                        if (bgmVolumeValue != null)
+                            bgmVolumeValue.text = ((int)evt.newValue).ToString();
+                    });
+                }
+
+                if (sfxVolumeSlider != null)
+                {
+                    sfxVolumeSlider.RegisterValueChangedCallback(evt =>
+                    {
+                        if (sfxVolumeValue != null)
+                            sfxVolumeValue.text = ((int)evt.newValue).ToString();
+                    });
+                }
+            }
+
+            // 검증 팝업
+            validationPopupOverlay = root.Q<VisualElement>("validation-popup-overlay");
+            if (validationPopupOverlay != null)
+            {
+                validationMessage = validationPopupOverlay.Q<Label>("validation-message");
+                validationOkButton = validationPopupOverlay.Q<Button>("validation-ok-button");
+
+                if (validationOkButton != null)
+                    validationOkButton.clicked += CloseValidationPopup;
+            }
         }
 
         /// <summary>
@@ -89,260 +210,436 @@ namespace UI.Controllers
         /// </summary>
         private void SetupEventHandlers()
         {
-            // 메뉴 버튼 클릭 이벤트
-            foreach (var kvp in menuButtons)
+            // 로고 클릭 시 홈으로
+            if (gameLogoLabel != null)
             {
-                var menuName = kvp.Key;
-                var button = kvp.Value;
-
-                button.clicked += () => OnMenuButtonClicked(menuName);
-
-                // 호버 효과
-                button.RegisterCallback<MouseEnterEvent>(evt => OnButtonHover(button, true));
-                button.RegisterCallback<MouseLeaveEvent>(evt => OnButtonHover(button, false));
+                gameLogoLabel.RegisterCallback<ClickEvent>(evt => OnTabClicked("play"));
+                gameLogoLabel.style.cursor = StyleKeyword.Auto;
             }
 
-            // 프로필 버튼
-            if (profileButton != null)
+            // 도움말 버튼
+            if (helpButton != null)
             {
-                profileButton.clicked += () =>
+                helpButton.clicked += () =>
                 {
-                    Debug.Log("[NavigationController] 프로필 버튼 클릭됨");
-                    OnProfileClicked?.Invoke();
+                    OnHelpClicked?.Invoke();
+                    mainController?.ShowScreen("help");
                 };
             }
 
-            // 검색 필드
+            // 탭 버튼들
+            if (playTab != null)
+            {
+                playTab.clicked += () => OnTabClicked("play");
+            }
+
+            if (createTab != null)
+            {
+                createTab.clicked += () => OnTabClicked("create");
+            }
+
+            // 검색
             if (searchField != null)
             {
+                searchField.RegisterCallback<KeyDownEvent>(OnSearchKeyDown);
+                // 최대 글자수 제한
+                searchField.maxLength = 10;
+
+                // 입력 변경 시 검증
                 searchField.RegisterValueChangedCallback(evt =>
                 {
-                    if (evt.newValue.EndsWith("\n"))
+                    if (evt.newValue.Length > 10)
                     {
-                        var searchQuery = evt.newValue.TrimEnd('\n');
-                        OnSearchSubmit(searchQuery);
+                        searchField.value = evt.previousValue;
+                        ShowValidationPopup("10글자까지만 검색 가능합니다.");
                     }
                 });
+            }
 
-                // Enter 키 처리
-                searchField.RegisterCallback<KeyDownEvent>(evt =>
+            // 해상도 컨트롤러 초기화
+            resolutionController = GetComponent<ResolutionController>();
+            if (resolutionController == null)
+            {
+                resolutionController = gameObject.AddComponent<ResolutionController>();
+            }
+            resolutionController.Initialize(root);
+
+            if (searchButton != null)
+            {
+                searchButton.clicked += OnSearchButtonClicked;
+            }
+
+            // 크레딧 추가 버튼
+            if (addCreditsButton != null)
+            {
+                addCreditsButton.clicked += () =>
                 {
-                    if (evt.keyCode == KeyCode.Return || evt.keyCode == KeyCode.KeypadEnter)
-                    {
-                        OnSearchSubmit(searchField.value);
-                        evt.StopPropagation();
-                    }
-                });
+                    OnAddCreditsClicked?.Invoke();
+                    mainController?.ShowScreen("shop");
+                };
+            }
+
+            // 프로필 아바타
+            if (profileAvatar != null)
+            {
+                profileAvatar.clicked += () =>
+                {
+                    OnProfileClicked?.Invoke();
+                    mainController?.ShowScreen("profile");
+                };
+
+                // 아바타 텍스트
+                profileAvatar.text = "P";
+            }
+
+            // 설정 버튼
+            if (settingsButton != null)
+            {
+                settingsButton.clicked += () =>
+                {
+                    OnSettingsClicked?.Invoke();
+                    ShowSettings();
+                };
             }
         }
 
         /// <summary>
-        /// 메뉴 버튼 클릭 처리
+        /// 탭 클릭 처리
         /// </summary>
-        private void OnMenuButtonClicked(string menuName)
+        private void OnTabClicked(string tabKey)
         {
-            Debug.Log($"[NavigationController] 메뉴 클릭: {menuName}");
+            Debug.Log($"[NavigationController] 탭 선택: {tabKey}");
 
-            if (currentMenu == menuName) return;
+            // 이전 선택 해제
+            if (currentTab == "play" && playTab != null)
+            {
+                playTab.RemoveFromClassList("active");
+            }
+            else if (currentTab == "create" && createTab != null)
+            {
+                createTab.RemoveFromClassList("active");
+            }
 
-            // 이전 메뉴 저장
-            string previousMenu = currentMenu;
-            currentMenu = menuName;
-
-            // 버튼 상태 업데이트
-            UpdateButtonStates(menuName);
+            // 새 선택
+            currentTab = tabKey;
+            if (tabKey == "play" && playTab != null)
+            {
+                playTab.AddToClassList("active");
+                mainController?.ShowScreen("room-list");
+            }
+            else if (tabKey == "create" && createTab != null)
+            {
+                createTab.AddToClassList("active");
+                mainController?.ShowScreen("room-creation");
+            }
 
             // 이벤트 발생
-            OnMenuSelected?.Invoke(menuName);
+            OnTabSelected?.Invoke(tabKey);
+        }
 
-            // 클릭 애니메이션
-            if (menuButtons.ContainsKey(menuName))
+        /// <summary>
+        /// 검색 키 입력 처리
+        /// </summary>
+        private void OnSearchKeyDown(KeyDownEvent evt)
+        {
+            if (evt.keyCode == KeyCode.Return || evt.keyCode == KeyCode.KeypadEnter)
             {
-                PlayButtonClickAnimation(menuButtons[menuName]);
+                PerformSearch();
             }
         }
 
         /// <summary>
-        /// 프로그램적으로 메뉴를 선택하는 public 메서드
+        /// 검색 버튼 클릭
         /// </summary>
-        public void SelectMenu(string menuName)
+        private void OnSearchButtonClicked()
         {
-            if (menuButtons.ContainsKey(menuName))
-            {
-                // 내부 메뉴 클릭 처리 메서드 호출
-                OnMenuButtonClicked(menuName);
-            }
-            else
-            {
-                Debug.LogWarning($"[NavigationController] 메뉴 '{menuName}'을 찾을 수 없습니다.");
-            }
+            PerformSearch();
         }
 
         /// <summary>
-        /// 버튼 상태 업데이트
+        /// 검색 수행
         /// </summary>
-        private void UpdateButtonStates(string activeMenu)
+        private void PerformSearch()
         {
-            foreach (var kvp in menuButtons)
-            {
-                var button = kvp.Value;
+            if (searchField == null) return;
 
-                if (kvp.Key == activeMenu)
-                {
-                    button.AddToClassList("active");
-                    button.RemoveFromClassList("inactive");
-                }
-                else
-                {
-                    button.RemoveFromClassList("active");
-                    button.AddToClassList("inactive");
-                }
+            string query = searchField.value.Trim();
+
+            // 최소 2글자 검증
+            if (!string.IsNullOrWhiteSpace(query) && query.Length < 2)
+            {
+                ShowValidationPopup("최소 2글자 이상 입력해주세요.");
+                return;
+            }
+
+            if (!string.IsNullOrWhiteSpace(query))
+            {
+                Debug.Log($"[NavigationController] 검색: {query}");
+                OnSearchSubmitted?.Invoke(query);
+
+                // 검색 후 플레이 화면으로 이동
+                OnTabClicked("play");
             }
         }
 
         /// <summary>
-        /// 검색 제출 처리
+        /// 검증 팝업 표시
         /// </summary>
-        private void OnSearchSubmit(string query)
+        private void ShowValidationPopup(string message)
         {
-            if (string.IsNullOrWhiteSpace(query)) return;
+            if (validationPopupOverlay == null || validationMessage == null) return;
 
-            Debug.Log($"[NavigationController] 검색: {query}");
-            OnSearchSubmitted?.Invoke(query);
+            validationMessage.text = message;
+            validationPopupOverlay.style.display = DisplayStyle.Flex;
+            validationPopupOverlay.style.opacity = 0;
 
-            // 검색 필드 초기화
-            if (searchField != null)
+            validationPopupOverlay.schedule.Execute(() => { validationPopupOverlay.style.opacity = 1; }).StartingIn(10);
+        }
+
+        /// <summary>
+        /// 검증 팝업 닫기
+        /// </summary>
+        private void CloseValidationPopup()
+        {
+            if (validationPopupOverlay == null) return;
+
+            validationPopupOverlay.style.opacity = 0;
+
+            validationPopupOverlay.schedule.Execute(() => { validationPopupOverlay.style.display = DisplayStyle.None; })
+                .StartingIn(300);
+        }
+
+        /// <summary>
+        /// 설정 창 표시
+        /// </summary>
+        private void ShowSettings()
+        {
+            if (settingsPopupOverlay == null) return;
+
+            settingsPopupOverlay.style.display = DisplayStyle.Flex;
+            settingsPopupOverlay.style.opacity = 0;
+
+            settingsPopupOverlay.schedule.Execute(() => { settingsPopupOverlay.style.opacity = 1; }).StartingIn(10);
+        }
+
+        /// <summary>
+        /// 설정 창 닫기
+        /// </summary>
+        private void CloseSettings()
+        {
+            if (settingsPopupOverlay == null) return;
+
+            settingsPopupOverlay.style.opacity = 0;
+
+            settingsPopupOverlay.schedule.Execute(() => { settingsPopupOverlay.style.display = DisplayStyle.None; })
+                .StartingIn(300);
+        }
+
+        /// <summary>
+        /// 설정 적용
+        /// </summary>
+        private void ApplySettings()
+        {
+            // 해상도 적용
+            if (resolutionDropdown != null)
             {
-                searchField.value = "";
-                searchField.Blur();
+                Debug.Log($"[NavigationController] 해상도 변경: {resolutionDropdown.value}");
+                // TODO: 실제 해상도 변경 로직
+            }
+
+            // 화면 모드 적용
+            if (screenModeRadio != null)
+            {
+                Debug.Log($"[NavigationController] 화면 모드: {(screenModeRadio.value == 0 ? "전체화면" : "창 모드")}");
+                // TODO: 실제 화면 모드 변경 로직
+            }
+
+            // 게임 설정 적용
+            if (mouseSensitivitySlider != null)
+            {
+                Debug.Log($"[NavigationController] 마우스 감도: {mouseSensitivitySlider.value}");
+                // TODO: 실제 마우스 감도 적용
+            }
+
+            if (bgmVolumeSlider != null)
+            {
+                Debug.Log($"[NavigationController] 배경음악 볼륨: {bgmVolumeSlider.value}");
+                // TODO: 실제 BGM 볼륨 적용
+            }
+
+            if (sfxVolumeSlider != null)
+            {
+                Debug.Log($"[NavigationController] 효과음 볼륨: {sfxVolumeSlider.value}");
+                // TODO: 실제 SFX 볼륨 적용
+            }
+
+            // 설정 창 닫기
+            CloseSettings();
+        }
+
+        /// <summary>
+        /// 특정 탭 선택
+        /// </summary>
+        public void SelectTab(string tabKey)
+        {
+            OnTabClicked(tabKey);
+        }
+
+        /// <summary>
+        /// 크레딧 업데이트
+        /// </summary>
+        public void UpdateCredits(int amount)
+        {
+            currentCredits = amount;
+            UpdateCreditsDisplay();
+        }
+
+        /// <summary>
+        /// 크레딧 추가
+        /// </summary>
+        public void AddCredits(int amount)
+        {
+            currentCredits += amount;
+            UpdateCreditsDisplay();
+
+            // 증가 애니메이션
+            AnimateCreditsChange(amount);
+        }
+
+        /// <summary>
+        /// 크레딧 차감
+        /// </summary>
+        public bool SpendCredits(int amount)
+        {
+            if (currentCredits >= amount)
+            {
+                currentCredits -= amount;
+                UpdateCreditsDisplay();
+
+                // 감소 애니메이션
+                AnimateCreditsChange(-amount);
+                return true;
+            }
+
+            // 잔액 부족
+            ShakeCredits();
+            return false;
+        }
+
+        /// <summary>
+        /// 크레딧 표시 업데이트
+        /// </summary>
+        private void UpdateCreditsDisplay()
+        {
+            if (creditsAmountLabel != null)
+            {
+                // 숫자를 3자리마다 콤마로 구분
+                string formattedCredits = string.Format("{0:N0}", currentCredits);
+                creditsAmountLabel.text = formattedCredits;
             }
         }
 
         /// <summary>
-        /// UI 업데이트
+        /// 크레딧 변경 애니메이션
         /// </summary>
-        private void UpdateUI()
+        private void AnimateCreditsChange(int change)
         {
-            // 코인 표시 업데이트
-            UpdateCoinsDisplay();
-
-            // 초기 버튼 상태 설정
-            UpdateButtonStates(currentMenu);
-        }
-
-        /// <summary>
-        /// 코인 표시 업데이트
-        /// </summary>
-        public void UpdateCoinsDisplay()
-        {
-            if (coinsLabel != null)
-            {
-                coinsLabel.text = FormatCoins(playerCoins);
-            }
-        }
-
-        /// <summary>
-        /// 코인 수 포맷팅
-        /// </summary>
-        private string FormatCoins(int coins)
-        {
-            if (coins >= 1000000)
-                return $"{coins / 1000000f:F1}M";
-            else if (coins >= 1000)
-                return $"{coins / 1000f:F1}K";
-            else
-                return coins.ToString();
-        }
-
-        /// <summary>
-        /// 코인 추가/차감
-        /// </summary>
-        public void AddCoins(int amount)
-        {
-            playerCoins += amount;
-            UpdateCoinsDisplay();
-
-            // 코인 변경 애니메이션
-            if (coinsLabel != null)
-            {
-                PlayCoinChangeAnimation(amount > 0);
-            }
-        }
-
-        /// <summary>
-        /// 버튼 호버 효과
-        /// </summary>
-        private void OnButtonHover(Button button, bool isHovering)
-        {
-            if (isHovering)
-            {
-                button.style.scale = new Scale(new Vector3(1.05f, 1.05f, 1f));
-            }
-            else
-            {
-                button.style.scale = new Scale(Vector3.one);
-            }
-        }
-
-        /// <summary>
-        /// 버튼 클릭 애니메이션
-        /// </summary>
-        private void PlayButtonClickAnimation(Button button)
-        {
-            // 스케일 다운
-            button.style.scale = new Scale(new Vector3(0.95f, 0.95f, 1f));
-
-            // 스케일 복원
-            button.schedule.Execute(() => { button.style.scale = new Scale(Vector3.one); }).StartingIn(100);
-        }
-
-        /// <summary>
-        /// 코인 변경 애니메이션
-        /// </summary>
-        private void PlayCoinChangeAnimation(bool isIncrease)
-        {
-            if (coinsLabel == null) return;
+            if (creditsAmountLabel == null) return;
 
             // 색상 변경
-            Color animColor = isIncrease ? Color.green : Color.red;
-            coinsLabel.style.color = new StyleColor(animColor);
+            Color originalColor = creditsAmountLabel.style.color.value;
+            Color changeColor = change > 0 ? new Color(0.54f, 0.71f, 0.69f) : new Color(0.71f, 0.42f, 0.42f);
 
-            // 스케일 애니메이션
-            coinsLabel.style.scale = new Scale(new Vector3(1.2f, 1.2f, 1f));
+            creditsAmountLabel.style.color = changeColor;
+            creditsAmountLabel.style.scale = new Scale(new Vector3(1.1f, 1.1f, 1f));
 
-            // 복원
-            coinsLabel.schedule.Execute(() =>
+            // 원래 상태로 복구
+            creditsAmountLabel.schedule.Execute(() =>
             {
-                coinsLabel.style.color = StyleKeyword.Null;
-                coinsLabel.style.scale = new Scale(Vector3.one);
+                creditsAmountLabel.style.color = originalColor;
+                creditsAmountLabel.style.scale = new Scale(Vector3.one);
             }).StartingIn(500);
         }
 
         /// <summary>
-        /// 현재 선택된 메뉴 가져오기
+        /// 크레딧 부족 시 흔들기 효과
         /// </summary>
-        public string GetCurrentMenu()
+        private void ShakeCredits()
         {
-            return currentMenu;
+            if (creditsAmountLabel == null) return;
+
+            // 흔들기 애니메이션
+            float shakeAmount = 5f;
+            var originalTranslate = creditsAmountLabel.style.translate.value;
+
+            creditsAmountLabel.schedule.Execute(() =>
+            {
+                creditsAmountLabel.style.translate = new Translate(shakeAmount, 0, 0);
+            }).ExecuteLater(0);
+
+            creditsAmountLabel.schedule.Execute(() =>
+            {
+                creditsAmountLabel.style.translate = new Translate(-shakeAmount, 0, 0);
+            }).ExecuteLater(50);
+
+            creditsAmountLabel.schedule.Execute(() =>
+            {
+                creditsAmountLabel.style.translate = new Translate(shakeAmount, 0, 0);
+            }).ExecuteLater(100);
+
+            creditsAmountLabel.schedule.Execute(() => { creditsAmountLabel.style.translate = originalTranslate; })
+                .ExecuteLater(150);
+
+            // 빨간색 플래시
+            creditsAmountLabel.style.color = new Color(0.71f, 0.42f, 0.42f);
+            creditsAmountLabel.schedule.Execute(() =>
+            {
+                creditsAmountLabel.style.color = new Color(0.71f, 0.53f, 0.42f);
+            }).ExecuteLater(500);
         }
 
         /// <summary>
-        /// 메뉴 활성화/비활성화
+        /// 검색창 초기화
         /// </summary>
-        public void SetMenuEnabled(string menuName, bool enabled)
+        public void ClearSearch()
         {
-            if (menuButtons.ContainsKey(menuName))
+            if (searchField != null)
             {
-                menuButtons[menuName].SetEnabled(enabled);
+                searchField.value = "";
             }
         }
 
         /// <summary>
-        /// 검색 필드 포커스
+        /// 네비게이션 바 숨기기/표시
         /// </summary>
-        public void FocusSearchField()
+        public void SetNavigationVisible(bool visible)
         {
-            searchField?.Focus();
+            if (navigationBar == null) return;
+
+            if (visible)
+            {
+                navigationBar.style.display = DisplayStyle.Flex;
+                navigationBar.style.opacity = 0;
+
+                // 페이드인
+                navigationBar.schedule.Execute(() => { navigationBar.style.opacity = 1; }).StartingIn(50);
+            }
+            else
+            {
+                // 페이드아웃
+                navigationBar.style.opacity = 0;
+
+                navigationBar.schedule.Execute(() => { navigationBar.style.display = DisplayStyle.None; })
+                    .StartingIn(300);
+            }
+        }
+
+        /// <summary>
+        /// 현재 크레딧 가져오기
+        /// </summary>
+        public int GetCurrentCredits()
+        {
+            return currentCredits;
         }
     }
 }

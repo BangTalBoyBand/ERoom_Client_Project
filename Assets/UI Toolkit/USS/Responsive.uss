@@ -5,16 +5,136 @@
    이 파일에는 기본 스타일과 유틸리티 클래스만 포함합니다.
    =========================== */
 
+   /* SD (1280x720) */
+   .screen-sd .room-card {
+    width: 260px;
+    min-width: 240px;
+    flex-basis: 260px;
+    margin: 5px;
+   }
+
+   .screen-sd .room-thumbnail {
+    height: 180px;
+    min-height: 180px;
+   }
+
+   .screen-sd .game-sidebar {
+    width: 200px;
+   }
+
+   .screen-sd .main-content {
+    padding-left: 210px;
+   }
+
+   /* HD (1366x768) */
+   .screen-hd .room-card {
+    width: 290px;
+    min-width: 270px;
+    flex-basis: 290px;
+    margin: 6px;
+   }
+
+   .screen-hd .room-thumbnail {
+    height: 190px;
+    min-height: 190px;
+   }
+
+   .screen-hd .game-sidebar {
+    width: 210px;
+   }
+
+   .screen-hd .main-content {
+    padding-left: 220px;
+   }
+
+   /* FHD (1920x1080) - 기본값 */
+   .screen-fhd .room-card {
+    width: 350px;
+    min-width: 320px;
+    flex-basis: 350px;
+    margin: 7px;
+   }
+
+   .screen-fhd .room-thumbnail {
+    height: 220px;
+    min-height: 220px;
+   }
+
+   .screen-fhd .game-sidebar {
+    width: 240px;
+   }
+
+   .screen-fhd .main-content {
+    padding-left: 250px;
+   }
+
+   /* QHD (2560x1440) */
+   .screen-qhd .room-card {
+    width: 420px;
+    min-width: 400px;
+    flex-basis: 420px;
+    margin: 10px;
+   }
+
+   .screen-qhd .room-thumbnail {
+    height: 240px;
+    min-height: 240px;
+   }
+
+   .screen-qhd .game-sidebar {
+    width: 280px;
+   }
+
+   .screen-qhd .main-content {
+    padding-left: 290px;
+   }
+
+   /* 4K (3840x2160) */
+   .screen-4k .room-card {
+    width: 500px;
+    min-width: 480px;
+    flex-basis: 500px;
+    margin: 12px;
+   }
+
+   .screen-4k .room-thumbnail {
+    height: 280px;
+    min-height: 280px;
+   }
+
+   .screen-4k .game-sidebar {
+    width: 320px;
+   }
+
+   .screen-4k .main-content {
+    padding-left: 330px;
+   }
+
 /* Dynamic Grid Columns - 기본 그리드 설정 */
 .rooms-grid {
     display: flex;
     flex-wrap: wrap;
 }
 
-/* Room Card 기본 크기 */
+/* Room Card 기본 크기 - 모든 화면 크기에 적용될 기본값 */
 .room-card {
-    width: 380px;
-    margin: 15px;
+    width: 350px;
+    min-width: 320px;
+    flex-basis: 350px;
+    margin: 7px;
+}
+
+.room-thumbnail {
+    height: 220px;
+    min-height: 220px;
+}
+
+.game-sidebar {
+    width: 240px;
+}
+
+.main-content {
+    padding-left: 250px;
 }
 
 /* 다양한 화면 크기를 위한 클래스 (C#에서 동적으로 적용) */
@@ -189,11 +309,11 @@
 }
 
 .high-dpi .room-card {
-    border-width: 0.5px;
+    border-width: 1px;
 }
 
 .high-dpi .theme-button {
-    border-width: 0.5px;
+    border-width: 1px;
 }
 
 /* Dark Theme 강화 */
@@ -235,7 +355,7 @@
 
 .aspect-square .room-card {
     width: 45%;
-    margin: 2.5%;
+    margin: 3%;
 }
 
 .aspect-wide .content-area {
@@ -244,7 +364,7 @@
 
 /* 동적 그리드 컬럼 (C#에서 화면 크기에 따라 적용) */
 .grid-6-columns .room-card {
-    flex: 0 0 16.666%;
+    flex: 0 0 17%;
 }
 
 .grid-5-columns .room-card {
@@ -256,7 +376,7 @@
 }
 
 .grid-3-columns .room-card {
-    flex: 0 0 33.333%;
+    flex: 0 0 33%;
 }
 
 .grid-2-columns .room-card {

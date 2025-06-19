@@ -46,6 +46,17 @@ MonoBehaviour:
     difficulty: 1
     currentPlayers: 0
     creatorName: Player
+  - roomId: 63e640be-6571-42ba-9f25-13a004b3cb10
+    roomTitle: dfgh
+    roomDescription: dfgh
+    thumbnail: {fileID: 0}
+    themeName: "\uBE45\uD1A0\uB9AC\uC544"
+    likeCount: 0
+    playCount: 0
+    commentCount: 0
+    difficulty: 2
+    currentPlayers: 0
+    creatorName: Player
   themes:
   - themeId: spaceship
     themeName: "\uC6B0\uC8FC\uC120"

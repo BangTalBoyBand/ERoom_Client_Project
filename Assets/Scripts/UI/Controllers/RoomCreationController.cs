@@ -100,9 +100,6 @@ namespace UI.Controllers
             if (descriptionField != null)
             {
                 descriptionField.multiline = true;
-
-                // --- 💡 이 라인을 삭제하거나 주석 처리하세요 ---
-                // descriptionField.style.height = 100; 
             }
 
             // 난이도 라디오 버튼 설정

@@ -2,7 +2,6 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using UI.Components;
 using UI.Data;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -10,7 +9,7 @@ using UnityEngine.UIElements;
 namespace UI.Controllers
 {
     /// <summary>
-    /// 방 목록을 표시하고 관리하는 컨트롤러
+    /// 방 목록을 표시하고 관리하는 컨트롤러 (검색 기능 추가)
     /// </summary>
     public class RoomListController : MonoBehaviour
     {
@@ -18,6 +17,7 @@ namespace UI.Controllers
         private VisualElement root;
         private VisualElement roomListScreen;
         private VisualElement roomGrid;
+        private ScrollView roomGridScroll;
         private VisualElement filterContainer;
         private Label totalRoomsLabel;
         private VisualElement loadingIndicator;
@@ -28,6 +28,7 @@ namespace UI.Controllers
 
         // 데이터
         private RoomDatabase roomDatabase;
+        private List<RoomData> allRooms;
         private List<RoomData> currentRooms;
         private List<VisualElement> roomCards;
 
@@ -35,10 +36,20 @@ namespace UI.Controllers
         private string currentThemeFilter = null;
         private Difficulty? currentDifficultyFilter = null;
         private string currentSortMethod = "popularity"; // popularity, recent, playcount
+        private string currentSearchQuery = null;
 
         // 페이징
         private int itemsPerPage = 12;
         private int currentPage = 0;
+
+        // 드래그 스크롤 관련
+        private bool isDragging = false;
+        private Vector2 lastMousePosition;
+        private float scrollVelocity = 0f;
+        private const float DRAG_THRESHOLD = 2f; // 드래그로 인식하는 최소 거리
+        private const float SCROLL_FRICTION = 0.92f; // 스크롤 감속 계수
+        private const float SCROLL_ELASTICITY = 0.4f; // 경계에서의 탄성 계수
+        private const float SNAP_BACK_SPEED = 8f; // 스냅백 속도
 
         // 이벤트
         public event Action<RoomData> OnRoomSelected;
@@ -64,6 +75,7 @@ namespace UI.Controllers
             }
 
             SetupFilters();
+            SetupDragScroll();
 
             // 초기화 직후 바로 로드하지 않고 지연 실행
             StartCoroutine(DelayedLoadRooms());
@@ -92,11 +104,11 @@ namespace UI.Controllers
                 return;
             }
 
-            var scrollView = roomListScreen.Q<ScrollView>("room-grid-scroll");
-            if (scrollView != null)
+            roomGridScroll = roomListScreen.Q<ScrollView>("room-grid-scroll");
+            if (roomGridScroll != null)
             {
                 // scroll-content-wrapper 안에서 찾기
-                var contentWrapper = scrollView.Q<VisualElement>("scroll-content-wrapper");
+                var contentWrapper = roomGridScroll.Q<VisualElement>("scroll-content-wrapper");
                 if (contentWrapper != null)
                 {
                     roomGrid = contentWrapper.Q<VisualElement>("room-grid");
@@ -105,8 +117,8 @@ namespace UI.Controllers
                 else
                 {
                     // wrapper가 없으면 직접 찾기 (구버전 호환)
-                    roomGrid = scrollView.Q<VisualElement>("room-grid");
-                    emptyStateMessage = scrollView.Q<VisualElement>("empty-state");
+                    roomGrid = roomGridScroll.Q<VisualElement>("room-grid");
+                    emptyStateMessage = roomGridScroll.Q<VisualElement>("empty-state");
                 }
 
                 if (emptyStateMessage == null)
@@ -122,8 +134,246 @@ namespace UI.Controllers
             // 초기 상태 설정
             if (loadingIndicator != null)
                 loadingIndicator.style.display = DisplayStyle.None;
+        }
 
-            // empty-state는 초기에 이미 숨겨져 있음 (UXML에서 display: none)
+        /// <summary>
+        /// 드래그 스크롤 설정
+        /// </summary>
+        private void SetupDragScroll()
+        {
+            if (roomGridScroll == null) return;
+
+            // 스크롤 모드를 Vertical로 설정
+            roomGridScroll.mode = ScrollViewMode.Vertical;
+
+            // 스크롤바 표시 설정
+            roomGridScroll.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
+            roomGridScroll.verticalScrollerVisibility = ScrollerVisibility.Auto;
+
+            // 마우스 휠 스크롤 설정
+            roomGridScroll.mouseWheelScrollSize = 100;
+
+            // 마우스 이벤트 등록
+            roomGridScroll.RegisterCallback<MouseDownEvent>(OnMouseDown);
+            roomGridScroll.RegisterCallback<MouseMoveEvent>(OnMouseMove);
+            roomGridScroll.RegisterCallback<MouseUpEvent>(OnMouseUp);
+            roomGridScroll.RegisterCallback<MouseLeaveEvent>(OnMouseLeave);
+
+            // 전역 마우스 업 이벤트 - 마우스가 UI 밖에서 놓였을 때도 처리
+            roomGridScroll.RegisterCallback<MouseCaptureOutEvent>(OnMouseCaptureOut);
+
+            // 휠 스크롤도 부드럽게
+            roomGridScroll.RegisterCallback<WheelEvent>(OnWheel);
+
+            // 관성 스크롤 업데이트를 위한 코루틴 시작
+            StartCoroutine(UpdateInertialScroll());
+        }
+
+        /// <summary>
+        /// 마우스 다운 이벤트
+        /// </summary>
+        private void OnMouseDown(MouseDownEvent evt)
+        {
+            isDragging = true;
+            lastMousePosition = evt.localMousePosition;
+            scrollVelocity = 0f;
+
+            // 마우스 캡처 - 마우스가 영역 밖으로 나가도 이벤트를 받음
+            roomGridScroll.CaptureMouse();
+
+            // 드래그 중 텍스트 선택 방지
+            evt.StopPropagation();
+        }
+
+        /// <summary>
+        /// 마우스 이동 이벤트 (개선된 버전)
+        /// </summary>
+        private void OnMouseMove(MouseMoveEvent evt)
+        {
+            if (!isDragging) return;
+
+            Vector2 currentMousePosition = evt.localMousePosition;
+            float deltaY = currentMousePosition.y - lastMousePosition.y;
+            lastMousePosition = currentMousePosition;
+
+            if (Mathf.Abs(deltaY) > 0.1f)
+            {
+                float currentOffset = roomGridScroll.scrollOffset.y;
+                float contentHeight = roomGridScroll.contentContainer.layout.height;
+                float viewportHeight = roomGridScroll.layout.height;
+                float maxScroll = Mathf.Max(0, contentHeight - viewportHeight);
+
+                // 새로운 스크롤 위치 계산
+                float newScrollOffset = currentOffset - deltaY;
+
+                // 경계에서만 탄성 효과 적용
+                if (newScrollOffset < 0)
+                {
+                    // 상단 경계 - 저항 증가
+                    float resistance = 1f - Mathf.Min(0.8f, Mathf.Abs(newScrollOffset) / 200f);
+                    newScrollOffset = currentOffset - (deltaY * resistance * SCROLL_ELASTICITY);
+                    newScrollOffset = Mathf.Max(newScrollOffset, -100f); // 최대 바운스 제한
+                }
+                else if (newScrollOffset > maxScroll)
+                {
+                    // 하단 경계 - 저항 증가
+                    float excess = newScrollOffset - maxScroll;
+                    float resistance = 1f - Mathf.Min(0.8f, excess / 200f);
+                    newScrollOffset = currentOffset - (deltaY * resistance * SCROLL_ELASTICITY);
+                    newScrollOffset = Mathf.Min(newScrollOffset, maxScroll + 100f); // 최대 바운스 제한
+                }
+
+                roomGridScroll.scrollOffset = new Vector2(0, newScrollOffset);
+
+                // 속도 계산 (관성 스크롤용)
+                scrollVelocity = -deltaY * 2f;
+            }
+
+            evt.StopPropagation();
+        }
+
+        /// <summary>
+        /// 마우스 업 이벤트
+        /// </summary>
+        private void OnMouseUp(MouseUpEvent evt)
+        {
+            if (isDragging)
+            {
+                isDragging = false;
+
+                // 마우스 캡처 해제
+                roomGridScroll.ReleaseMouse();
+
+                // 경계를 벗어난 경우 원위치로 스냅백
+                StartCoroutine(CheckAndSnapBack());
+            }
+
+            evt.StopPropagation();
+        }
+
+        /// <summary>
+        /// 마우스 떠남 이벤트
+        /// </summary>
+        private void OnMouseLeave(MouseLeaveEvent evt)
+        {
+            // 마우스 캡처 중에는 아무것도 하지 않음
+            // 드래그는 마우스 버튼을 놓을 때까지 계속됨
+        }
+
+        /// <summary>
+        /// 마우스 캡처 해제 이벤트
+        /// </summary>
+        private void OnMouseCaptureOut(MouseCaptureOutEvent evt)
+        {
+            if (isDragging)
+            {
+                isDragging = false;
+                StartCoroutine(CheckAndSnapBack());
+            }
+        }
+
+        /// <summary>
+        /// 휠 스크롤 이벤트
+        /// </summary>
+        private void OnWheel(WheelEvent evt)
+        {
+            // 부드러운 휠 스크롤
+            float scrollAmount = evt.delta.y * 50f; // 스크롤 속도 조정
+            float currentOffset = roomGridScroll.scrollOffset.y;
+            float newOffset = currentOffset + scrollAmount;
+
+            // 경계 제한 - 휠에서는 바운스 없음
+            float maxScroll = Mathf.Max(0,
+                roomGridScroll.contentContainer.layout.height - roomGridScroll.layout.height);
+            newOffset = Mathf.Clamp(newOffset, 0, maxScroll);
+
+            roomGridScroll.scrollOffset = new Vector2(0, newOffset);
+
+            evt.StopPropagation();
+        }
+
+        /// <summary>
+        /// 경계 체크 및 스냅백 (개선된 버전)
+        /// </summary>
+        private IEnumerator CheckAndSnapBack()
+        {
+            float currentOffset = roomGridScroll.scrollOffset.y;
+            float maxScroll = Mathf.Max(0,
+                roomGridScroll.contentContainer.layout.height - roomGridScroll.layout.height);
+
+            // 경계를 벗어난 경우에만 스냅백
+            if (currentOffset < 0 || currentOffset > maxScroll)
+            {
+                float targetOffset = Mathf.Clamp(currentOffset, 0, maxScroll);
+                yield return StartCoroutine(AnimateScrollTo(targetOffset, 0.3f));
+
+                // 스냅백 후 속도 초기화
+                scrollVelocity = 0f;
+            }
+        }
+
+        /// <summary>
+        /// 스크롤 애니메이션 (개선된 버전)
+        /// </summary>
+        private IEnumerator AnimateScrollTo(float targetOffset, float duration)
+        {
+            float startOffset = roomGridScroll.scrollOffset.y;
+            float elapsed = 0f;
+
+            while (elapsed < duration)
+            {
+                elapsed += Time.deltaTime;
+                float t = elapsed / duration;
+                // Ease out cubic
+                t = 1f - Mathf.Pow(1f - t, 3f);
+
+                float currentOffset = Mathf.Lerp(startOffset, targetOffset, t);
+                roomGridScroll.scrollOffset = new Vector2(0, currentOffset);
+
+                yield return null;
+            }
+
+            // 정확히 타겟 위치에 설정
+            roomGridScroll.scrollOffset = new Vector2(0, targetOffset);
+        }
+
+        /// <summary>
+        /// 관성 스크롤 업데이트 (개선된 버전)
+        /// </summary>
+        private IEnumerator UpdateInertialScroll()
+        {
+            while (true)
+            {
+                if (!isDragging && Mathf.Abs(scrollVelocity) > 0.5f)
+                {
+                    float currentOffset = roomGridScroll.scrollOffset.y;
+                    float contentHeight = roomGridScroll.contentContainer.layout.height;
+                    float viewportHeight = roomGridScroll.layout.height;
+                    float maxScroll = Mathf.Max(0, contentHeight - viewportHeight);
+
+                    float newOffset = currentOffset + scrollVelocity;
+
+                    // 경계에 도달하면 속도 감소 및 정지
+                    if (newOffset < 0)
+                    {
+                        newOffset = 0;
+                        scrollVelocity = 0f;
+                    }
+                    else if (newOffset > maxScroll)
+                    {
+                        newOffset = maxScroll;
+                        scrollVelocity = 0f;
+                    }
+                    else
+                    {
+                        // 정상 범위에서는 관성 스크롤 적용
+                        roomGridScroll.scrollOffset = new Vector2(0, newOffset);
+                        scrollVelocity *= SCROLL_FRICTION;
+                    }
+                }
+
+                yield return null;
+            }
         }
 
         /// <summary>
@@ -192,16 +442,17 @@ namespace UI.Controllers
             ShowLoading(true);
 
             // 데이터 로드
-            currentRooms = roomDatabase.GetAllRooms();
-            Debug.Log($"[RoomListController] 데이터베이스에서 {currentRooms.Count}개의 방 로드됨");
+            allRooms = roomDatabase.GetAllRooms();
+            Debug.Log($"[RoomListController] 데이터베이스에서 {allRooms.Count}개의 방 로드됨");
 
             // 데이터가 없으면 샘플 데이터 생성
-            if (currentRooms.Count == 0)
+            if (allRooms.Count == 0)
             {
                 Debug.LogWarning("[RoomListController] 방 데이터가 없습니다. 샘플 데이터를 생성합니다.");
                 CreateSampleRooms();
             }
 
+            currentRooms = new List<RoomData>(allRooms);
             ApplyFiltersAndSort();
             ShowLoading(false);
         }
@@ -215,8 +466,8 @@ namespace UI.Controllers
             {
                 new RoomData
                 {
-                    roomId = System.Guid.NewGuid().ToString(),
-                    roomTitle = "미스터리 맨션",
+                    roomId = Guid.NewGuid().ToString(),
+                    roomTitle = "비밀의 맨션",
                     roomDescription = "어둠 속에 숨겨진 비밀을 찾아서...",
                     themeName = "저택",
                     difficulty = Difficulty.Medium,
@@ -225,12 +476,12 @@ namespace UI.Controllers
                     commentCount = 25,
                     currentPlayers = 3,
                     creatorName = "TestPlayer",
-                    createdDate = System.DateTime.Now.AddDays(-5),
-                    lastUpdated = System.DateTime.Now
+                    createdDate = DateTime.Now.AddDays(-5),
+                    lastUpdated = DateTime.Now
                 },
                 new RoomData
                 {
-                    roomId = System.Guid.NewGuid().ToString(),
+                    roomId = Guid.NewGuid().ToString(),
                     roomTitle = "우주 정거장 13",
                     roomDescription = "산소가 떨어지기 전에 탈출하세요!",
                     themeName = "우주선",
@@ -240,8 +491,38 @@ namespace UI.Controllers
                     commentCount = 45,
                     currentPlayers = 2,
                     creatorName = "SpaceGamer",
-                    createdDate = System.DateTime.Now.AddDays(-10),
-                    lastUpdated = System.DateTime.Now
+                    createdDate = DateTime.Now.AddDays(-10),
+                    lastUpdated = DateTime.Now
+                },
+                new RoomData
+                {
+                    roomId = Guid.NewGuid().ToString(),
+                    roomTitle = "감옥에서의 탈출",
+                    roomDescription = "경비병의 눈을 피해 자유를 찾아라!",
+                    themeName = "감옥",
+                    difficulty = Difficulty.Easy,
+                    likeCount = 89,
+                    playCount = 234,
+                    commentCount = 12,
+                    currentPlayers = 1,
+                    creatorName = "PrisonBreaker",
+                    createdDate = DateTime.Now.AddDays(-3),
+                    lastUpdated = DateTime.Now
+                },
+                new RoomData
+                {
+                    roomId = Guid.NewGuid().ToString(),
+                    roomTitle = "마녀의 저주",
+                    roomDescription = "저주받은 숲에서 살아남을 수 있을까?",
+                    themeName = "판타지",
+                    difficulty = Difficulty.Hard,
+                    likeCount = 567,
+                    playCount = 1567,
+                    commentCount = 78,
+                    currentPlayers = 4,
+                    creatorName = "MagicMaster",
+                    createdDate = DateTime.Now.AddDays(-15),
+                    lastUpdated = DateTime.Now
                 }
             };
 
@@ -250,7 +531,7 @@ namespace UI.Controllers
                 roomDatabase.AddRoom(room);
             }
 
-            currentRooms = roomDatabase.GetAllRooms();
+            allRooms = roomDatabase.GetAllRooms();
         }
 
         /// <summary>
@@ -259,6 +540,28 @@ namespace UI.Controllers
         private void ApplyFiltersAndSort()
         {
             var filteredRooms = currentRooms.AsEnumerable();
+
+            // 검색 쿼리 필터
+            if (!string.IsNullOrWhiteSpace(currentSearchQuery))
+            {
+                string searchLower = currentSearchQuery.ToLower();
+                filteredRooms = filteredRooms.Where(r =>
+                {
+                    // 제목에서 검색
+                    if (r.roomTitle.ToLower().Contains(searchLower))
+                        return true;
+
+                    // 설명에서 검색
+                    if (r.roomDescription.ToLower().Contains(searchLower))
+                        return true;
+
+                    // 테마에서 검색
+                    if (r.themeName.ToLower().Contains(searchLower))
+                        return true;
+
+                    return false;
+                });
+            }
 
             // 테마 필터
             if (!string.IsNullOrEmpty(currentThemeFilter))
@@ -312,7 +615,6 @@ namespace UI.Controllers
             if (rooms.Count == 0)
             {
                 Debug.Log("[RoomListController] 표시할 방이 없습니다.");
-                // roomGrid는 숨기지 않고 empty-state만 표시
                 ShowEmptyState(true);
                 return;
             }
@@ -320,18 +622,12 @@ namespace UI.Controllers
             // 방이 있으면 empty-state 숨기기
             ShowEmptyState(false);
 
-            // 페이징 적용
-            int startIndex = currentPage * itemsPerPage;
-            int endIndex = Math.Min(startIndex + itemsPerPage, rooms.Count);
-
-            Debug.Log($"[RoomListController] 페이지 {currentPage}: {startIndex} ~ {endIndex - 1} 인덱스 표시");
-
-            // 방 카드 생성
-            for (int i = startIndex; i < endIndex; i++)
+            // rooms 리스트의 실제 개수만큼만 카드 생성
+            for (int i = 0; i < rooms.Count; i++)
             {
                 try
                 {
-                    CreateRoomCard(rooms[i], i - startIndex);
+                    CreateRoomCard(rooms[i], i);
                 }
                 catch (Exception e)
                 {
@@ -339,11 +635,17 @@ namespace UI.Controllers
                 }
             }
 
+            // 실제 생성된 카드 수 로그
+            Debug.Log($"[RoomListController] 실제 생성된 카드 수: {roomCards.Count}");
+
             // MainUIController에 동적 요소 폰트 적용 요청
             StartCoroutine(RequestFontUpdate());
 
-            // 페이징 UI 업데이트
-            UpdatePagination(rooms.Count);
+            // 스크롤 위치 초기화
+            if (roomGridScroll != null)
+            {
+                roomGridScroll.scrollOffset = Vector2.zero;
+            }
         }
 
         /// <summary>
@@ -395,8 +697,15 @@ namespace UI.Controllers
                 // 카드 데이터 설정
                 SetupRoomCardData(card, roomData);
 
-                // 클릭 이벤트 등록
-                card.RegisterCallback<ClickEvent>(evt => OnRoomCardClicked(roomData));
+                // 클릭 이벤트 등록 - 드래그와 구분
+                card.RegisterCallback<ClickEvent>(evt =>
+                {
+                    // 드래그 중이 아닐 때만 클릭 처리
+                    if (!isDragging)
+                    {
+                        OnRoomCardClicked(roomData);
+                    }
+                });
 
                 roomGrid.Add(card);
                 roomCards.Add(card);
@@ -535,29 +844,25 @@ namespace UI.Controllers
             stats.AddToClassList("room-stats");
 
             // 좋아요
-            stats.Add(CreateStatItem("👍", roomData.GetFormattedLikeCount()));
+            stats.Add(CreateStatItem("좋아요", roomData.GetFormattedLikeCount()));
 
             // 플레이 수
-            stats.Add(CreateStatItem("🎮", roomData.GetFormattedPlayCount()));
+            stats.Add(CreateStatItem("플레이", roomData.GetFormattedPlayCount()));
 
             // 댓글 수
-            stats.Add(CreateStatItem("💬", roomData.GetFormattedCommentCount()));
+            stats.Add(CreateStatItem("댓글", roomData.GetFormattedCommentCount()));
 
             return stats;
         }
 
-        private VisualElement CreateStatItem(string icon, string value)
+        private VisualElement CreateStatItem(string label, string value)
         {
             var item = new VisualElement();
             item.AddToClassList("stat-item");
 
-            var iconLabel = new Label(icon);
-            iconLabel.AddToClassList("stat-icon");
-            item.Add(iconLabel);
-
-            var valueLabel = new Label(value);
-            valueLabel.AddToClassList("stat-value");
-            item.Add(valueLabel);
+            var fullText = new Label($"{label} {value}");
+            fullText.AddToClassList("stat-value");
+            item.Add(fullText);
 
             return item;
         }
@@ -632,6 +937,30 @@ namespace UI.Controllers
         {
             Debug.Log($"[RoomListController] 방 선택됨: {room.roomTitle}");
             OnRoomSelected?.Invoke(room);
+        }
+
+        /// <summary>
+        /// 검색
+        /// </summary>
+        public void SearchRooms(string query)
+        {
+            Debug.Log($"[RoomListController] 검색 실행: {query}");
+
+            currentSearchQuery = query;
+            currentPage = 0;
+
+            // 검색어가 있으면 전체 방에서 검색, 없으면 모든 방 표시
+            if (!string.IsNullOrWhiteSpace(query))
+            {
+                currentRooms = new List<RoomData>(allRooms);
+            }
+            else
+            {
+                currentRooms = new List<RoomData>(allRooms);
+                currentSearchQuery = null;
+            }
+
+            ApplyFiltersAndSort();
         }
 
         /// <summary>
@@ -733,7 +1062,6 @@ namespace UI.Controllers
         {
             if (emptyStateMessage != null)
             {
-                // display 속성만 변경
                 emptyStateMessage.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
 
                 if (show)
@@ -741,7 +1069,11 @@ namespace UI.Controllers
                     var messageLabel = emptyStateMessage.Q<Label>("empty-message");
                     if (messageLabel != null)
                     {
-                        if (!string.IsNullOrEmpty(currentThemeFilter))
+                        if (!string.IsNullOrWhiteSpace(currentSearchQuery))
+                        {
+                            messageLabel.text = $"'{currentSearchQuery}'에 대한 검색 결과가 없습니다.";
+                        }
+                        else if (!string.IsNullOrEmpty(currentThemeFilter))
                         {
                             messageLabel.text = $"'{currentThemeFilter}' 테마의 방이 없습니다.";
                         }
@@ -773,61 +1105,12 @@ namespace UI.Controllers
         }
 
         /// <summary>
-        /// 페이지네이션 업데이트
-        /// </summary>
-        private void UpdatePagination(int totalItems)
-        {
-            int totalPages = (int)Math.Ceiling((float)totalItems / itemsPerPage);
-
-            // TODO: 페이지네이션 UI 업데이트
-            Debug.Log($"[RoomListController] 페이지: {currentPage + 1}/{totalPages}");
-        }
-
-        /// <summary>
         /// 방 목록 새로고침
         /// </summary>
         public void RefreshRoomList()
         {
             Debug.Log("[RoomListController] 방 목록 새로고침");
             LoadRooms();
-        }
-
-        /// <summary>
-        /// 다음 페이지
-        /// </summary>
-        public void NextPage()
-        {
-            int totalPages = (int)Math.Ceiling((float)currentRooms.Count / itemsPerPage);
-
-            if (currentPage < totalPages - 1)
-            {
-                currentPage++;
-                ApplyFiltersAndSort();
-            }
-        }
-
-        /// <summary>
-        /// 이전 페이지
-        /// </summary>
-        public void PreviousPage()
-        {
-            if (currentPage > 0)
-            {
-                currentPage--;
-                ApplyFiltersAndSort();
-            }
-        }
-
-        /// <summary>
-        /// 검색
-        /// </summary>
-        public void SearchRooms(string query)
-        {
-            if (roomDatabase == null) return;
-
-            currentRooms = roomDatabase.SearchRooms(query);
-            currentPage = 0;
-            ApplyFiltersAndSort();
         }
     }
 }

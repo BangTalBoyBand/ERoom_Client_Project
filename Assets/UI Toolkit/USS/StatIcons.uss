@@ -1,0 +1,14 @@
+﻿/* 아이콘 스타일 (이모지 대신 텍스트 스타일링) */
+.stat-icon {
+    font-size: 14px;
+    color: var(--text-secondary);
+    -unity-font-style: bold;
+    margin-right: 5px;
+}
+
+.room-thumbnail-icon {
+    font-size: 24px;
+    color: var(--text-secondary);
+    -unity-font-style: bold;
+    opacity: 0.7;
+}

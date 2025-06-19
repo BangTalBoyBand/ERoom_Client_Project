@@ -10,7 +10,7 @@ using UnityEngine.UIElements;
 namespace UI.Controllers
 {
     /// <summary>
-    /// 메인 UI 시스템 전체를 관리하는 컨트롤러 (TMP Font 지원 + 이모지 TTF 직접 처리)
+    /// 메인 UI 시스템 전체를 관리하는 컨트롤러 (개선된 네비게이션)
     /// </summary>
     public class MainUIController : MonoBehaviour
     {
@@ -165,7 +165,7 @@ namespace UI.Controllers
             // 하위 컨트롤러 초기화
             InitializeControllers();
 
-            // 초기 화면 설정
+            // 초기 화면 설정 (플레이 화면)
             ShowScreen("room-list");
 
             Debug.Log("[MainUIController] UI 초기화 완료");
@@ -191,7 +191,7 @@ namespace UI.Controllers
             string[] emojiClasses = new[]
             {
                 "theme-icon", "stat-icon", "empty-icon",
-                "room-thumbnail-icon", "search-icon", "coin-icon",
+                "room-thumbnail-icon", "search-icon",
                 "game-logo", "sidebar-title", "page-title",
                 "help-title", "screen-title"
             };
@@ -452,7 +452,8 @@ namespace UI.Controllers
 
             // 컨트롤러 간 연결 설정
             sidebarController.OnThemeSelected += roomListController.FilterByTheme;
-            navigationController.OnMenuSelected += ShowScreen;
+            navigationController.OnTabSelected += OnTabSelected;
+            navigationController.OnSearchSubmitted += roomListController.SearchRooms;
         }
 
         /// <summary>
@@ -497,7 +498,26 @@ namespace UI.Controllers
                 sidebarController.OnThemeSelected -= roomListController.FilterByTheme;
 
             if (navigationController != null)
-                navigationController.OnMenuSelected -= ShowScreen;
+            {
+                navigationController.OnTabSelected -= OnTabSelected;
+                navigationController.OnSearchSubmitted -= roomListController.SearchRooms;
+            }
+        }
+
+        /// <summary>
+        /// 탭 선택 처리
+        /// </summary>
+        private void OnTabSelected(string tabKey)
+        {
+            switch (tabKey)
+            {
+                case "play":
+                    ShowScreen("room-list");
+                    break;
+                case "create":
+                    ShowScreen("room-creation");
+                    break;
+            }
         }
 
         /// <summary>
@@ -593,10 +613,10 @@ namespace UI.Controllers
             // 화면 전환
             ShowScreen("room-list");
 
-            // 네비게이션 메뉴를 "게임"으로 업데이트
+            // 네비게이션 탭을 "플레이"로 업데이트
             if (navigationController != null)
             {
-                navigationController.SelectMenu("room-list");
+                navigationController.SelectTab("play");
             }
 
             // 방 목록 새로고침
@@ -610,10 +630,10 @@ namespace UI.Controllers
             // 화면 전환
             ShowScreen("room-list");
 
-            // 네비게이션 메뉴를 "게임"으로 업데이트
+            // 네비게이션 탭을 "플레이"로 업데이트
             if (navigationController != null)
             {
-                navigationController.SelectMenu("room-list");
+                navigationController.SelectTab("play");
             }
         }
 

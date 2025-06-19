@@ -68,7 +68,7 @@ namespace UI.Controllers
             // 타이틀 설정
             if (sidebarTitle != null)
             {
-                sidebarTitle.text = "🎯 테마 선택";
+                sidebarTitle.text = "테마 선택";
             }
 
             // 스크롤 설정
@@ -148,7 +148,7 @@ namespace UI.Controllers
             {
                 themeId = "all",
                 themeName = "전체",
-                iconEmoji = "🎮",
+                iconEmoji = "ALL", // 이모지 대신 텍스트
                 primaryColor = new Color(0f, 0.831f, 1f) // Cyan
             };
 

@@ -1,3 +1,7 @@
+/* ===========================
+   Main Styles - Mystery Theme (Unity UI Toolkit Compatible)
+   =========================== */
+
 /* Root Variables */
 :root {
     /* Colors - Dark Mystery Palette */
@@ -15,6 +19,8 @@
     --bg-card: rgba(28, 38, 35, 0.95);
 
     /* Text Colors */
+        --bg-input: rgb(50, 55, 60);
+        --bg-input-hover: rgb(60, 65, 70);
     --text-primary: rgb(220, 220, 210);
     --text-secondary: rgb(160, 165, 158);
     --text-muted: rgb(110, 115, 108);
@@ -36,10 +42,10 @@
     --radius-lg: 12px;
     --radius-full: 50%;
 
-    /* Transitions */
-    --transition-fast: 0.3s ease;
-    --transition-normal: 0.4s ease;
-    --transition-slow: 0.6s ease;
+    /* Transitions - Unity에서는 사용 안함 */
+    --transition-fast: 0.3s;
+    --transition-normal: 0.4s;
+    --transition-slow: 0.6s;
 }
 
 /* Base Styles */
@@ -59,16 +65,6 @@ TextField > TextInput {
     font-size: 18px;
 }
 
-/* Emoji Support */
-@font-face {
-    src: url('project://database/Assets/Resources/Fonts/NotoColorEmoji.ttf');
-}
-
-.emoji-text, .theme-icon, .stat-icon, .empty-icon, .room-thumbnail-icon,
-.game-logo, .search-icon, .coin-icon, .sidebar-title {
-    -unity-font: resource("Fonts/NotoColorEmoji");
-}
-
 .stat-icon {
     font-size: 20px;
     -unity-text-align: middle-center;
@@ -85,7 +81,7 @@ TextField > TextInput {
     background-color: var(--bg-primary);
 }
 
-/* ScrollView Base Styles */
+/* ScrollView Base Styles - 스크롤바 완전 숨기기 */
 ScrollView {
     flex: 1;
 }
@@ -98,9 +94,37 @@ ScrollView > .unity-scroll-view__content-container {
     flex-grow: 0;
 }
 
-.unity-scroller--vertical,
+/* 스크롤바 완전 숨기기 */
+.unity-scroller--vertical {
+    visibility: hidden;
+    width: 0;
+}
+
 .unity-scroller--horizontal {
-    display: none;
+    visibility: hidden;
+    height: 0;
+}
+
+.unity-scroller__low-button,
+.unity-scroller__high-button,
+.unity-scroller__slider {
+    visibility: hidden;
+}
+
+/* 스크롤뷰 드래그 가능하게 설정 */
+.room-grid-scroll {
+    flex: 1;
+    overflow: scroll;
+}
+
+.room-grid-scroll > .unity-scroll-view__content-viewport {
+    overflow: visible;
+}
+
+.room-grid-scroll > .unity-scroll-view__content-container {
+    flex-direction: column;
+    flex-grow: 0;
+    align-self: stretch;
 }
 
 /* Navigation Bar */
@@ -115,43 +139,68 @@ ScrollView > .unity-scroll-view__content-container {
     justify-content: space-between;
 }
 
+/* Navigation Left Section */
+.nav-left-section {
+    flex-direction: row;
+    align-items: center;
+}
+
 .game-logo {
     font-size: 36px;
     -unity-font-style: bold;
     color: var(--text-primary);
     -unity-text-align: middle-center;
+    margin-right: 15px;
 }
 
-.nav-menu {
+.help-icon-button {
+    width: 44px;
+    height: 44px;
+    background-color: transparent;
+    border-radius: var(--radius-full);
+    border-width: 1px;
+    border-color: var(--border-color);
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    color: var(--text-secondary);
+}
+
+.help-icon-button:hover {
+    background-color: rgba(138, 180, 176, 0.1);
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+}
+
+/* Navigation Center Section */
+.nav-center-section {
     flex-direction: row;
     align-items: center;
+    margin-left: -100px; /* 왼쪽으로 이동 */
 }
 
-.nav-item {
-    margin: 0 10px;
-    padding: 14px 28px;
+.nav-tab {
+    margin: 0 5px;
+    padding: 14px 32px;
     background-color: transparent;
-    border-width: 1px;
-    border-color: transparent;
-    border-radius: var(--radius-sm);
+    border-width: 0;
+    border-bottom-width: 3px;
+    border-bottom-color: transparent;
+    border-radius: 0;
     color: var(--text-secondary);
     font-size: 20px;
-    transition-property: all;
-    transition-duration: var(--transition-normal);
     -unity-text-align: middle-center;
 }
 
-.nav-item:hover {
-    background-color: rgba(138, 180, 176, 0.08);
-    border-color: var(--border-hover);
+.nav-tab:hover {
     color: var(--text-primary);
-    translate: 0 -1px;
+    border-bottom-color: rgba(138, 180, 176, 0.3);
 }
 
-.nav-item.active {
-    background-color: rgba(138, 180, 176, 0.15);
+.nav-tab.active {
     color: var(--primary-color);
-    border-color: var(--primary-color);
+    border-bottom-color: var(--primary-color);
+    -unity-font-style: bold;
 }
 
 /* User Section */
@@ -160,53 +209,106 @@ ScrollView > .unity-scroll-view__content-container {
     align-items: center;
 }
 
+/* Search Container */
 .search-container {
     margin-right: 20px;
-    position: relative;
+    flex-direction: row;
+    align-items: center;
 }
 
 .search-input {
-    width: 320px;
+    width: 280px;
     height: 48px;
-    background-color: rgba(28, 38, 35, 0.8);
-    border-width: 1px;
-    border-color: var(--border-color);
-    border-radius: var(--radius-sm);
-    padding-left: 50px;
-    padding-right: 20px;
+    background-color: transparent;
+    border-width: 0;
+    border-bottom-width: 2px;
+    border-bottom-color: rgba(138, 180, 176, 0.3);
+    border-radius: 0;
+    padding-left: 10px;
+    padding-right: 10px;
     color: var(--text-primary);
     font-size: 18px;
     -unity-text-align: middle-left;
 }
 
 .search-input:focus {
+    border-bottom-color: var(--primary-color);
+    background-color: transparent;
+}
+
+/* 검색 필드 내부 입력 영역 */
+.search-input > .unity-text-field__input {
+    background-color: transparent;
+    border-width: 0;
+    padding: 0;
+    color: var(--text-primary);
+}
+
+.search-button {
+    height: 48px;
+    padding: 0 24px;
+    margin-left: 10px;
+    background-color: rgba(138, 180, 176, 0.15);
+    border-width: 1px;
+    border-color: var(--border-color);
+    border-radius: var(--radius-sm);
+    color: var(--primary-color);
+    font-size: 18px;
+}
+
+.search-button:hover {
+    background-color: rgba(138, 180, 176, 0.25);
     border-color: var(--primary-color);
-    background-color: rgba(32, 42, 39, 0.9);
 }
 
-.search-icon {
-    position: absolute;
-    left: 15px;
-    top: 14px;
-    font-size: 22px;
-    color: var(--text-secondary);
-}
-
-.coins-display {
+/* Credits Container */
+.credits-container {
     flex-direction: row;
     align-items: center;
-    background-color: rgba(180, 134, 107, 0.15);
-    border-width: 1px;
-    border-color: rgba(180, 134, 107, 0.3);
-    border-radius: var(--radius-sm);
-    padding: 12px 24px;
     margin-right: 20px;
 }
 
-.coins-amount {
+.credits-display {
+    height: 48px; /* 버튼과 높이 맞춤 */
+    flex-direction: row;
+    align-items: center;
+    background-color: rgba(180, 134, 107, 0.12);
+    border-width: 1px;
+    border-color: rgba(180, 134, 107, 0.25);
+    border-right-width: 0; /* 오른쪽 테두리 제거 */
+    border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+    padding: 0 20px; /* 패딩 조정 */
+}
+
+.credits-amount {
     color: var(--accent-color);
     font-size: 20px;
     -unity-font-style: bold;
+    margin-right: 6px;
+}
+
+.credits-symbol {
+    font-size: 20px;
+    color: var(--accent-color);
+    -unity-font-style: bold;
+}
+
+.add-credits-button {
+    width: 48px;
+    height: 48px;
+    background-color: rgba(180, 134, 107, 0.2);
+    border-width: 1px;
+    border-color: rgba(180, 134, 107, 0.35);
+    border-left-width: 1px; /* 왼쪽 테두리 추가하여 구분감 */
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    color: var(--accent-color);
+    font-size: 24px;
+    -unity-font-style: bold;
+}
+
+.add-credits-button:hover {
+    background-color: rgba(180, 134, 107, 0.3);
+    border-color: var(--accent-color);
 }
 
 .user-avatar {
@@ -219,8 +321,7 @@ ScrollView > .unity-scroll-view__content-container {
     align-items: center;
     justify-content: center;
     font-size: 26px;
-    transition-property: all;
-    transition-duration: var(--transition-normal);
+    margin-right: 10px;
 }
 
 .user-avatar Label {
@@ -228,8 +329,291 @@ ScrollView > .unity-scroll-view__content-container {
 }
 
 .user-avatar:hover {
-    scale: 1.05;
+    scale: 1.05 1.05;
     border-color: var(--primary-color);
+}
+
+/* Settings Button */
+.settings-button {
+    width: 44px;
+    height: 44px;
+    background-color: transparent;
+    border-radius: var(--radius-full);
+    border-width: 1px;
+    border-color: var(--border-color);
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    color: var(--text-secondary);
+}
+
+.settings-button:hover {
+    background-color: rgba(138, 180, 176, 0.1);
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+}
+
+/* Settings Popup */
+.settings-popup {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    translate: -50% -50% 0;
+    width: 600px;
+    background-color: var(--bg-secondary);
+    border-width: 1px;
+    border-color: var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 40px;
+}
+
+.settings-popup-title {
+    font-size: 28px;
+    color: var(--text-primary) !important;
+    -unity-font-style: bold;
+    margin-bottom: 30px;
+}
+
+.settings-section {
+    margin-bottom: 25px;
+    border-bottom-width: 1px;
+    border-bottom-color: var(--border-color);
+    padding-bottom: 20px;
+}
+
+.settings-section.last-section {
+    border-bottom-width: 0;
+    margin-bottom: 15px;
+    padding-bottom: 0;
+}
+
+.settings-label {
+    margin-bottom: 15px;
+    font-size: 18px;
+    color: var(--primary-color);
+    -unity-font-style: bold;
+}
+
+.settings-buttons {
+    flex-direction: row;
+    justify-content: flex-end;
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top-width: 1px;
+    border-top-color: var(--border-color);
+}
+
+.settings-buttons > Button {
+    margin-left: 15px;
+    min-width: 100px;
+}
+
+.settings-slider {
+    margin: 10px 0 20px;
+}
+
+.settings-slider .unity-label {
+    color: var(--text-primary) !important;
+    opacity: 1 !important;
+    margin-bottom: 5px;
+}
+
+/* 슬라이더 스타일 */
+.unity-slider .unity-base-slider__tracker {
+    height: 4px;
+    background-color: rgba(138, 180, 176, 0.3);
+    border-width: 0;
+}
+
+.unity-slider .unity-base-slider__dragger {
+    width: 18px;
+    height: 18px;
+    background-color: var(--primary-color);
+    border-width: 0;
+    border-radius: var(--radius-full);
+    top: -7px;
+}
+
+.unity-slider:hover .unity-base-slider__dragger {
+    background-color: var(--primary-color);
+    scale: 1.1;
+}
+
+/* 드롭다운 스타일 개선 */
+.unity-dropdown-field {
+    background-color: var(--bg-secondary);
+    border-color: var(--border-color);
+    border-width: 1px;
+    border-radius: var(--radius-md);
+    padding: 10px 15px;
+    margin: 5px 0 15px;
+    min-width: 240px;
+}
+
+.unity-dropdown-field:hover {
+    background-color: rgba(138, 180, 176, 0.3);
+    border-color: var(--primary-color);
+}
+
+.unity-dropdown-field .unity-text-element {
+    color: var(--text-primary) !important;
+    opacity: 1 !important;
+    font-size: 16px;
+}
+
+.unity-dropdown-field__label {
+    color: var(--text-primary) !important;
+    opacity: 1 !important;
+    font-size: 16px;
+    -unity-font-style: bold;
+}
+
+.unity-popup-field__input {
+    color: var(--text-primary) !important;
+    opacity: 1 !important;
+}
+
+.settings-popup-title {
+    font-size: 28px;
+    -unity-font-style: bold;
+    color: var(--text-primary);
+    margin-bottom: 30px;
+    -unity-text-align: middle-center;
+}
+
+.settings-section {
+    margin-bottom: 25px;
+    padding-bottom: 25px;
+    border-bottom-width: 1px;
+    border-bottom-color: rgba(138, 180, 176, 0.2);
+}
+
+.settings-section.last-section {
+    border-bottom-width: 0;
+}
+
+.settings-label {
+    font-size: 20px;
+    color: var(--text-primary) !important;
+    margin-bottom: 15px;
+    -unity-font-style: bold;
+    opacity: 1 !important;
+}
+
+/* Resolution Dropdown */
+.resolution-dropdown {
+    width: 100%;
+    height: 48px;
+    background-color: rgba(28, 38, 35, 0.6);
+    border-width: 1px;
+    border-color: var(--border-color);
+    border-radius: var(--radius-sm);
+    padding: 0 20px;
+    color: var(--text-primary);
+    font-size: 18px;
+}
+
+/* Screen Mode Radio */
+.screen-mode-radio {
+    flex-direction: row;
+    margin: 10px 0 15px;
+}
+
+.screen-mode-radio .unity-radio-button {
+    margin-right: 15px;
+}
+
+.screen-mode-radio .unity-radio-button__label {
+    color: var(--text-primary) !important;
+    font-size: 16px;
+    opacity: 1 !important;
+    margin-left: 5px;
+}
+
+.screen-mode-radio .unity-radio-button:checked .unity-radio-button__label {
+    -unity-font-style: bold;
+    color: var(--primary-color) !important;
+}
+
+.screen-mode-radio .unity-radio-button__checkmark {
+    width: 18px;
+    height: 18px;
+    border-width: 1px;
+    border-color: var(--border-color);
+    background-color: rgba(32, 34, 38, 0.7);
+    border-radius: var(--radius-full);
+}
+
+.screen-mode-radio .unity-radio-button:checked .unity-radio-button__checkmark {
+    border-color: var(--primary-color);
+    background-color: var(--primary-color);
+}
+
+.screen-mode-group {
+    flex-direction: row;
+    margin-top: 10px;
+}
+
+/* Slider Container */
+.slider-container {
+    margin-bottom: 20px;
+}
+
+.slider-row {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.slider-label {
+    width: 120px;
+    font-size: 18px;
+    color: var(--text-secondary);
+}
+
+.unity-slider {
+    flex: 1;
+    margin: 0 15px;
+    height: 20px;
+}
+
+.unity-slider__tracker {
+    background-color: rgba(138, 180, 176, 0.2);
+    border-radius: var(--radius-sm);
+    height: 6px;
+}
+
+.unity-slider__dragger {
+    width: 20px;
+    height: 20px;
+    background-color: var(--primary-color);
+    border-radius: var(--radius-full);
+    border-width: 2px;
+    border-color: var(--bg-secondary);
+}
+
+.slider-value {
+    width: 50px;
+    font-size: 18px;
+    color: var(--primary-color);
+    -unity-text-align: middle-right;
+}
+
+/* Settings Buttons */
+.settings-buttons {
+    flex-direction: row;
+    justify-content: center;
+    margin-top: 30px;
+    padding-top: 30px;
+    border-top-width: 1px;
+    border-top-color: var(--border-color);
+}
+
+.settings-buttons > Button {
+    min-width: 120px;
+    padding: 12px 30px;
+    margin: 0 10px;
+    font-size: 18px;
 }
 
 /* Content Area */
@@ -287,6 +671,7 @@ ScrollView > .unity-scroll-view__content-container {
     border-color: var(--border-color);
     border-radius: var(--radius-md);
     padding: 35px;
+    overflow: hidden;
 }
 
 .content-header {
@@ -337,8 +722,6 @@ ScrollView > .unity-scroll-view__content-container {
     border-radius: var(--radius-sm);
     color: var(--text-secondary);
     font-size: 18px;
-    transition-property: all;
-    transition-duration: var(--transition-normal);
     -unity-text-align: middle-center;
 }
 
@@ -360,72 +743,354 @@ ScrollView > .unity-scroll-view__content-container {
     font-size: 20px;
 }
 
-/* Room Grid */
+/* Room Grid - 가로 4열 그리드 */
 .room-grid-scroll {
     flex: 1;
-    overflow: hidden;
+    overflow: scroll;
+}
+
+.room-grid-scroll > .unity-scroll-view__content-viewport {
+    overflow: visible;
+}
+
+.room-grid-scroll > .unity-scroll-view__content-container {
+    flex-direction: column;
+    flex-grow: 0;
+    align-self: stretch;
 }
 
 .rooms-grid {
-    display: flex;
     flex-direction: row;
     flex-wrap: wrap;
     justify-content: flex-start;
-    align-content: flex-start;
-    padding-top: 0;
-    min-height: 100%;
+    align-items: flex-start;
+    padding: 0;
+    width: 100%;
 }
 
-/* Room Creation Screen */
+/* Room Creation Screen - 완전히 새로운 디자인 */
 #room-creation-screen {
     overflow: scroll;
 }
 
 .creation-wrapper {
     flex: 1;
-    align-items: stretch;
+    align-items: center;
     justify-content: flex-start;
+    padding: 40px;
 }
 
 .creation-container {
     width: 100%;
-    flex: 1;
+    max-width: 1400px;
     background-color: var(--bg-secondary);
-    padding: 40px 60px;
+    border-radius: var(--radius-lg);
+    border-width: 1px;
+    border-color: var(--border-color);
+    padding: 50px;
     display: flex;
     flex-direction: column;
+}
+
+.screen-title {
+    font-size: 36px;
+    -unity-font-style: bold;
+    color: var(--text-primary);
+    margin-bottom: 30px;
+    -unity-text-align: middle-center;
 }
 
 .creation-content {
     flex: 1;
 }
 
-/* --- 수정: gap 속성 제거 --- */
 .creation-main {
     flex-grow: 1;
     flex-direction: row;
+    align-items: flex-start;
 }
 
-/* --- 수정: gap 대안으로 margin-right 추가 --- */
 .creation-form {
-    flex: 2; /* flex-grow: 2 와 유사하게 동작 */
-    min-width: 400px;
-    margin-right: var(--spacing-xl); /* 오른쪽 요소와의 간격 (32px) */
+    flex: 1;
+    min-width: 500px;
+    margin-right: 40px;
 }
 
+/* 개선된 Form 스타일 */
+.form-group {
+    margin-bottom: 30px;
+}
+
+.form-label {
+    font-size: 20px;
+    -unity-font-style: bold;
+    color: var(--text-primary);
+    margin-bottom: 12px;
+    display: flex;
+}
+
+/* 통일된 입력 필드 스타일 */
+.form-input {
+    width: 100%;
+    min-height: 56px;
+    padding: 16px 20px;
+    background-color: rgba(28, 38, 35, 0.6);
+    border-width: 2px;
+    border-color: var(--border-color);
+    border-radius: var(--radius-md);
+    color: var(--text-primary);
+    font-size: 18px;
+}
+
+.form-input:hover {
+    background-color: rgba(32, 42, 39, 0.7);
+    border-color: rgba(138, 180, 176, 0.4);
+}
+
+.form-input:focus {
+    border-color: var(--primary-color);
+    background-color: rgba(32, 42, 39, 0.8);
+}
+
+/* 멀티라인 텍스트 필드 - 박스 전체 채우기 */
+.form-input.multiline-compact {
+    min-height: 120px;
+    max-height: 150px;
+    padding: 16px 20px;
+    white-space: normal;
+    overflow: scroll;
+    flex-grow: 0;
+    -unity-text-align: upper-left;
+}
+
+/* TextField 내부 TextInput 스타일 - 전체 채우기 */
+TextField.multiline-compact > .unity-text-field__input {
+    white-space: normal;
+    overflow: scroll;
+    -unity-text-align: upper-left;
+    flex-grow: 1;
+    min-height: 100px;
+    padding: 0;
+    margin: 0;
+    background-color: transparent;
+    border-width: 0;
+}
+
+TextField.multiline-compact TextInput {
+    white-space: normal;
+    -unity-text-align: upper-left;
+    padding: 0;
+}
+
+/* 개선된 드롭다운 스타일 - 박스 제거 */
+.form-dropdown {
+    width: 100%;
+    min-height: 56px;
+    padding: 0;
+    background-color: transparent;
+    border-width: 0;
+    border-radius: 0;
+    color: var(--text-primary);
+    font-size: 18px;
+}
+
+.form-dropdown > .unity-base-dropdown__container {
+    background-color: transparent;
+    border-width: 0;
+    padding: 0;
+}
+
+/* 드롭다운 화살표 스타일 */
+.unity-base-dropdown__arrow {
+    -unity-background-image-tint-color: var(--primary-color);
+}
+
+/* 드롭다운 호버/포커스 */
+.form-dropdown:hover {
+    background-color: rgba(38, 48, 45, 0.9);
+    border-color: rgba(138, 180, 176, 0.5);
+}
+
+.form-dropdown:focus {
+    border-color: var(--primary-color);
+    background-color: rgba(38, 48, 45, 0.95);
+}
+
+/* 드롭다운 메뉴 스타일 - 더 어두운 배경 */
+.unity-base-dropdown__container-outer {
+    background-color: rgba(24, 32, 30, 0.98);
+    border-width: 2px;
+    border-color: var(--primary-color);
+    border-radius: var(--radius-md);
+}
+
+.unity-base-dropdown__container-inner {
+    background-color: rgba(32, 42, 39, 0.98);
+    border-width: 0;
+    padding: 5px;
+}
+
+.unity-base-dropdown__item {
+    padding: 14px 20px;
+    color: var(--text-primary);
+    background-color: transparent;
+    font-size: 18px;
+    margin: 2px;
+    border-radius: var(--radius-sm);
+}
+
+.unity-base-dropdown__item:hover {
+    background-color: rgba(138, 180, 176, 0.25);
+    color: var(--text-primary);
+}
+
+/* 선택된 항목 */
+.unity-base-dropdown__item--selected {
+    background-color: rgba(138, 180, 176, 0.3);
+    color: var(--primary-color);
+}
+
+/* 드롭다운 스타일 개선 */
+DropdownField > Label {
+    display: none; /* 기본적으로 숨김 */
+}
+
+/* form-group 내의 드롭다운은 라벨 표시 */
+.form-group DropdownField > Label {
+    display: flex;
+    font-size: 20px;
+    -unity-font-style: bold;
+    color: var(--text-primary);
+    margin: 0 0 12px;
+    padding-left: 0;
+    -unity-text-align: middle-left;
+    min-width: 0;
+}
+
+/* 드롭다운 텍스트 입력 영역 */
+.unity-dropdown-field > .unity-base-field__input {
+    background-color: transparent;
+    border-width: 0;
+    padding: 0;
+    color: var(--text-primary);
+    font-size: 18px;
+}
+
+/* 드롭다운 화살표 */
+.unity-base-dropdown__arrow {
+    -unity-background-image-tint-color: var(--primary-color);
+    margin-left: 10px;
+}
+
+/* 라디오 버튼 그룹 개선 - 체크박스 스타일 */
+.difficulty-group {
+    flex-direction: row;
+    margin-top: 12px;
+    margin-bottom: 20px;
+}
+
+.unity-radio-button {
+    margin-right: 20px; /* 간격 줄임 */
+    flex-direction: row;
+    align-items: center;
+}
+
+.unity-radio-button__checkmark-background {
+    width: 22px;
+    height: 22px;
+    background-color: rgba(28, 38, 35, 0.6);
+    border-width: 2px;
+    border-color: var(--border-color);
+    border-radius: var(--radius-sm); /* 사각형으로 변경 */
+    margin-right: 8px;
+}
+
+.unity-radio-button:hover .unity-radio-button__checkmark-background {
+    border-color: var(--primary-color);
+}
+
+/* 체크표시 스타일 */
+.unity-radio-button__checkmark {
+    width: 14px;
+    height: 14px;
+    background-color: transparent;
+    border-radius: 0;
+    border-left-width: 3px;
+    border-bottom-width: 3px;
+    border-left-color: var(--primary-color);
+    border-bottom-color: var(--primary-color);
+    border-top-width: 0;
+    border-right-width: 0;
+    rotate: -45deg;
+    translate: 0 -2px 0;
+}
+
+/* 라디오 버튼 텍스트 - 밝은 회색 & bold (수정됨) */
+.unity-radio-button > Label {
+    color: var(--text-primary);
+    font-size: 18px;
+    -unity-font-style: bold;
+}
+
+/* 썸네일 버튼 */
+.thumbnail-button {
+    padding: 16px 32px;
+    background-color: rgba(138, 180, 176, 0.1);
+    border-width: 2px;
+    border-color: var(--primary-color);
+    border-radius: var(--radius-md);
+    color: var(--primary-color);
+    font-size: 18px;
+}
+
+.thumbnail-button:hover {
+    background-color: rgba(138, 180, 176, 0.2);
+    translate: 0 -2px;
+}
+
+/* 가로 배치 폼 - 레이아웃 개선 */
+.form-row {
+    flex-direction: row;
+    justify-content: space-between;
+    margin-bottom: 20px; /* 추가 여백 */
+}
+
+.form-row > .form-group {
+    flex: 1;
+    margin-bottom: 0;
+}
+
+/* 첫 번째 요소에만 margin-right 적용 (UXML 에서 클래스 추가 필요) */
+.form-row > .first-in-row {
+    margin-right: 30px;
+}
+
+/* 미리보기 섹션 */
 .preview-section {
     flex: 1;
-    min-width: 380px;
-    flex-shrink: 0;
+    min-width: 400px;
+    max-width: 500px;
+    padding: 30px;
+    background-color: rgba(18, 24, 22, 0.5);
+    border-radius: var(--radius-lg);
+    border-width: 1px;
+    border-color: var(--border-color);
 }
 
-.preview-title {
+.preview-title-label {
     font-size: 24px;
     -unity-font-style: bold;
     color: var(--primary-color);
     margin-bottom: 20px;
+    -unity-text-align: middle-center;
 }
 
+.room-card.preview {
+    width: 100%;
+    margin: 0;
+}
+
+/* 생성 버튼 영역 */
 .creation-buttons {
     flex-direction: row;
     justify-content: center;
@@ -435,145 +1100,43 @@ ScrollView > .unity-scroll-view__content-container {
     border-top-color: var(--border-color);
 }
 
-.creation-buttons > * {
-    margin: 0 15px;
-}
-
-/* Form Elements */
-.form-group {
-    margin-bottom: 25px; /* 값을 약간 줄여 전체적인 균형을 맞춥니다. */
-}
-
-.form-label {
-    font-size: 20px;
-    -unity-font-style: bold;
-    color: var(--text-secondary);
-
-    /* --- 💡 수정된 부분 --- */
-    margin-bottom: 15px; /* 레이블과 입력 필드 사이의 여백을 늘립니다. */
-    display: flex; /* 레이블의 블록 속성을 강화하여 겹침을 방지합니다. */
-}
-
-.unity-text-field__label,
-.unity-dropdown-field__label {
-    /* 기존 .form-label과 동일한 스타일 적용 */
-    font-size: 20px !important;
-    -unity-font-style: bold !important;
-    color: var(--text-secondary) !important;
-
-    /* 레이아웃 겹침 방지를 위한 여백 설정 */
-    margin: 0 0 15px !important;
-
-    /* UI Toolkit 기본 스타일 덮어쓰기 */
-    padding-left: 0 !important;
-    -unity-text-align: middle-left !important;
-
-    /* 레이블이 잘리지 않도록 최소 너비 설정 해제 */
-    min-width: 0 !important;
-}
-
-.form-label {
-    font-size: 20px;
-    -unity-font-style: bold;
-    color: var(--text-secondary);
-    margin-bottom: 15px;
-    display: flex;
-}
-
-/* '난이도'와 '썸네일'을 가로로 배치하기 위한 스타일 */
-.form-row {
-    flex-direction: row;
-    align-items: flex-start;
-    justify-content: space-between;
-}
-
-.form-row > .form-group {
-    flex-grow: 1;
-    margin-bottom: 0;
-}
-
-/* 두 요소 사이에만 간격을 주기 위한 스타일 (오류 수정) */
-.form-row > .first-in-row {
-    margin-right: 20px;
-}
-
-
-/* '방 설명' 입력 필드의 세로 크기를 확장하기 위한 스타일 */
-.form-group-expand {
-    flex-grow: 1;
-    display: flex;
-    flex-direction: column;
-}
-
-.form-group-expand > .form-input.multiline {
-    flex-grow: 1;
-}
-
-.form-input {
-    width: 100%;
-    padding: 20px 28px;
-    background-color: var(--bg-tertiary);
-    border-width: 1px;
-    border-color: var(--border-color);
-    border-radius: var(--radius-sm);
-    color: var(--text-primary);
-    font-size: 22px;
-}
-
-.form-input:focus {
-    border-color: var(--primary-color);
-    background-color: rgba(32, 42, 39, 0.9);
-}
-
-.form-input.multiline {
-    min-height: 180px;
-    padding-top: 20px;
-    padding-bottom: 20px;
-}
-
-.form-dropdown {
-    width: 100%;
-    padding: 20px 28px;
-    background-color: var(--bg-tertiary);
-    border-width: 1px;
-    border-color: var(--border-color);
-    border-radius: var(--radius-sm);
-    color: var(--text-primary);
-    font-size: 22px;
-}
-
-.thumbnail-button {
-    padding: 18px 36px;
-    background-color: rgba(138, 180, 176, 0.15);
-    border-width: 2px;
-    border-color: var(--primary-color);
-    border-radius: var(--radius-sm);
-    color: var(--primary-color);
+.creation-buttons > Button {
+    min-width: 150px;
+    padding: 14px 32px;
     font-size: 18px;
-    transition-property: all;
-    transition-duration: var(--transition-normal);
-}
-
-.thumbnail-button:hover {
-    background-color: rgba(138, 180, 176, 0.25);
-}
-
-.difficulty-group {
-    flex-direction: row;
-    flex-wrap: wrap;
-}
-
-.difficulty-group > * {
-    margin-right: 30px;
-    margin-bottom: 10px;
+    margin: 0 10px;
 }
 
 /* Shop UI */
+.shop-credit-display {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 30px;
+}
+
+.shop-credit-label {
+    font-size: 22px;
+    color: var(--text-secondary);
+}
+
+.shop-credit-amount {
+    font-size: 24px;
+    color: var(--accent-color);
+    -unity-font-style: bold;
+}
+
+.shop-credit-symbol {
+    font-size: 24px;
+    color: var(--accent-color);
+    -unity-font-style: bold;
+}
+
 .price-buy-container {
-    flex-direction: column; /* 'row'를 'column'으로 변경하여 세로로 쌓이도록 함 */
-    align-items: stretch; /* 내부 요소(버튼 등)가 가로로 꽉 차도록 설정 */
-    width: 100%; /* 컨테이너가 카드 너비 전체를 사용하도록 보장 */
-    margin-top: auto; /* 카드 하단에 고정하는 역할 (유지) */
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    margin-top: auto;
     padding-top: var(--spacing-md);
 }
 
@@ -591,19 +1154,16 @@ ScrollView > .unity-scroll-view__content-container {
     margin-bottom: var(--spacing-md);
 }
 
-/* --- 수정: line-height 제거 --- */
 .help-content-text {
     white-space: normal;
     color: var(--text-secondary);
     font-size: 18px;
 }
 
-/* --- 수정: line-height 제거 및 margin-bottom 추가 --- */
 .bullet-item {
     white-space: normal;
     margin-bottom: var(--spacing-sm);
 }
-
 
 /* Loading & Empty States */
 .loading-overlay {
@@ -650,7 +1210,46 @@ ScrollView > .unity-scroll-view__content-container {
 
 /* Utility Classes */
 .ui-transition {
-    transition-property: all;
-    transition-duration: var(--transition-normal);
-    transition-timing-function: ease-out;
+    /* Unity UI Toolkit은 transition을 지원하지 않음 */
+}
+
+/* TextField 라벨 스타일 통일 */
+.unity-text-field__label,
+.unity-dropdown-field__label,
+.form-label {
+    font-size: 20px;
+    -unity-font-style: bold;
+    color: var(--text-primary);
+    margin: 0 0 12px;
+    padding-left: 0;
+    -unity-text-align: middle-left;
+    min-width: 0;
+}
+
+/* Profile Stats 개선 */
+.avatar-text {
+    font-size: 48px;
+    -unity-text-align: middle-center;
+    color: var(--text-primary);
+    -unity-font-style: bold;
+}
+
+/* Scroll Content Wrapper */
+.scroll-content-wrapper {
+    flex: 1;
+    width: 100%;
+}
+
+/* Room Grid - FHD 기준 4개 카드 표시되도록 수정 */
+.rooms-grid {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    width: 100%;
+    padding: 0 10px;
+    margin: 0 -6px; /* 카드 마진 보상 */
+}
+
+.rooms-grid.no-rooms {
+    visibility: hidden;
 }
