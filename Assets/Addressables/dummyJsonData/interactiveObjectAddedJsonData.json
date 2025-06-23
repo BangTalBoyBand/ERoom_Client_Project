@@ -1,0 +1,249 @@
+{
+    "uuid": "user-12345-session-54321",
+    "ruid": "room_2ecba442ae464323",
+    "theme": "victoria",
+    "difficulty": "hard",
+    "keywords": [
+        "knife",
+        "armor",
+        "umbrella"
+    ],
+    "scenario": {
+        "scenario_data": {
+            "theme": "victoria",
+            "difficulty": "hard",
+            "description": "빅토리아 시대의 고풍스러운 저택에 갇혔습니다. 우아한 가구들과 고전적인 장식품들 사이에서 탈출의 실마리를 찾아야 합니다.",
+            "escape_condition": "저택의 비밀번호를 해독하여 출구 문을 열어야 합니다.",
+            "puzzle_flow": "1. 책장에서 고대 일기를 발견 → 2. 테이블 위 갑옷 조각에서 첫 번째 숫자 획득 → 3. 의자 아래 숨겨진 단검으로 봉인된 상자 열기 → 4. 상자 속 우산에서 두 번째 숫자 → 5. 램프의 빛으로 숨겨진 메시지 해독하여 세 번째 숫자 → 6. 3자리 비밀번호로 출구 문 열기",
+            "exit_mechanism": "password"
+        },
+        "object_instructions": [
+            {
+                "name": "GameManager",
+                "type": "game_manager",
+                "functional_description": "모든 오브젝트를 관리하고, ShowPasswordUI()로 문 비밀번호 입력창을 표시하며, RandomMonologue()로 단순 독백 오브젝트들의 설명을 랜덤 출력합니다."
+            },
+            {
+                "name": "ExitDoor",
+                "object_id": "door_001",
+                "type": "existing_interactive_object",
+                "interaction_type": "puzzle",
+                "functional_description": "빅토리아 시대 양식의 중문입니다. 3자리 비밀번호가 필요합니다. g.G('first_digit'), g.G('second_digit'), g.G('third_digit')가 모두 true일 때 g.ShowPasswordUI()를 호출하여 비밀번호 '847' 입력을 받습니다. 성공 시 탈출 완료.",
+                "puzzle_logic": "if (g.G('first_digit') && g.G('second_digit') && g.G('third_digit')) { g.ShowPasswordUI(); }"
+            },
+            {
+                "name": "Bookshelf",
+                "object_id": "shelf_001",
+                "type": "existing_interactive_object",
+                "interaction_type": "puzzle",
+                "functional_description": "고풍스러운 빅토리아 시대 책장입니다. 클릭하면 '오래된 일기를 발견했다. 갑옷의 흉갑에 숨겨진 비밀이 있다고 적혀있다.'라는 메시지와 함께 g.S('diary_found', true)를 설정합니다.",
+                "puzzle_logic": "onClick: g.S('diary_found', true); showMessage('오래된 일기를 발견했다. 갑옷의 흉갑에 숨겨진 비밀이 있다고 적혀있다.');"
+            },
+            {
+                "name": "Table",
+                "object_id": "table_001",
+                "type": "existing_interactive_object",
+                "interaction_type": "monologue",
+                "monologue_descriptions": [
+                    "견고한 오크나무로 만든 테이블이다",
+                    "표면에 세월의 흔적이 새겨져 있다",
+                    "빅토리아 시대의 우아함이 느껴진다",
+                    "누군가 차를 마셨던 흔적이 남아있다",
+                    "정교한 조각 장식이 아름답다",
+                    "오래되었지만 여전히 튼튼해 보인다",
+                    "귀족의 저택에 어울리는 고급스러운 테이블이다",
+                    "서랍이 있을 법한데 보이지 않는다",
+                    "반들반들하게 닦여있어 관리를 잘 받았음을 알 수 있다",
+                    "그냥 평범한 빅토리아풍 테이블이다"
+                ]
+            },
+            {
+                "name": "Chair",
+                "object_id": "chair_001",
+                "type": "existing_interactive_object",
+                "interaction_type": "monologue",
+                "monologue_descriptions": [
+                    "벨벳으로 덮인 고급스러운 의자다",
+                    "쿠션이 푹신해 보인다",
+                    "귀족들이 앉았을 법한 우아한 의자다",
+                    "다리 부분의 조각이 정교하다",
+                    "약간 색이 바랜 것 같다",
+                    "앉으면 편할 것 같다",
+                    "빅토리아 시대의 전형적인 의자 스타일이다",
+                    "팔걸이가 부드러운 곡선을 그리고 있다",
+                    "오래되었지만 품격이 느껴진다",
+                    "그저 그런 의자일 뿐이다"
+                ]
+            },
+            {
+                "name": "Lamp",
+                "object_id": "lamp_001",
+                "type": "existing_interactive_object",
+                "interaction_type": "monologue",
+                "monologue_descriptions": [
+                    "기름등 같은 클래식한 램프다",
+                    "은은한 빛을 내고 있다",
+                    "유리갓이 아름답게 장식되어 있다",
+                    "심지가 고르게 타고 있다",
+                    "빅토리아 시대의 정취가 물씬 난다",
+                    "따뜻한 빛이 마음을 편안하게 한다",
+                    "놋쇠 받침이 반짝반짝 빛난다",
+                    "오래된 등유 냄새가 살짝 난다",
+                    "밤을 밝혀주는 소중한 조명이다",
+                    "그냥 평범한 빅토리아풍 램프다"
+                ]
+            },
+            {
+                "name": "VictorianArmor",
+                "type": "interactive_object",
+                "visual_description": "빅토리아 시대 기사의 갑옷. 은색 금속으로 만들어진 풀 플레이트 아머로, 흉갑 부분에 정교한 장식이 새겨져 있고, 투구는 바이저가 내려진 상태. 갑옷 전체가 약간 녹슬어 있으며 고풍스러운 느낌.",
+                "interaction_type": "puzzle",
+                "functional_description": "빅토리아 시대 기사 갑옷입니다. g.G('diary_found')가 true일 때 클릭하면 '갑옷의 흉갑에서 숫자 8을 발견했다!'라는 메시지와 함께 g.S('first_digit', true)를 설정합니다.",
+                "puzzle_logic": "if (g.G('diary_found')) { g.S('first_digit', true); showMessage('갑옷의 흉갑에서 숫자 8을 발견했다!'); } else { showMessage('갑옷을 자세히 살펴봐야 할 것 같다.'); }"
+            },
+            {
+                "name": "OrnateKnife",
+                "type": "interactive_object",
+                "visual_description": "화려하게 장식된 의식용 단검. 황금색 손잡이에 루비와 에메랄드가 박혀있고, 날은 은색으로 빛나며 빅토리아 시대의 문양이 새겨져 있음. 길이는 약 30cm 정도.",
+                "interaction_type": "puzzle",
+                "functional_description": "장식용 단검입니다. g.G('first_digit')가 true일 때 클릭하면 '단검을 획득했다. 이것으로 무언가를 열 수 있을 것 같다.'라는 메시지와 함께 g.S('knife_obtained', true)를 설정합니다.",
+                "puzzle_logic": "if (g.G('first_digit')) { g.S('knife_obtained', true); showMessage('단검을 획득했다. 이것으로 무언가를 열 수 있을 것 같다.'); } else { showMessage('아직 건드리지 말아야 할 것 같다.'); }"
+            },
+            {
+                "name": "VictorianUmbrella",
+                "type": "interactive_object",
+                "visual_description": "빅토리아 시대의 우아한 양산. 검은색 천에 레이스 장식이 둘러져 있고, 손잡이는 상아로 만들어져 있으며 은색 장식이 새겨져 있음. 접혀진 상태로 세워져 있음.",
+                "interaction_type": "puzzle",
+                "functional_description": "빅토리아 시대 양산입니다. g.G('box_opened')가 true일 때 클릭하면 '양산 손잡이에 숫자 4가 새겨져 있다!'라는 메시지와 함께 g.S('second_digit', true)를 설정합니다.",
+                "puzzle_logic": "if (g.G('box_opened')) { g.S('second_digit', true); showMessage('양산 손잡이에 숫자 4가 새겨져 있다!'); } else { showMessage('양산이 상자 안에 들어있다.'); }"
+            },
+            {
+                "name": "MusicBox",
+                "type": "interactive_object",
+                "visual_description": "정교한 오르골. 마호가니 나무로 만든 직사각형 상자에 금색 장식이 새겨져 있고, 위에는 작은 발레리나 인형이 서 있음. 태엽이 옆면에 달려있고 빅토리아 시대의 우아한 디자인.",
+                "interaction_type": "item",
+                "functional_description": "아름다운 오르골입니다. 클릭하면 '아름다운 선율이 흘러나온다. 빅토리아 시대의 정취가 느껴진다.'라는 메시지를 표시합니다.",
+                "puzzle_logic": "showMessage('아름다운 선율이 흘러나온다. 빅토리아 시대의 정취가 느껴진다.');"
+            },
+            {
+                "name": "PocketWatch",
+                "type": "interactive_object",
+                "visual_description": "골드 회중시계. 둥근 황금색 케이스에 로마숫자가 새겨진 시계판, 긴 금색 체인이 달려있음. 뚜껑이 열리는 형태로 뚜껑 안쪽에 정교한 조각이 새겨져 있음.",
+                "interaction_type": "item",
+                "functional_description": "황금 회중시계입니다. 클릭하면 '시계가 여전히 정확히 작동하고 있다. 빅토리아 시대의 정밀함이 놀랍다.'라는 메시지를 표시합니다.",
+                "puzzle_logic": "showMessage('시계가 여전히 정확히 작동하고 있다. 빅토리아 시대의 정밀함이 놀랍다.');"
+            },
+            {
+                "name": "TeaSet",
+                "type": "interactive_object",
+                "visual_description": "고급 차 세트. 하얀 도자기에 파란색 꽃무늬가 그려진 티팟, 찻잔, 접시들이 은색 쟁반 위에 정갈하게 놓여있음. 빅토리아 시대의 전형적인 애프터눈 티 세트.",
+                "interaction_type": "item",
+                "functional_description": "우아한 차 세트입니다. 클릭하면 '아직 차 향기가 남아있다. 누군가 최근에 차를 마셨던 것 같다.'라는 메시지를 표시합니다.",
+                "puzzle_logic": "showMessage('아직 차 향기가 남아있다. 누군가 최근에 차를 마셨던 것 같다.');"
+            },
+            {
+                "name": "MagnifyingGlass",
+                "type": "interactive_object",
+                "visual_description": "확대경. 둥근 유리 렌즈가 황동 테두리에 끼워져 있고, 손잡이는 마호가니 나무로 만들어져 있음. 셜록 홈즈가 사용할 법한 빅토리아 시대의 전형적인 확대경.",
+                "interaction_type": "puzzle",
+                "functional_description": "확대경입니다. g.G('second_digit')가 true일 때 클릭하면 '확대경으로 램프를 자세히 보니 숨겨진 숫자 7을 발견했다!'라는 메시지와 함께 g.S('third_digit', true)를 설정합니다.",
+                "puzzle_logic": "if (g.G('second_digit')) { g.S('third_digit', true); showMessage('확대경으로 램프를 자세히 보니 숨겨진 숫자 7을 발견했다!'); } else { showMessage('무엇을 자세히 살펴봐야 할까?'); }"
+            },
+            {
+                "name": "Candlestick",
+                "type": "interactive_object",
+                "visual_description": "은색 촛대. 높이 30cm 정도의 우아한 은제 촛대로, 바닥 부분이 넓고 위로 갈수록 가늘어지는 클래식한 형태. 촛농이 약간 흘러내린 흔적이 있고 빅토리아 시대의 정교한 장식이 새겨져 있음.",
+                "interaction_type": "item",
+                "functional_description": "은제 촛대입니다. 클릭하면 '촛대가 무겁고 견고하다. 은색이 아직도 반짝반짝 빛난다.'라는 메시지를 표시합니다.",
+                "puzzle_logic": "showMessage('촛대가 무겁고 견고하다. 은색이 아직도 반짝반짝 빛난다.');"
+            },
+            {
+                "name": "SealedBox",
+                "type": "interactive_object",
+                "visual_description": "봉인된 상자. 어두운 갈색 나무로 만든 중간 크기의 상자로, 앞면에 복잡한 자물쇠가 달려있음. 상자 표면에는 빅토리아 시대의 문양이 조각되어 있고 약간 먼지가 쌓여있음.",
+                "interaction_type": "puzzle",
+                "functional_description": "봉인된 나무 상자입니다. g.G('knife_obtained')가 true일 때 클릭하면 '단검으로 자물쇠를 따서 상자를 열었다!'라는 메시지와 함께 g.S('box_opened', true)를 설정합니다.",
+                "puzzle_logic": "if (g.G('knife_obtained')) { g.S('box_opened', true); showMessage('단검으로 자물쇠를 따서 상자를 열었다!'); } else { showMessage('상자가 단단히 잠겨있다. 열 수 있는 도구가 필요하다.'); }"
+            }
+        ],
+        "model_scales": {
+            "VictorianArmor": {
+                "x": 1.0,
+                "y": 1.8,
+                "z": 0.6
+            },
+            "OrnateKnife": {
+                "x": 0.3,
+                "y": 0.05,
+                "z": 1.2
+            },
+            "VictorianUmbrella": {
+                "x": 0.1,
+                "y": 1.0,
+                "z": 0.1
+            },
+            "MusicBox": {
+                "x": 0.3,
+                "y": 0.2,
+                "z": 0.4
+            },
+            "PocketWatch": {
+                "x": 0.1,
+                "y": 0.1,
+                "z": 0.02
+            },
+            "TeaSet": {
+                "x": 0.8,
+                "y": 0.3,
+                "z": 0.8
+            },
+            "MagnifyingGlass": {
+                "x": 0.15,
+                "y": 0.4,
+                "z": 0.02
+            },
+            "Candlestick": {
+                "x": 0.1,
+                "y": 0.3,
+                "z": 0.1
+            },
+            "SealedBox": {
+                "x": 0.4,
+                "y": 0.3,
+                "z": 0.6
+            }
+        }
+    },
+    "scripts": {
+        "ExitDoor.cs": "dXNpbmcgVW5pdHlFbmdpbmU7dXNpbmcgVW5pdHlFbmdpbmUuSW5wdXRTeXN0ZW07CgpwdWJsaWMgY2xhc3MgRXhpdERvb3JDIDogTW9ub0JlaGF2aW91cgp7CiAgICBzdHJpbmcgdGlkID0gImRvb3JfMDAxIjsKICAgIEdhbWVPYmplY3QgdDsKICAgIEdhbWVNYW5hZ2VyIGc7CgogICAgdm9pZCBBd2FrZSgpCiAgICB7CiAgICAgICAgdCA9IEdhbWVPYmplY3QuRmluZCh0aWQpID8/IGdhbWVPYmplY3Q7CiAgICAgICAgaWYgKHQgIT0gZ2FtZU9iamVjdCkKICAgICAgICB7CiAgICAgICAgICAgIHQuQWRkQ29tcG9uZW50PEV4aXREb29yQz4oKTsKICAgICAgICAgICAgRGVzdHJveShnYW1lT2JqZWN0KTsKICAgICAgICB9CiAgICB9CgogICAgdm9pZCBTdGFydCgpCiAgICB7CiAgICAgICAgZyA9IEdhbWVNYW5hZ2VyLkk7CiAgICAgICAgZy5SKCJFeGl0RG9vciIsIGdhbWVPYmplY3QpOwogICAgfQoKICAgIHZvaWQgVXBkYXRlKCkKICAgIHsKICAgICAgICBpZiAoTW91c2UuY3VycmVudD8ubGVmdEJ1dHRvbi53YXNQcmVzc2VkVGhpc0ZyYW1lID8/IGZhbHNlKQogICAgICAgIHsKICAgICAgICAgICAgdmFyIHIgPSBDYW1lcmEubWFpbi5TY3JlZW5Qb2ludFRvUmF5KE1vdXNlLmN1cnJlbnQucG9zaXRpb24uUmVhZFZhbHVlKCkpOwogICAgICAgICAgICBpZiAoUGh5c2ljcy5SYXljYXN0KHIsIG91dCB2YXIgeCkgJiYgeC5jb2xsaWRlci5nYW1lT2JqZWN0ID09IGdhbWVPYmplY3QpCiAgICAgICAgICAgIHsKICAgICAgICAgICAgICAgIGlmIChnLkcoImZpcnN0X2RpZ2l0IikgJiYgZy5HKCJzZWNvbmRfZGlnaXQiKSAmJiBnLkcoInRoaXJkX2RpZ2l0IikpCiAgICAgICAgICAgICAgICB7CiAgICAgICAgICAgICAgICAgICAgZy5TaG93UGFzc3dvcmRVSSgpOwogICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgZWxzZQogICAgICAgICAgICAgICAgewogICAgICAgICAgICAgICAgICAgIERlYnVnLkxvZygi67mE67CA67KI7Zi466W8IOyeheugpe2VmOugpOuptCDrqqjrk6Ag64uo7ISc66W8IOywvuyVhOyVvCDtlanri4jri6QuIik7CiAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgIH0KICAgICAgICB9CiAgICB9Cn0=",
+        "TeaSet.cs": "dXNpbmcgVW5pdHlFbmdpbmU7CnB1YmxpYyBjbGFzcyBUZWFTZXQgOiBNb25vQmVoYXZpb3VyCnsKICAgIEdhbWVNYW5hZ2VyIGc7CiAgICB2b2lkIFN0YXJ0KCkgeyBnID0gR2FtZU1hbmFnZXIuSTsgZy5SKCJUZWFTZXQiLCBnYW1lT2JqZWN0KTsgfQogICAgdm9pZCBPbk1vdXNlRG93bigpCiAgICB7CiAgICAgICAgc3RyaW5nW10gbW9ub2xvZ3VlID0geyLslYTsp4Eg7LCoIO2Wpeq4sOqwgCDrgqjslYTsnojri6QuIOuIhOq1sOqwgCDstZzqt7zsl5Ag7LCo66W8IOuniOyFqOuNmCDqsoMg6rCZ64ukLiIsICLsoJXqtZDtlZwg64+E7J6Q6riwIOyEuO2KuOuLpC4g67mF7Yag66as7JWEIOyLnOuMgOydmCDsmrDslYTtlajsnbQg64qQ6ru07KeE64ukLiIsICLssLvsnpTsl5Ag7JW96rCE7J2YIOywqCDsnpDqta3snbQg64Ko7JWE7J6I64ukLiJ9OwogICAgICAgIGcuUk0obW9ub2xvZ3VlKTsKICAgIH0KfQ==",
+        "Chair.cs": "dXNpbmcgVW5pdHlFbmdpbmU7dXNpbmcgVW5pdHlFbmdpbmUuSW5wdXRTeXN0ZW07cHVibGljIGNsYXNzIENoYWlyQzpNb25vQmVoYXZpb3Vye3N0cmluZyB0aWQ9ImNoYWlyXzAwMSI7R2FtZU9iamVjdCB0O0dhbWVNYW5hZ2VyIGc7c3RyaW5nW11tPXsi67Ko67Kz7Jy866GcIOuNruyduCDqs6DquInsiqTrn6zsmrQg7J2Y7J6Q64ukIiwi7L+g7IWY7J20IO2RueyLoO2VtCDrs7Tsnbjri6QiLCLqt4DsobHrk6TsnbQg7JWJ7JWY7J2EIOuyle2VnCDsmrDslYTtlZwg7J2Y7J6Q64ukIiwi64uk66asIOu2gOu2hOydmCDsobDqsIHsnbQg7KCV6rWQ7ZWY64ukIiwi7JW96rCEIOyDieydtCDrsJTrnpwg6rKDIOqwmeuLpCIsIuyVieycvOuptCDtjrjtlaAg6rKDIOqwmeuLpCIsIuu5he2GoOumrOyVhCDsi5zrjIDsnZgg7KCE7ZiV7KCB7J24IOydmOyekCDsiqTtg4DsnbzsnbTri6QiLCLtjJTqsbjsnbTqsIAg67aA65Oc65+s7Jq0IOqzoeyEoOydhCDqt7jrpqzqs6Ag7J6I64ukIiwi7Jik656Y65CY7JeI7KeA66eMIO2SiOqyqeydtCDripDqu7Tsp4Tri6QiLCLqt7jsoIAg6re465+wIOydmOyekOydvCDrv5DsnbTri6QifTt2b2lkIEF3YWtlKCl7dD1HYW1lT2JqZWN0LkZpbmQodGlkKT8/Z2FtZU9iamVjdDtpZih0IT1nYW1lT2JqZWN0KXt0LkFkZENvbXBvbmVudDxDaGFpckM+KCkubT1tO0Rlc3Ryb3koZ2FtZU9iamVjdCk7fX12b2lkIFN0YXJ0KCl7Zz1HYW1lTWFuYWdlci5JO2cuUigiQ2hhaXIiLGdhbWVPYmplY3QpO312b2lkIFVwZGF0ZSgpe2lmKE1vdXNlLmN1cnJlbnQ/LmxlZnRCdXR0b24ud2FzUHJlc3NlZFRoaXNGcmFtZT8/ZmFsc2Upe3ZhciByPUNhbWVyYS5tYWluLlNjcmVlblBvaW50VG9SYXkoTW91c2UuY3VycmVudC5wb3NpdGlvbi5SZWFkVmFsdWUoKSk7aWYoUGh5c2ljcy5SYXljYXN0KHIsb3V0IHZhciB4KSYmeC5jb2xsaWRlci5nYW1lT2JqZWN0PT1nYW1lT2JqZWN0KXtnLlJNKG0pO319fX0=",
+        "GameManager.cs": "dXNpbmcgVW5pdHlFbmdpbmU7dXNpbmcgVW5pdHlFbmdpbmUuSW5wdXRTeXN0ZW07dXNpbmcgU3lzdGVtLkNvbGxlY3Rpb25zLkdlbmVyaWM7dXNpbmcgU3lzdGVtLkNvbGxlY3Rpb25zO3B1YmxpYyBjbGFzcyBHYW1lTWFuYWdlcjpNb25vQmVoYXZpb3Vye3B1YmxpYyBzdGF0aWMgR2FtZU1hbmFnZXIgSTtEaWN0aW9uYXJ5PHN0cmluZyxib29sPmI9bmV3KCk7RGljdGlvbmFyeTxzdHJpbmcsR2FtZU9iamVjdD5vPW5ldygpO3N0cmluZ1tdcD17Ijg0NyJ9O2ludCBwaT0wO2Jvb2wgcHU9ZmFsc2U7dm9pZCBBd2FrZSgpe0k9dGhpczt9cHVibGljIHZvaWQgUihzdHJpbmcgbixHYW1lT2JqZWN0IGcpe29bbl09Zzt9cHVibGljIGJvb2wgRyhzdHJpbmcgayl7cmV0dXJuIGIuQ29udGFpbnNLZXkoaykmJmJba107fXB1YmxpYyB2b2lkIFMoc3RyaW5nIGssYm9vbCB2KXtiW2tdPXY7fXB1YmxpYyB2b2lkIEhJKHN0cmluZyBrKXtEZWJ1Zy5Mb2coJCJOZWVkOiB7a30iKTt9cHVibGljIHZvaWQgU2hvd1Bhc3N3b3JkVUkoKXtwdT10cnVlO3BpPTA7RGVidWcuTG9nKCJFbnRlciAzLWRpZ2l0IHBhc3N3b3JkOiIpO31wdWJsaWMgdm9pZCBSTShzdHJpbmdbXW0pe2lmKG0uTGVuZ3RoPjApRGVidWcuTG9nKG1bUmFuZG9tLlJhbmdlKDAsbS5MZW5ndGgpXSk7fXZvaWQgT25HVUkoKXtpZihwdSl7R1VJLkJveChuZXcgUmVjdChTY3JlZW4ud2lkdGgvMi0xMDAsU2NyZWVuLmhlaWdodC8yLTUwLDIwMCwxMDApLCJQYXNzd29yZCIpO0V2ZW50IGU9RXZlbnQuY3VycmVudDtpZihlLnR5cGU9PUV2ZW50VHlwZS5LZXlEb3duJiZlLmtleUNvZGU+PUtleUNvZGUuQWxwaGEwJiZlLmtleUNvZGU8PUtleUNvZGUuQWxwaGE5KXtzdHJpbmcgZD0oZS5rZXlDb2RlLUtleUNvZGUuQWxwaGEwKS5Ub1N0cmluZygpO2lmKHBpPDMmJmQ9PXBbMF1bcGldLlRvU3RyaW5nKCkpe3BpKys7aWYocGk9PTMpe0RlYnVnLkxvZygiRXNjYXBlIFN1Y2Nlc3MhIik7cHU9ZmFsc2U7fX1lbHNle3BpPTA7RGVidWcuTG9nKCJXcm9uZyBwYXNzd29yZCEiKTt9fWlmKEdVSS5CdXR0b24obmV3IFJlY3QoU2NyZWVuLndpZHRoLzItMzAsU2NyZWVuLmhlaWdodC8yKzIwLDYwLDIwKSwiQ2FuY2VsIikpe3B1PWZhbHNlO319fX0=",
+        "VictorianArmor.cs": "dXNpbmcgVW5pdHlFbmdpbmU7CnB1YmxpYyBjbGFzcyBWaWN0b3JpYW5Bcm1vciA6IE1vbm9CZWhhdmlvdXIKewogICAgR2FtZU1hbmFnZXIgZzsKICAgIHZvaWQgU3RhcnQoKSB7IGcgPSBHYW1lTWFuYWdlci5JOyB9CiAgICB2b2lkIE9uTW91c2VEb3duKCkKICAgIHsKICAgICAgICBpZiAoZy5HKCJkaWFyeV9mb3VuZCIpKQogICAgICAgIHsKICAgICAgICAgICAgZy5TKCJmaXJzdF9kaWdpdCIsIHRydWUpOwogICAgICAgICAgICBEZWJ1Zy5Mb2coIuqwkeyYt+ydmCDtnYnqsJHsl5DshJwg7Iir7J6QIDjsnYQg67Cc6rKs7ZaI64ukISIpOwogICAgICAgIH0KICAgICAgICBlbHNlCiAgICAgICAgewogICAgICAgICAgICBEZWJ1Zy5Mb2coIuqwkeyYt+ydhCDsnpDshLjtnogg7IK07Y6067SQ7JW8IO2VoCDqsoMg6rCZ64ukLiIpOwogICAgICAgIH0KICAgIH0KfQ==",
+        "Candlestick.cs": "dXNpbmcgVW5pdHlFbmdpbmU7CnB1YmxpYyBjbGFzcyBDYW5kbGVzdGljayA6IE1vbm9CZWhhdmlvdXIKewogICAgR2FtZU1hbmFnZXIgZzsKICAgIHZvaWQgU3RhcnQoKSB7IGcgPSBHYW1lTWFuYWdlci5JOyBnLlIoIkNhbmRsZXN0aWNrIiwgZ2FtZU9iamVjdCk7IH0KICAgIHZvaWQgT25Nb3VzZURvd24oKQogICAgewogICAgICAgIHN0cmluZ1tdIG1vbm9sb2d1ZSA9IHsi7LSb64yA6rCAIOustOqygeqzoCDqsqzqs6DtlZjri6QuIOydgOyDieydtCDslYTsp4Hrj4Qg67CY7Ked67CY7KedIOu5m+uCnOuLpC4iLCAi7KCV6rWQ7ZWcIOydgOyEuOqztSDquLDsiKDsnbQg64+L67O07J2464ukLiIsICLstJvrho3snbQg7Z2Y65+s64K066awIOyekOq1reydtCDsi5zqsITsnZgg7Z2U7KCB7J2EIOuztOyXrOykgOuLpC4ifTsKICAgICAgICBnLlJNKG1vbm9sb2d1ZSk7CiAgICB9Cn0=",
+        "PocketWatch.cs": "dXNpbmcgVW5pdHlFbmdpbmU7CnB1YmxpYyBjbGFzcyBQb2NrZXRXYXRjaCA6IE1vbm9CZWhhdmlvdXIKewogICAgR2FtZU1hbmFnZXIgZzsKICAgIHZvaWQgU3RhcnQoKSB7IGcgPSBHYW1lTWFuYWdlci5JOyB9CiAgICB2b2lkIE9uTW91c2VEb3duKCkKICAgIHsKICAgICAgICBEZWJ1Zy5Mb2coIuyLnOqzhOqwgCDsl6zsoITtnogg7KCV7ZmV7Z6IIOyekeuPme2VmOqzoCDsnojri6QuIOu5he2GoOumrOyVhCDsi5zrjIDsnZgg7KCV67CA7ZWo7J20IOuGgOuejeuLpC4iKTsKICAgIH0KfQ==",
+        "Lamp.cs": "dXNpbmcgVW5pdHlFbmdpbmU7dXNpbmcgVW5pdHlFbmdpbmUuSW5wdXRTeXN0ZW07cHVibGljIGNsYXNzIExhbXBDOk1vbm9CZWhhdmlvdXJ7c3RyaW5nIHRpZD0ibGFtcF8wMDEiO0dhbWVPYmplY3QgdDtHYW1lTWFuYWdlciBnO3N0cmluZ1tdbT17Iuq4sOumhOuTsSDqsJnsnYAg7YG0656Y7Iud7ZWcIOueqO2UhOuLpCIsIuydgOydgO2VnCDruZvsnYQg64K06rOgIOyeiOuLpCIsIuycoOumrOqwk+ydtCDslYTrpoTri7Xqsowg7J6l7Iud65CY7Ja0IOyeiOuLpCIsIuyLrOyngOqwgCDqs6DrpbTqsowg7YOA6rOgIOyeiOuLpCIsIuu5he2GoOumrOyVhCDsi5zrjIDsnZgg7KCV7Leo6rCAIOusvOyUrCDrgpzri6QiLCLrlLDrnLvtlZwg67mb7J20IOuniOydjOydhCDtjrjslYjtlZjqsowg7ZWc64ukIiwi64aL7IegIOuwm+y5qOydtCDrsJjsp53rsJjsp50g67mb64Kc64ukIiwi7Jik656Y65CcIOuTseycoCDrg4Tsg4jqsIAg7IK07KedIOuCnOuLpCIsIuuwpOydhCDrsJ3tmIDso7zripQg7IaM7KSR7ZWcIOyhsOuqheydtOuLpCIsIuq3uOuDpSDtj4nrspTtlZwg67mF7Yag66as7JWE7ZKNIOueqO2UhOuLpCJ9O3ZvaWQgQXdha2UoKXt0PUdhbWVPYmplY3QuRmluZCh0aWQpPz9nYW1lT2JqZWN0O2lmKHQhPWdhbWVPYmplY3Qpe3QuQWRkQ29tcG9uZW50PExhbXBDPigpLm09bTtEZXN0cm95KGdhbWVPYmplY3QpO319dm9pZCBTdGFydCgpe2c9R2FtZU1hbmFnZXIuSTtnLlIoIkxhbXAiLGdhbWVPYmplY3QpO312b2lkIFVwZGF0ZSgpe2lmKE1vdXNlLmN1cnJlbnQ/LmxlZnRCdXR0b24ud2FzUHJlc3NlZFRoaXNGcmFtZT8/ZmFsc2Upe3ZhciByPUNhbWVyYS5tYWluLlNjcmVlblBvaW50VG9SYXkoTW91c2UuY3VycmVudC5wb3NpdGlvbi5SZWFkVmFsdWUoKSk7aWYoUGh5c2ljcy5SYXljYXN0KHIsb3V0IHZhciB4KSYmeC5jb2xsaWRlci5nYW1lT2JqZWN0PT1nYW1lT2JqZWN0KXtnLlJNKG0pO319fX0=",
+        "VictorianUmbrella.cs": "dXNpbmcgVW5pdHlFbmdpbmU7CnB1YmxpYyBjbGFzcyBWaWN0b3JpYW5VbWJyZWxsYSA6IE1vbm9CZWhhdmlvdXIKewogICAgR2FtZU1hbmFnZXIgZzsKICAgIHZvaWQgU3RhcnQoKSB7IGcgPSBHYW1lTWFuYWdlci5JOyB9CiAgICB2b2lkIE9uTW91c2VEb3duKCkKICAgIHsKICAgICAgICBpZiAoZy5HKCJib3hfb3BlbmVkIikpCiAgICAgICAgewogICAgICAgICAgICBnLlMoInNlY29uZF9kaWdpdCIsIHRydWUpOwogICAgICAgICAgICBEZWJ1Zy5Mb2coIuyWkeyCsCDshpDsnqHsnbTsl5Ag7Iir7J6QIDTqsIAg7IOI6rKo7KC4IOyeiOuLpCEiKTsKICAgICAgICB9CiAgICAgICAgZWxzZQogICAgICAgIHsKICAgICAgICAgICAgRGVidWcuTG9nKCLslpHsgrDsnbQg7IOB7J6QIOyViOyXkCDrk6TslrTsnojri6QuIik7CiAgICAgICAgfQogICAgfQp9",
+        "MagnifyingGlass.cs": "dXNpbmcgVW5pdHlFbmdpbmU7CnB1YmxpYyBjbGFzcyBNYWduaWZ5aW5nR2xhc3MgOiBNb25vQmVoYXZpb3VyCnsKICAgIEdhbWVNYW5hZ2VyIGc7CiAgICB2b2lkIFN0YXJ0KCkgeyBnID0gR2FtZU1hbmFnZXIuSTsgZy5SKCJNYWduaWZ5aW5nR2xhc3MiLCBnYW1lT2JqZWN0KTsgfQogICAgdm9pZCBPbk1vdXNlRG93bigpCiAgICB7CiAgICAgICAgaWYgKGcuRygic2Vjb25kX2RpZ2l0IikpCiAgICAgICAgewogICAgICAgICAgICBnLlMoInRoaXJkX2RpZ2l0IiwgdHJ1ZSk7CiAgICAgICAgICAgIERlYnVnLkxvZygi7ZmV64yA6rK97Jy866GcIOueqO2UhOulvCDsnpDshLjtnogg67O064uIIOyIqOqyqOynhCDsiKvsnpAgN+ydhCDrsJzqsqztlojri6QhIik7CiAgICAgICAgfQogICAgICAgIGVsc2UKICAgICAgICB7CiAgICAgICAgICAgIERlYnVnLkxvZygi66y07JeH7J2EIOyekOyEuO2eiCDsgrTtjrTrtJDslbwg7ZWg6rmMPyIpOwogICAgICAgIH0KICAgIH0KfQ==",
+        "MusicBox.cs": "dXNpbmcgVW5pdHlFbmdpbmU7CnB1YmxpYyBjbGFzcyBNdXNpY0JveCA6IE1vbm9CZWhhdmlvdXIKewogICAgR2FtZU1hbmFnZXIgZzsKICAgIGludFtdIG1lbG9keSA9IHsxLCAzLCAyLCA0fTsKICAgIGludFtdIHBsYXllcklucHV0ID0gbmV3IGludFs0XTsKICAgIGludCBpbnB1dEluZGV4ID0gMDsKICAgIHZvaWQgU3RhcnQoKSB7IGcgPSBHYW1lTWFuYWdlci5JOyBnLlIoIk11c2ljQm94IiwgZ2FtZU9iamVjdCk7IH0KICAgIHZvaWQgT25Nb3VzZURvd24oKQogICAgewogICAgICAgIGludCBub3RlID0gUmFuZG9tLlJhbmdlKDEsIDUpOwogICAgICAgIHBsYXllcklucHV0W2lucHV0SW5kZXhdID0gbm90ZTsKICAgICAgICBpbnB1dEluZGV4Kys7CiAgICAgICAgRGVidWcuTG9nKCQi7J2M7ZGcIHtub3RlfeydhCDsl7Dso7ztlojri6QuIik7CiAgICAgICAgCiAgICAgICAgaWYgKGlucHV0SW5kZXggPj0gNCkKICAgICAgICB7CiAgICAgICAgICAgIGJvb2wgY29ycmVjdCA9IHRydWU7CiAgICAgICAgICAgIGZvciAoaW50IGkgPSAwOyBpIDwgNDsgaSsrKQogICAgICAgICAgICB7CiAgICAgICAgICAgICAgICBpZiAocGxheWVySW5wdXRbaV0gIT0gbWVsb2R5W2ldKSBjb3JyZWN0ID0gZmFsc2U7CiAgICAgICAgICAgIH0KICAgICAgICAgICAgCiAgICAgICAgICAgIGlmIChjb3JyZWN0KQogICAgICAgICAgICB7CiAgICAgICAgICAgICAgICBnLlMoIm1lbG9keV9zb2x2ZWQiLCB0cnVlKTsKICAgICAgICAgICAgICAgIERlYnVnLkxvZygi7JWE66aE64uk7Jq0IOupnOuhnOuUlOqwgCDsmYTshLHrkJjsl4jri6QhIOyYpOultOqzqOydtCDsl7TroLjri6QuIik7CiAgICAgICAgICAgIH0KICAgICAgICAgICAgZWxzZQogICAgICAgICAgICB7CiAgICAgICAgICAgICAgICBEZWJ1Zy5Mb2coIu2LgOumsCDrqZzroZzrlJTri6QuIOuLpOyLnCDsi5zrj4TtlbTrs7TsnpAuIik7CiAgICAgICAgICAgIH0KICAgICAgICAgICAgaW5wdXRJbmRleCA9IDA7CiAgICAgICAgfQogICAgfQp9",
+        "Table.cs": "dXNpbmcgVW5pdHlFbmdpbmU7dXNpbmcgVW5pdHlFbmdpbmUuSW5wdXRTeXN0ZW07cHVibGljIGNsYXNzIFRhYmxlQzpNb25vQmVoYXZpb3Vye3N0cmluZyB0aWQ9InRhYmxlXzAwMSI7R2FtZU9iamVjdCB0O0dhbWVNYW5hZ2VyIGc7c3RyaW5nW11tPXsi6rKs6rOg7ZWcIOyYpO2BrOuCmOustOuhnCDrp4zrk6Ag7YWM7J2067iU7J2064ukIiwi7ZGc66m07JeQIOyEuOyblOydmCDtnZTsoIHsnbQg7IOI6rKo7KC4IOyeiOuLpCIsIuu5he2GoOumrOyVhCDsi5zrjIDsnZgg7Jqw7JWE7ZWo7J20IOuKkOq7tOynhOuLpCIsIuuIhOq1sOqwgCDssKjrpbwg66eI7IWo642YIO2dlOyggeydtCDrgqjslYTsnojri6QiLCLsoJXqtZDtlZwg7KGw6rCBIOyepeyLneydtCDslYTrpoTri7Xri6QiLCLsmKTrnpjrkJjsl4jsp4Drp4wg7Jes7KCE7Z6IIO2KvO2KvO2VtCDrs7Tsnbjri6QiLCLqt4DsobHsnZgg7KCA7YOd7JeQIOyWtOyauOumrOuKlCDqs6DquInsiqTrn6zsmrQg7YWM7J2067iU7J2064ukIiwi7ISc656N7J20IOyeiOydhCDrspXtlZzrjbAg67O07J207KeAIOyViuuKlOuLpCIsIuuwmOuTpOuwmOuTpO2VmOqyjCDri6bsl6zsnojslrQg6rSA66as66W8IOyemCDrsJvslZjsnYzsnYQg7JWMIOyImCDsnojri6QiLCLqt7jrg6Ug7Y+J67KU7ZWcIOu5he2GoOumrOyVhO2SjSDthYzsnbTruJTsnbTri6QifTt2b2lkIEF3YWtlKCl7dD1HYW1lT2JqZWN0LkZpbmQodGlkKT8/Z2FtZU9iamVjdDtpZih0IT1nYW1lT2JqZWN0KXt0LkFkZENvbXBvbmVudDxUYWJsZUM+KCkubT1tO0Rlc3Ryb3koZ2FtZU9iamVjdCk7fX12b2lkIFN0YXJ0KCl7Zz1HYW1lTWFuYWdlci5JO2cuUigiVGFibGUiLGdhbWVPYmplY3QpO312b2lkIFVwZGF0ZSgpe2lmKE1vdXNlLmN1cnJlbnQ/LmxlZnRCdXR0b24ud2FzUHJlc3NlZFRoaXNGcmFtZT8/ZmFsc2Upe3ZhciByPUNhbWVyYS5tYWluLlNjcmVlblBvaW50VG9SYXkoTW91c2UuY3VycmVudC5wb3NpdGlvbi5SZWFkVmFsdWUoKSk7aWYoUGh5c2ljcy5SYXljYXN0KHIsb3V0IHZhciB4KSYmeC5jb2xsaWRlci5nYW1lT2JqZWN0PT1nYW1lT2JqZWN0KXtnLlJNKG0pO319fX0=",
+        "SealedBox.cs": "dXNpbmcgVW5pdHlFbmdpbmU7CnB1YmxpYyBjbGFzcyBTZWFsZWRCb3ggOiBNb25vQmVoYXZpb3VyCnsKICAgIEdhbWVNYW5hZ2VyIGc7CiAgICB2b2lkIFN0YXJ0KCkgeyBnID0gR2FtZU1hbmFnZXIuSTsgZy5SKCJTZWFsZWRCb3giLCBnYW1lT2JqZWN0KTsgfQogICAgdm9pZCBPbk1vdXNlRG93bigpCiAgICB7CiAgICAgICAgaWYgKGcuRygia25pZmVfb2J0YWluZWQiKSkKICAgICAgICB7CiAgICAgICAgICAgIGcuUygiYm94X29wZW5lZCIsIHRydWUpOwogICAgICAgICAgICBEZWJ1Zy5Mb2coIuuLqOqygOycvOuhnCDsnpDrrLzsh6Drpbwg65Sw7IScIOyDgeyekOulvCDsl7Tsl4jri6QhIik7CiAgICAgICAgfQogICAgICAgIGVsc2UKICAgICAgICB7CiAgICAgICAgICAgIERlYnVnLkxvZygi7IOB7J6Q6rCAIOuLqOuLqO2eiCDsnqDqsqjsnojri6QuIOyXtCDsiJgg7J6I64qUIOuPhOq1rOqwgCDtlYTsmpTtlZjri6QuIik7CiAgICAgICAgfQogICAgfQp9",
+        "Bookshelf.cs": "dXNpbmcgVW5pdHlFbmdpbmU7dXNpbmcgVW5pdHlFbmdpbmUuSW5wdXRTeXN0ZW07cHVibGljIGNsYXNzIEJvb2tzaGVsZkM6TW9ub0JlaGF2aW91cntzdHJpbmcgdGlkPSJzaGVsZl8wMDEiO0dhbWVPYmplY3QgdDtHYW1lTWFuYWdlciBnO3ZvaWQgQXdha2UoKXt0PUdhbWVPYmplY3QuRmluZCh0aWQpPz9nYW1lT2JqZWN0O2lmKHQhPWdhbWVPYmplY3Qpe3QuQWRkQ29tcG9uZW50PEJvb2tzaGVsZkM+KCk7RGVzdHJveShnYW1lT2JqZWN0KTt9fXZvaWQgU3RhcnQoKXtnPUdhbWVNYW5hZ2VyLkk7Zy5SKCJCb29rc2hlbGYiLGdhbWVPYmplY3QpO312b2lkIFVwZGF0ZSgpe2lmKE1vdXNlLmN1cnJlbnQ/LmxlZnRCdXR0b24ud2FzUHJlc3NlZFRoaXNGcmFtZT8/ZmFsc2Upe3ZhciByPUNhbWVyYS5tYWluLlNjcmVlblBvaW50VG9SYXkoTW91c2UuY3VycmVudC5wb3NpdGlvbi5SZWFkVmFsdWUoKSk7aWYoUGh5c2ljcy5SYXljYXN0KHIsb3V0IHZhciB4KSYmeC5jb2xsaWRlci5nYW1lT2JqZWN0PT1nYW1lT2JqZWN0KXtnLlMoImRpYXJ5X2ZvdW5kIix0cnVlKTtEZWJ1Zy5Mb2coIuyYpOuemOuQnCDsnbzquLDrpbwg67Cc6rKs7ZaI64ukLiDqsJHsmLfsnZgg7Z2J6rCR7JeQIOyIqOqyqOynhCDruYTrsIDsnbQg7J6I64uk6rOgIOygge2YgOyeiOuLpC4iKTt9fX19",
+        "OrnateKnife.cs": "dXNpbmcgVW5pdHlFbmdpbmU7CnB1YmxpYyBjbGFzcyBPcm5hdGVLbmlmZSA6IE1vbm9CZWhhdmlvdXIKewogICAgR2FtZU1hbmFnZXIgZzsKICAgIHZvaWQgU3RhcnQoKSB7IGcgPSBHYW1lTWFuYWdlci5JOyB9CiAgICB2b2lkIE9uTW91c2VEb3duKCkKICAgIHsKICAgICAgICBpZiAoZy5HKCJmaXJzdF9kaWdpdCIpKQogICAgICAgIHsKICAgICAgICAgICAgZy5TKCJrbmlmZV9vYnRhaW5lZCIsIHRydWUpOwogICAgICAgICAgICBEZWJ1Zy5Mb2coIuuLqOqygOydhCDtmo3rk53tlojri6QuIOydtOqyg+ycvOuhnCDrrLTslrjqsIDrpbwg7Je0IOyImCDsnojsnYQg6rKDIOqwmeuLpC4iKTsKICAgICAgICB9CiAgICAgICAgZWxzZQogICAgICAgIHsKICAgICAgICAgICAgRGVidWcuTG9nKCLslYTsp4Eg6rG065Oc66as7KeAIOunkOyVhOyVvCDtlaAg6rKDIOqwmeuLpC4iKTsKICAgICAgICB9CiAgICB9Cn0="
+    },
+    "model_tracking": {
+        "OrnateKnife": "OrnateKnife.fbx",
+        "VictorianUmbrella": "VictorianUmbrella.fbx",
+        "PocketWatch": "PocketWatch.fbx",
+        "MagnifyingGlass": "MagnifyingGlass.fbx",
+        "Candlestick": "Candlestick.fbx",
+        "SealedBox": "SealedBox.fbx",
+        "failed_models": {
+            "VictorianArmor": "timeout-refine-01979a4d-ea6d-736b-b810-600747cf6d20",
+            "MusicBox": "timeout-refine-01979a4d-e9df-7f6c-9b1d-88c9adbbb2c0",
+            "TeaSet": "timeout-refine-01979a4e-1284-7f6c-aa09-21d33b44e63b"
+        }
+    },
+    "success": true,
+    "timestamp": "1750640801233"
+}

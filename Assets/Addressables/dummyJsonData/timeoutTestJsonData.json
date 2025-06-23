@@ -1,0 +1,171 @@
+{
+    "uuid": "user-12345-session-67890",
+    "ruid": "room_eb737f7b7f7f4ae7",
+    "theme": "victoria",
+    "difficulty": "hard",
+    "keywords": [
+        "knife",
+        "paint brush",
+        "feather",
+        "armor",
+        "cannon"
+    ],
+    "room_prefab": "https://github.com/BangTalBoyBand/Claude_Checking_Room_List/blob/main/testMap03.prefab",
+    "scenario": {
+        "scenario_data": {
+            "theme": "victoria",
+            "difficulty": "hard",
+            "description": "A Victorian-era military study filled with artifacts from colonial campaigns. Ancient armor stands guard over battle maps, while artistic tools hint at a commander's refined interests. The room holds secrets of a forgotten military strategy.",
+            "escape_condition": "Decode the battle formation sequence using the commander's personal artifacts to unlock the strategic vault",
+            "puzzle_flow": "Examine armor engravings → Use paint brush to reveal hidden map coordinates → Feather quill writes cipher key → Knife cuts sealed orders → Cannon angle determines final lock combination"
+        },
+        "object_instructions": [
+            {
+                "name": "GameManager",
+                "type": "game_manager",
+                "functional_description": "Singleton managing registeredObjects Dictionary for all interactive items, puzzleStates Dictionary tracking multi-step progression, inventory Dictionary for collected items, validation of complex puzzle sequences, and monitoring of interdependent object states"
+            },
+            {
+                "name": "VictorianArmor",
+                "type": "interactive_object",
+                "visual_description": "Ornate Victorian military armor with brass fittings and ceremonial engravings, mounted on wooden stand",
+                "interaction_method": "left_click",
+                "functional_description": "Reveals hidden Roman numerals on breastplate when clicked, stores sequence in GameManager puzzleStates, validates examination completion before enabling next puzzle phase",
+                "placement_suggestion": "Corner position against wall, prominently displayed as room focal point",
+                "puzzle_role": "Initial sequence provider - reveals first part of combination code",
+                "dependencies": "None - starting puzzle element",
+                "success_outcome": "Displays Roman numeral sequence III-VII-I, enables PaintBrush interaction",
+                "failure_feedback": "갑옷이 굳게 닫혀있어 비밀을 드러내지 않는다...",
+                "hint_messages": [
+                    "이 갑옷은 많은 전투를 견뎌낸 것 같다...",
+                    "가슴팍 부분에 무언가 새겨져 있는 것 같은데...",
+                    "자세히 살펴보면 숨겨진 문양이 있을지도...",
+                    "군인의 명예가 담긴 흔적을 찾아보자...",
+                    "빛이 비치는 각도에 따라 다르게 보일 수 있다..."
+                ]
+            },
+            {
+                "name": "PaintBrush",
+                "type": "interactive_object",
+                "visual_description": "Elegant Victorian-era paint brush with carved wooden handle and fine bristles, sitting on artist's palette",
+                "interaction_method": "right_click",
+                "functional_description": "When armor sequence is known, reveals invisible ink coordinates on wall map, updates GameManager inventory with coordinate data, validates prerequisite completion",
+                "placement_suggestion": "On desk or easel near artistic supplies",
+                "puzzle_role": "Map revealer - uncovers hidden battle formation coordinates",
+                "dependencies": "VictorianArmor must be examined first",
+                "success_outcome": "Reveals coordinates X:42, Y:78 on wall map, adds 'MapCoordinates' to inventory",
+                "failure_feedback": "붓이 마른 상태로 아무것도 그려지지 않는다...",
+                "hint_messages": [
+                    "이 붓은 특별한 용도로 사용되었을 것이다...",
+                    "보이지 않는 잉크를 드러낼 수 있을까...",
+                    "벽의 지도에 숨겨진 것이 있을지도...",
+                    "예술가의 도구로 비밀을 밝혀보자...",
+                    "갑옷의 비밀을 안 후에 사용해야 할 것 같다..."
+                ]
+            },
+            {
+                "name": "FeatherQuill",
+                "type": "interactive_object",
+                "visual_description": "Pristine white feather quill pen with silver nib, placed beside ornate inkwell on writing desk",
+                "interaction_method": "left_click",
+                "functional_description": "Writes cipher decryption key when coordinates are known, translates Roman numerals to battle formation code, stores decoded sequence in GameManager puzzleStates",
+                "placement_suggestion": "Writing desk with parchment and inkwell",
+                "puzzle_role": "Cipher decoder - converts coordinates and numerals to cannon angle",
+                "dependencies": "PaintBrush must reveal coordinates first",
+                "success_outcome": "Writes cipher key revealing cannon angle 315 degrees, enables SealedOrders interaction",
+                "failure_feedback": "깃펜이 잉크를 머금지 않아 글씨가 써지지 않는다...",
+                "hint_messages": [
+                    "이 깃펜으로 중요한 암호를 해독할 수 있을 것이다...",
+                    "지도의 좌표와 갑옷의 숫자를 조합해보자...",
+                    "군사 전략의 비밀이 숨겨져 있을지도...",
+                    "올바른 순서로 사용해야 진실이 드러날 것이다...",
+                    "좌표를 알아낸 후에 사용해보자..."
+                ]
+            },
+            {
+                "name": "SealedOrders",
+                "type": "interactive_object",
+                "visual_description": "Wax-sealed military orders bound with red ribbon, bearing official Victorian military insignia",
+                "interaction_method": "f_key",
+                "functional_description": "When cipher is decoded, can be opened with CeremonialKnife, reveals final battle formation instructions, validates complete puzzle sequence before enabling cannon",
+                "placement_suggestion": "Locked drawer or secure document case",
+                "puzzle_role": "Final instruction holder - contains cannon positioning orders",
+                "dependencies": "FeatherQuill must decode cipher first, CeremonialKnife required to open",
+                "success_outcome": "Reveals final instruction: 'Position cannon to bearing 315, elevation 45 degrees', enables WarCannon interaction",
+                "failure_feedback": "봉인된 명령서가 단단히 잠겨있어 열리지 않는다...",
+                "hint_messages": [
+                    "이 봉인된 명령서에는 중요한 지시사항이 들어있다...",
+                    "왁스 봉인을 제거하려면 적절한 도구가 필요하다...",
+                    "암호를 해독한 후에 열어볼 수 있을 것이다...",
+                    "군사 기밀이 담긴 최종 명령서인 것 같다...",
+                    "날카로운 도구로 조심스럽게 열어야 한다..."
+                ]
+            },
+            {
+                "name": "CeremonialKnife",
+                "type": "interactive_object",
+                "visual_description": "Ornate ceremonial military knife with engraved blade and brass handle, displayed in velvet-lined case",
+                "interaction_method": "right_click",
+                "functional_description": "Collected item used to open SealedOrders, validates proper sequence completion, integrates with GameManager inventory system for item usage",
+                "placement_suggestion": "Display case or weapon rack, easily accessible",
+                "puzzle_role": "Tool for accessing final instructions",
+                "dependencies": "Available after FeatherQuill decodes cipher",
+                "success_outcome": "Added to inventory, enables opening of SealedOrders",
+                "failure_feedback": "의식용 단검이 제자리에 고정되어 움직이지 않는다...",
+                "hint_messages": [
+                    "이 의식용 단검은 중요한 용도로 사용될 것이다...",
+                    "봉인을 해제하는데 필요한 도구일 수 있다...",
+                    "적절한 시기에 사용해야 효과가 있을 것이다...",
+                    "군사 의식에서 사용되던 귀중한 도구다...",
+                    "암호 해독 후에 접근할 수 있을 것 같다..."
+                ]
+            },
+            {
+                "name": "WarCannon",
+                "type": "interactive_object",
+                "visual_description": "Miniature Victorian-era cannon with brass fittings and adjustable elevation mechanism, mounted on wooden carriage",
+                "interaction_method": "arrows",
+                "functional_description": "Final puzzle requiring precise positioning to 315 degrees bearing and 45 degrees elevation based on decoded instructions, validates complete sequence, triggers escape condition when correctly positioned",
+                "placement_suggestion": "Central floor position with clear rotation space",
+                "puzzle_role": "Final mechanism - correct positioning unlocks escape route",
+                "dependencies": "All previous puzzles must be completed, SealedOrders must be opened",
+                "success_outcome": "Unlocks secret passage when positioned correctly, completes escape sequence",
+                "failure_feedback": "대포가 올바른 위치에 맞춰지지 않아 아무 일도 일어나지 않는다...",
+                "hint_messages": [
+                    "이 대포는 정확한 각도로 맞춰져야 한다...",
+                    "방위각과 고도각을 모두 정확히 설정해야 한다...",
+                    "봉인된 명령서의 지시사항을 따라야 할 것이다...",
+                    "모든 퍼즐의 정보를 종합해서 올바른 위치를 찾자...",
+                    "315도 방위각, 45도 고도각이 핵심이다..."
+                ]
+            }
+        ],
+        "model_scales": {
+            "VictorianArmor": "1.8",
+            "PaintBrush": "0.6",
+            "FeatherQuill": "0.7",
+            "SealedOrders": "0.8",
+            "CeremonialKnife": "0.9",
+            "WarCannon": "1.2"
+        }
+    },
+    "scripts": {
+        "GameManager.cs": "dXNpbmcgVW5pdHlFbmdpbmU7IHVzaW5nIFVuaXR5RW5naW5lLklucHV0U3lzdGVtOyB1c2luZyBTeXN0ZW0uQ29sbGVjdGlvbnM7IHVzaW5nIFN5c3RlbS5Db2xsZWN0aW9ucy5HZW5lcmljOwpwdWJsaWMgY2xhc3MgR2FtZU1hbmFnZXIgOiBNb25vQmVoYXZpb3VyIHsgcHVibGljIHN0YXRpYyBHYW1lTWFuYWdlciBJbnN0YW5jZTsgcHVibGljIGJvb2wgcm9vbV9jbGVhciA9IGZhbHNlOyBwdWJsaWMgRGljdGlvbmFyeTxzdHJpbmcsIGJvb2w+IHB1enpsZVN0YXRlcyA9IG5ldyBEaWN0aW9uYXJ5PHN0cmluZywgYm9vbD4oKTsgcHVibGljIERpY3Rpb25hcnk8c3RyaW5nLCBHYW1lT2JqZWN0PiByZWdpc3RlcmVkT2JqZWN0cyA9IG5ldyBEaWN0aW9uYXJ5PHN0cmluZywgR2FtZU9iamVjdD4oKTsgcHVibGljIERpY3Rpb25hcnk8c3RyaW5nLCBpbnQ+IGludmVudG9yeVF1YW50aXR5ID0gbmV3IERpY3Rpb25hcnk8c3RyaW5nLCBpbnQ+KCk7IHB1YmxpYyBEaWN0aW9uYXJ5PHN0cmluZywgYm9vbD4gaW52ZW50b3J5Qm9vbCA9IG5ldyBEaWN0aW9uYXJ5PHN0cmluZywgYm9vbD4oKTsgcHVibGljIEdhbWVPYmplY3QgY3VycmVudFNlbGVjdGVkT2JqZWN0ID0gbnVsbDsgdm9pZCBBd2FrZSgpIHsgaWYgKEluc3RhbmNlID09IG51bGwpIHsgSW5zdGFuY2UgPSB0aGlzOyBEb250RGVzdHJveU9uTG9hZChnYW1lT2JqZWN0KTsgfSBlbHNlIHsgRGVzdHJveShnYW1lT2JqZWN0KTsgfSB9IHZvaWQgU3RhcnQoKSB7IERlYnVnLkxvZygi67mF7Yag66as7JWEIOyLnOuMgCDqtbDsgqwg7Jew6rWs7Iuk7JeQIOyYpOyLoCDqsoPsnYQg7ZmY7JiB7ZWp64uI64ukLiDsgqzroLnqtIDsnZgg6rCc7J24IOycoOusvOydhCDsnbTsmqntlbQg7KCE7YisIOuMgO2YlSDsiJzshJzrpbwg7ZW064+F7ZWY7JesIOyghOuetSDquIjqs6Drpbwg7Je07Ja067O07IS47JqULiIpOyB9IHB1YmxpYyB2b2lkIFNob3dQbGF5ZXJIaW50KHN0cmluZyBoaW50KSB7IERlYnVnLkxvZygkIu2ejO2KuDoge2hpbnR9Iik7IH0gcHVibGljIHZvaWQgU2hvd1JhbmRvbUhpbnQoc3RyaW5nW10gaGludHMpIHsgaWYgKGhpbnRzLkxlbmd0aCA+IDApIHsgdmFyIHJhbmRvbUhpbnQgPSBoaW50c1tSYW5kb20uUmFuZ2UoMCwgaGludHMuTGVuZ3RoKV07IERlYnVnLkxvZygkIuyLoOu5hOuhnOyatCDsho3sgq3snoQ6IHtyYW5kb21IaW50fSIpOyB9IH0gcHVibGljIHZvaWQgUmVnaXN0ZXJPYmplY3Qoc3RyaW5nIG5hbWUsIEdhbWVPYmplY3Qgb2JqKSB7IHJlZ2lzdGVyZWRPYmplY3RzW25hbWVdID0gb2JqOyBEZWJ1Zy5Mb2coJCJ7bmFtZX0g6rCd7LK06rCAIOuTseuhneuQmOyXiOyKteuLiOuLpC4iKTsgfSBwdWJsaWMgYm9vbCBHZXRQdXp6bGVTdGF0ZShzdHJpbmcga2V5KSB7IHJldHVybiBwdXp6bGVTdGF0ZXMuQ29udGFpbnNLZXkoa2V5KSAmJiBwdXp6bGVTdGF0ZXNba2V5XTsgfSBwdWJsaWMgdm9pZCBTZXRQdXp6bGVTdGF0ZShzdHJpbmcga2V5LCBib29sIHZhbHVlKSB7IHB1enpsZVN0YXRlc1trZXldID0gdmFsdWU7IERlYnVnLkxvZygkIu2NvOymkCDsg4Htg5wg7JeF642w7J207Yq4OiB7a2V5fSA9IHt2YWx1ZX0iKTsgQ2hlY2tWaWN0b3J5Q29uZGl0aW9uKCk7IH0gcHVibGljIHZvaWQgQ2hlY2tWaWN0b3J5Q29uZGl0aW9uKCkgeyBpZiAoR2V0UHV6emxlU3RhdGUoIkFybW9yRXhhbWluZWQiKSAmJiBHZXRQdXp6bGVTdGF0ZSgiQ29vcmRpbmF0ZXNSZXZlYWxlZCIpICYmIEdldFB1enpsZVN0YXRlKCJDaXBoZXJEZWNvZGVkIikgJiYgR2V0UHV6emxlU3RhdGUoIk9yZGVyc09wZW5lZCIpICYmIEdldFB1enpsZVN0YXRlKCJDYW5ub25Qb3NpdGlvbmVkIikpIHsgcm9vbV9jbGVhciA9IHRydWU7IERlYnVnLkxvZygi7LaV7ZWY7ZWp64uI64ukISDrqqjrk6Ag7Y287KaQ7J2EIO2VtOqysO2VmOqzoCDsoITrnrUg6riI6rOg66W8IOyXtOyXiOyKteuLiOuLpCEg7YOI7Lac7JeQIOyEseqzte2WiOyKteuLiOuLpCEiKTsgfSB9IHB1YmxpYyBib29sIEhhc0ludmVudG9yeUl0ZW0oc3RyaW5nIGl0ZW0pIHsgcmV0dXJuIGludmVudG9yeUJvb2wuQ29udGFpbnNLZXkoaXRlbSkgJiYgaW52ZW50b3J5Qm9vbFtpdGVtXTsgfSBwdWJsaWMgdm9pZCBBZGRJbnZlbnRvcnlJdGVtKHN0cmluZyBpdGVtKSB7IGludmVudG9yeUJvb2xbaXRlbV0gPSB0cnVlOyBEZWJ1Zy5Mb2coJCLsnbjrsqTthqDrpqzsl5Age2l0ZW197J20KOqwgCkg7LaU6rCA65CY7JeI7Iq164uI64ukLiIpOyB9IHB1YmxpYyB2b2lkIENvbnN1bWVJbnZlbnRvcnlJdGVtKHN0cmluZyBpdGVtKSB7IGlmIChpbnZlbnRvcnlCb29sLkNvbnRhaW5zS2V5KGl0ZW0pKSB7IGludmVudG9yeUJvb2xbaXRlbV0gPSBmYWxzZTsgRGVidWcuTG9nKCQie2l0ZW197J2EKOulvCkg7IKs7Jqp7ZaI7Iq164uI64ukLiIpOyB9IH0gcHVibGljIGJvb2wgVmFsaWRhdGVEZXBlbmRlbmNpZXMoc3RyaW5nW10gZGVwZW5kZW5jaWVzKSB7IGZvcmVhY2ggKHZhciBkZXAgaW4gZGVwZW5kZW5jaWVzKSB7IGlmICghR2V0UHV6emxlU3RhdGUoZGVwKSkgeyByZXR1cm4gZmFsc2U7IH0gfSByZXR1cm4gdHJ1ZTsgfSBwdWJsaWMgdm9pZCBTZXRTZWxlY3RlZE9iamVjdChHYW1lT2JqZWN0IG9iaikgeyBpZiAoY3VycmVudFNlbGVjdGVkT2JqZWN0ICE9IG51bGwgJiYgY3VycmVudFNlbGVjdGVkT2JqZWN0ICE9IG9iaikgeyBEZWJ1Zy5Mb2coJCJ7Y3VycmVudFNlbGVjdGVkT2JqZWN0Lm5hbWV97J2YIOyEoO2DneydtCDtlbTsoJzrkJjsl4jsirXri4jri6QuIik7IH0gY3VycmVudFNlbGVjdGVkT2JqZWN0ID0gb2JqOyBEZWJ1Zy5Mb2coJCJ7b2JqLm5hbWV97J20KOqwgCkg7ISg7YOd65CY7JeI7Iq164uI64ukLiIpOyB9IHB1YmxpYyB2b2lkIENsZWFyU2VsZWN0aW9uKCkgeyBpZiAoY3VycmVudFNlbGVjdGVkT2JqZWN0ICE9IG51bGwpIHsgRGVidWcuTG9nKCQie2N1cnJlbnRTZWxlY3RlZE9iamVjdC5uYW1lfeydmCDshKDtg53snbQg7ZW07KCc65CY7JeI7Iq164uI64ukLiIpOyBjdXJyZW50U2VsZWN0ZWRPYmplY3QgPSBudWxsOyB9IH0gcHVibGljIGJvb2wgSXNPYmplY3RTZWxlY3RlZChHYW1lT2JqZWN0IG9iaikgeyByZXR1cm4gY3VycmVudFNlbGVjdGVkT2JqZWN0ID09IG9iajsgfSBwdWJsaWMgdm9pZCBTaG93VXNhZ2VJbnN0cnVjdGlvbnMoc3RyaW5nIHVzYWdlKSB7IERlYnVnLkxvZygkIuyCrOyaqeuylToge3VzYWdlfSIpOyB9IH0=",
+        "PaintBrush.cs": "dXNpbmcgVW5pdHlFbmdpbmU7IHVzaW5nIFVuaXR5RW5naW5lLklucHV0U3lzdGVtOyB1c2luZyBTeXN0ZW0uQ29sbGVjdGlvbnM7IHVzaW5nIFN5c3RlbS5Db2xsZWN0aW9ucy5HZW5lcmljOwpwdWJsaWMgY2xhc3MgUGFpbnRCcnVzaCA6IE1vbm9CZWhhdmlvdXIgeyBwcml2YXRlIHN0cmluZ1tdIHJhbmRvbUhpbnRzID0geyLsnbQg67aT7J2AIO2KueuzhO2VnCDsmqnrj4TroZwg7IKs7Jqp65CY7JeI7J2EIOqyg+ydtOuLpC4uLiIsICLrs7TsnbTsp4Ag7JWK64qUIOyeie2BrOulvCDrk5zrn6zrgrwg7IiYIOyeiOydhOq5jC4uLiIsICLrsr3snZgg7KeA64+E7JeQIOyIqOqyqOynhCDqsoPsnbQg7J6I7J2E7KeA64+ELi4uIiwgIuyYiOyIoOqwgOydmCDrj4TqtazroZwg67mE67CA7J2EIOuwne2YgOuztOyekC4uLiIsICLqsJHsmLfsnZgg67mE67CA7J2EIOyViCDtm4Tsl5Ag7IKs7Jqp7ZW07JW8IO2VoCDqsoMg6rCZ64ukLi4uIn07IHZvaWQgU3RhcnQoKSB7IEdhbWVNYW5hZ2VyLkluc3RhbmNlLlJlZ2lzdGVyT2JqZWN0KCJQYWludEJydXNoIiwgZ2FtZU9iamVjdCk7IH0gdm9pZCBVcGRhdGUoKSB7IGlmIChNb3VzZS5jdXJyZW50LnJpZ2h0QnV0dG9uLndhc1ByZXNzZWRUaGlzRnJhbWUpIHsgdmFyIHJheSA9IENhbWVyYS5tYWluLlNjcmVlblBvaW50VG9SYXkoTW91c2UuY3VycmVudC5wb3NpdGlvbi5SZWFkVmFsdWUoKSk7IGlmIChQaHlzaWNzLlJheWNhc3QocmF5LCBvdXQgUmF5Y2FzdEhpdCBoaXQpICYmIGhpdC5jb2xsaWRlci5nYW1lT2JqZWN0ID09IGdhbWVPYmplY3QpIHsgR2FtZU1hbmFnZXIuSW5zdGFuY2UuU2V0U2VsZWN0ZWRPYmplY3QoZ2FtZU9iamVjdCk7IEdhbWVNYW5hZ2VyLkluc3RhbmNlLlNob3dVc2FnZUluc3RydWN0aW9ucygi7Jqw7YG066at7Jy866GcIOu2k+ydhCDsgqzsmqntlZjsl6wg67K97J2YIOyngOuPhOyXkOyEnCDsiKjqsqjsp4Qg7KKM7ZGc66W8IOuTnOufrOuCtOyEuOyalC4iKTsgVXNlUGFpbnRCcnVzaCgpOyB9IH0gaWYgKEtleWJvYXJkLmN1cnJlbnQuaEtleS53YXNQcmVzc2VkVGhpc0ZyYW1lICYmIEdhbWVNYW5hZ2VyLkluc3RhbmNlLklzT2JqZWN0U2VsZWN0ZWQoZ2FtZU9iamVjdCkpIHsgR2FtZU1hbmFnZXIuSW5zdGFuY2UuU2hvd1JhbmRvbUhpbnQocmFuZG9tSGludHMpOyB9IH0gdm9pZCBVc2VQYWludEJydXNoKCkgeyBpZiAoIUdhbWVNYW5hZ2VyLkluc3RhbmNlLkdldFB1enpsZVN0YXRlKCJBcm1vckV4YW1pbmVkIikpIHsgRGVidWcuTG9nKCLrtpPsnbQg66eI66W4IOyDge2DnOuhnCDslYTrrLTqsoPrj4Qg6re466Ck7KeA7KeAIOyViuuKlOuLpC4uLiIpOyByZXR1cm47IH0gaWYgKCFHYW1lTWFuYWdlci5JbnN0YW5jZS5HZXRQdXp6bGVTdGF0ZSgiQ29vcmRpbmF0ZXNSZXZlYWxlZCIpKSB7IEdhbWVNYW5hZ2VyLkluc3RhbmNlLlNldFB1enpsZVN0YXRlKCJDb29yZGluYXRlc1JldmVhbGVkIiwgdHJ1ZSk7IEdhbWVNYW5hZ2VyLkluc3RhbmNlLkFkZEludmVudG9yeUl0ZW0oIk1hcENvb3JkaW5hdGVzIik7IERlYnVnLkxvZygi67aT7Jy866GcIOuyveydmCDsp4Drj4Trpbwg66y47KeA66W07J6QIOuztOydtOyngCDslYrrjZgg7J6J7YGs6rCAIOuCmO2DgOuCrOyKteuLiOuLpCEg7KKM7ZGcIFg6NDIsIFk6NzjsnbQg65Oc65+s64Ks7Iq164uI64ukLiIpOyB9IGVsc2UgeyBEZWJ1Zy5Mb2coIuydtOuvuCDsp4Drj4TsnZgg7Iio6rKo7KeEIOyijO2RnOulvCDrsJzqsqztlojsirXri4jri6QuIFg6NDIsIFk6NzjsnYQg6riw7Ja17ZWY7IS47JqULiIpOyB9IH0gfQ==",
+        "FeatherQuill.cs": "dXNpbmcgVW5pdHlFbmdpbmU7IHVzaW5nIFVuaXR5RW5naW5lLklucHV0U3lzdGVtOyB1c2luZyBTeXN0ZW0uQ29sbGVjdGlvbnM7IHVzaW5nIFN5c3RlbS5Db2xsZWN0aW9ucy5HZW5lcmljOwpwdWJsaWMgY2xhc3MgRmVhdGhlclF1aWxsIDogTW9ub0JlaGF2aW91ciB7IHByaXZhdGUgc3RyaW5nW10gcmFuZG9tSGludHMgPSB7IuydtCDquYPtjpzsnLzroZwg7KSR7JqU7ZWcIOyVlO2YuOulvCDtlbTrj4XtlaAg7IiYIOyeiOydhCDqsoPsnbTri6QuLi4iLCAi7KeA64+E7J2YIOyijO2RnOyZgCDqsJHsmLfsnZgg7Iir7J6Q66W8IOyhsO2Vqe2VtOuztOyekC4uLiIsICLqtbDsgqwg7KCE65617J2YIOu5hOuwgOydtCDsiKjqsqjsoLgg7J6I7J2E7KeA64+ELi4uIiwgIuyYrOuwlOuluCDsiJzshJzroZwg7IKs7Jqp7ZW07JW8IOynhOyLpOydtCDrk5zrn6zrgqAg6rKD7J2064ukLi4uIiwgIuyijO2RnOulvCDslYzslYTrgrgg7ZuE7JeQIOyCrOyaqe2VtOuztOyekC4uLiJ9OyB2b2lkIFN0YXJ0KCkgeyBHYW1lTWFuYWdlci5JbnN0YW5jZS5SZWdpc3Rlck9iamVjdCgiRmVhdGhlclF1aWxsIiwgZ2FtZU9iamVjdCk7IH0gdm9pZCBVcGRhdGUoKSB7IGlmIChNb3VzZS5jdXJyZW50LmxlZnRCdXR0b24ud2FzUHJlc3NlZFRoaXNGcmFtZSkgeyB2YXIgcmF5ID0gQ2FtZXJhLm1haW4uU2NyZWVuUG9pbnRUb1JheShNb3VzZS5jdXJyZW50LnBvc2l0aW9uLlJlYWRWYWx1ZSgpKTsgaWYgKFBoeXNpY3MuUmF5Y2FzdChyYXksIG91dCBSYXljYXN0SGl0IGhpdCkgJiYgaGl0LmNvbGxpZGVyLmdhbWVPYmplY3QgPT0gZ2FtZU9iamVjdCkgeyBHYW1lTWFuYWdlci5JbnN0YW5jZS5TZXRTZWxlY3RlZE9iamVjdChnYW1lT2JqZWN0KTsgR2FtZU1hbmFnZXIuSW5zdGFuY2UuU2hvd1VzYWdlSW5zdHJ1Y3Rpb25zKCLsooztgbTrpq3snLzroZwg6rmD7Y6c7J2EIOyCrOyaqe2VmOyXrCDslZTtmLjrpbwg7ZW064+F7ZWY6rOgIOuMgO2PrCDqsIHrj4Trpbwg6rOE7IKw7ZWY7IS47JqULiIpOyBVc2VGZWF0aGVyUXVpbGwoKTsgfSB9IGlmIChLZXlib2FyZC5jdXJyZW50LmhLZXkud2FzUHJlc3NlZFRoaXNGcmFtZSAmJiBHYW1lTWFuYWdlci5JbnN0YW5jZS5Jc09iamVjdFNlbGVjdGVkKGdhbWVPYmplY3QpKSB7IEdhbWVNYW5hZ2VyLkluc3RhbmNlLlNob3dSYW5kb21IaW50KHJhbmRvbUhpbnRzKTsgfSB9IHZvaWQgVXNlRmVhdGhlclF1aWxsKCkgeyBpZiAoIUdhbWVNYW5hZ2VyLkluc3RhbmNlLkhhc0ludmVudG9yeUl0ZW0oIk1hcENvb3JkaW5hdGVzIikpIHsgRGVidWcuTG9nKCLquYPtjpzsnbQg7J6J7YGs66W8IOuouOq4iOyngCDslYrslYQg6riA7JSo6rCAIOyNqOyngOyngCDslYrripTri6QuLi4iKTsgcmV0dXJuOyB9IGlmICghR2FtZU1hbmFnZXIuSW5zdGFuY2UuR2V0UHV6emxlU3RhdGUoIkNpcGhlckRlY29kZWQiKSkgeyBHYW1lTWFuYWdlci5JbnN0YW5jZS5TZXRQdXp6bGVTdGF0ZSgiQ2lwaGVyRGVjb2RlZCIsIHRydWUpOyBEZWJ1Zy5Mb2coIuq5g+2OnOycvOuhnCDslZTtmLjrpbwg7ZW064+F7ZaI7Iq164uI64ukISDroZzrp4gg7Iir7J6QIElJSS1WSUktSeqzvCDsooztkZwgWDo0MiwgWTo3OOydhCDsobDtlantlZjsl6wg64yA7Y+sIOqwgeuPhCAzMTXrj4Trpbwg6rOE7IKw7ZaI7Iq164uI64ukLiIpOyB9IGVsc2UgeyBEZWJ1Zy5Mb2coIuydtOuvuCDslZTtmLjrpbwg7ZW064+F7ZaI7Iq164uI64ukLiDrjIDtj6wg6rCB64+E64qUIDMxNeuPhOyeheuLiOuLpC4iKTsgfSB9IH0=",
+        "VictorianArmor.cs": "dXNpbmcgVW5pdHlFbmdpbmU7IHVzaW5nIFVuaXR5RW5naW5lLklucHV0U3lzdGVtOyB1c2luZyBTeXN0ZW0uQ29sbGVjdGlvbnM7IHVzaW5nIFN5c3RlbS5Db2xsZWN0aW9ucy5HZW5lcmljOwpwdWJsaWMgY2xhc3MgVmljdG9yaWFuQXJtb3IgOiBNb25vQmVoYXZpb3VyIHsgcHJpdmF0ZSBzdHJpbmdbXSByYW5kb21IaW50cyA9IHsi7J20IOqwkeyYt+ydgCDrp47snYAg7KCE7Yis66W8IOqyrOuOjOuCuCDqsoMg6rCZ64ukLi4uIiwgIuqwgOyKtO2MjSDrtoDrtoTsl5Ag66y07Ja46rCAIOyDiOqyqOyguCDsnojripQg6rKDIOqwmeydgOuNsC4uLiIsICLsnpDshLjtnogg7IK07Y6067O066m0IOyIqOqyqOynhCDrrLjslpHsnbQg7J6I7J2E7KeA64+ELi4uIiwgIuq1sOyduOydmCDrqoXsmIjqsIAg64u06ri0IO2dlOyggeydhCDssL7slYTrs7TsnpAuLi4iLCAi67mb7J20IOu5hOy5mOuKlCDqsIHrj4Tsl5Ag65Sw6528IOuLpOultOqyjCDrs7Tsnbwg7IiYIOyeiOuLpC4uLiJ9OyB2b2lkIFN0YXJ0KCkgeyBHYW1lTWFuYWdlci5JbnN0YW5jZS5SZWdpc3Rlck9iamVjdCgiVmljdG9yaWFuQXJtb3IiLCBnYW1lT2JqZWN0KTsgfSB2b2lkIFVwZGF0ZSgpIHsgaWYgKE1vdXNlLmN1cnJlbnQubGVmdEJ1dHRvbi53YXNQcmVzc2VkVGhpc0ZyYW1lKSB7IHZhciByYXkgPSBDYW1lcmEubWFpbi5TY3JlZW5Qb2ludFRvUmF5KE1vdXNlLmN1cnJlbnQucG9zaXRpb24uUmVhZFZhbHVlKCkpOyBpZiAoUGh5c2ljcy5SYXljYXN0KHJheSwgb3V0IFJheWNhc3RIaXQgaGl0KSAmJiBoaXQuY29sbGlkZXIuZ2FtZU9iamVjdCA9PSBnYW1lT2JqZWN0KSB7IEdhbWVNYW5hZ2VyLkluc3RhbmNlLlNldFNlbGVjdGVkT2JqZWN0KGdhbWVPYmplY3QpOyBHYW1lTWFuYWdlci5JbnN0YW5jZS5TaG93VXNhZ2VJbnN0cnVjdGlvbnMoIuyijO2BtOumreycvOuhnCDqsJHsmLfsnYQg7J6Q7IS47Z6IIOyhsOyCrO2VmOyXrCDsiKjqsqjsp4Qg66Gc66eIIOyIq+yekOulvCDssL7slYTrs7TshLjsmpQuIik7IEV4YW1pbmVBcm1vcigpOyB9IH0gaWYgKEtleWJvYXJkLmN1cnJlbnQuaEtleS53YXNQcmVzc2VkVGhpc0ZyYW1lICYmIEdhbWVNYW5hZ2VyLkluc3RhbmNlLklzT2JqZWN0U2VsZWN0ZWQoZ2FtZU9iamVjdCkpIHsgR2FtZU1hbmFnZXIuSW5zdGFuY2UuU2hvd1JhbmRvbUhpbnQocmFuZG9tSGludHMpOyB9IH0gdm9pZCBFeGFtaW5lQXJtb3IoKSB7IGlmICghR2FtZU1hbmFnZXIuSW5zdGFuY2UuR2V0UHV6emxlU3RhdGUoIkFybW9yRXhhbWluZWQiKSkgeyBHYW1lTWFuYWdlci5JbnN0YW5jZS5TZXRQdXp6bGVTdGF0ZSgiQXJtb3JFeGFtaW5lZCIsIHRydWUpOyBEZWJ1Zy5Mb2coIuqwkeyYt+ydmCDqsIDsirTtjI3sl5DshJwg66Gc66eIIOyIq+yekCBJSUktVklJLUnsnbQg7IOI6rKo7KeEIOqyg+ydhCDrsJzqsqztlojsirXri4jri6QhIOydtOqyg+ydtCDssqsg67KI7Ke4IOuLqOyEnOyduCDqsoMg6rCZ7Iq164uI64ukLiIpOyB9IGVsc2UgeyBEZWJ1Zy5Mb2coIuydtOuvuCDqsJHsmLfsnZgg67mE67CA7J2EIOuwnOqyrO2WiOyKteuLiOuLpC4g66Gc66eIIOyIq+yekCBJSUktVklJLUnsnYQg6riw7Ja17ZWY7IS47JqULiIpOyB9IH0gfQ==",
+        "CeremonialKnife.cs": "dXNpbmcgVW5pdHlFbmdpbmU7IHVzaW5nIFVuaXR5RW5naW5lLklucHV0U3lzdGVtOyB1c2luZyBTeXN0ZW0uQ29sbGVjdGlvbnM7IHVzaW5nIFN5c3RlbS5Db2xsZWN0aW9ucy5HZW5lcmljOwpwdWJsaWMgY2xhc3MgQ2VyZW1vbmlhbEtuaWZlIDogTW9ub0JlaGF2aW91ciB7IHByaXZhdGUgc3RyaW5nW10gcmFuZG9tSGludHMgPSB7IuydtCDsnZjsi53smqkg64uo6rKA7J2AIOykkeyalO2VnCDsmqnrj4TroZwg7IKs7Jqp65CgIOqyg+ydtOuLpC4uLiIsICLrtInsnbjsnYQg7ZW07KCc7ZWY64qU642wIO2VhOyalO2VnCDrj4Tqtazsnbwg7IiYIOyeiOuLpC4uLiIsICLsoIHsoIjtlZwg7Iuc6riw7JeQIOyCrOyaqe2VtOyVvCDtmqjqs7zqsIAg7J6I7J2EIOqyg+ydtOuLpC4uLiIsICLqtbDsgqwg7J2Y7Iud7JeQ7IScIOyCrOyaqeuQmOuNmCDqt4DspJHtlZwg64+E6rWs64ukLi4uIiwgIuyVlO2YuCDtlbTrj4Ug7ZuE7JeQIOygkeq3vO2VoCDsiJgg7J6I7J2EIOqygyDqsJnri6QuLi4ifTsgdm9pZCBTdGFydCgpIHsgR2FtZU1hbmFnZXIuSW5zdGFuY2UuUmVnaXN0ZXJPYmplY3QoIkNlcmVtb25pYWxLbmlmZSIsIGdhbWVPYmplY3QpOyB9IHZvaWQgVXBkYXRlKCkgeyBpZiAoTW91c2UuY3VycmVudC5yaWdodEJ1dHRvbi53YXNQcmVzc2VkVGhpc0ZyYW1lKSB7IHZhciByYXkgPSBDYW1lcmEubWFpbi5TY3JlZW5Qb2ludFRvUmF5KE1vdXNlLmN1cnJlbnQucG9zaXRpb24uUmVhZFZhbHVlKCkpOyBpZiAoUGh5c2ljcy5SYXljYXN0KHJheSwgb3V0IFJheWNhc3RIaXQgaGl0KSAmJiBoaXQuY29sbGlkZXIuZ2FtZU9iamVjdCA9PSBnYW1lT2JqZWN0KSB7IEdhbWVNYW5hZ2VyLkluc3RhbmNlLlNldFNlbGVjdGVkT2JqZWN0KGdhbWVPYmplY3QpOyBHYW1lTWFuYWdlci5JbnN0YW5jZS5TaG93VXNhZ2VJbnN0cnVjdGlvbnMoIuyasO2BtOumreycvOuhnCDsnZjsi53smqkg64uo6rKA7J2EIO2ajeuTne2VmOyXrCDrtInsnbjrkJwg66qF66C57ISc66W8IOyXrOuKlOuNsCDsgqzsmqntlZjshLjsmpQuIik7IFRha2VDZXJlbW9uaWFsS25pZmUoKTsgfSB9IGlmIChLZXlib2FyZC5jdXJyZW50LmhLZXkud2FzUHJlc3NlZFRoaXNGcmFtZSAmJiBHYW1lTWFuYWdlci5JbnN0YW5jZS5Jc09iamVjdFNlbGVjdGVkKGdhbWVPYmplY3QpKSB7IEdhbWVNYW5hZ2VyLkluc3RhbmNlLlNob3dSYW5kb21IaW50KHJhbmRvbUhpbnRzKTsgfSB9IHZvaWQgVGFrZUNlcmVtb25pYWxLbmlmZSgpIHsgaWYgKCFHYW1lTWFuYWdlci5JbnN0YW5jZS5HZXRQdXp6bGVTdGF0ZSgiQ2lwaGVyRGVjb2RlZCIpKSB7IERlYnVnLkxvZygi7J2Y7Iud7JqpIOuLqOqygOydtCDsoJzsnpDrpqzsl5Ag6rOg7KCV65CY7Ja0IOybgOyngeydtOyngCDslYrripTri6QuLi4iKTsgcmV0dXJuOyB9IGlmICghR2FtZU1hbmFnZXIuSW5zdGFuY2UuSGFzSW52ZW50b3J5SXRlbSgiQ2VyZW1vbmlhbEtuaWZlIikpIHsgR2FtZU1hbmFnZXIuSW5zdGFuY2UuQWRkSW52ZW50b3J5SXRlbSgiQ2VyZW1vbmlhbEtuaWZlIik7IERlYnVnLkxvZygi7J2Y7Iud7JqpIOuLqOqygOydhCDtmo3rk53tlojsirXri4jri6QhIOydtOygnCDrtInsnbjrkJwg66qF66C57ISc66W8IOyXtCDsiJgg7J6I7Iq164uI64ukLiIpOyB9IGVsc2UgeyBEZWJ1Zy5Mb2coIuydtOuvuCDsnZjsi53smqkg64uo6rKA7J2EIOqwgOyngOqzoCDsnojsirXri4jri6QuIik7IH0gfSB9",
+        "WarCannon.cs": "dXNpbmcgVW5pdHlFbmdpbmU7IHVzaW5nIFVuaXR5RW5naW5lLklucHV0U3lzdGVtOyB1c2luZyBTeXN0ZW0uQ29sbGVjdGlvbnM7IHVzaW5nIFN5c3RlbS5Db2xsZWN0aW9ucy5HZW5lcmljOwpwdWJsaWMgY2xhc3MgV2FyQ2Fubm9uIDogTW9ub0JlaGF2aW91ciB7IHByaXZhdGUgc3RyaW5nW10gcmFuZG9tSGludHMgPSB7IuydtCDrjIDtj6zripQg7KCV7ZmV7ZWcIOqwgeuPhOuhnCDrp57strDsoLjslbwg7ZWc64ukLi4uIiwgIuuwqeychOqwgeqzvCDqs6Drj4TqsIHsnYQg66qo65GQIOygle2Zle2eiCDshKTsoJXtlbTslbwg7ZWc64ukLi4uIiwgIuu0ieyduOuQnCDrqoXroLnshJzsnZgg7KeA7Iuc7IKs7ZWt7J2EIOuUsOudvOyVvCDtlaAg6rKD7J2064ukLi4uIiwgIuuqqOuToCDtjbzsppDsnZgg7KCV67O066W8IOyihe2Vqe2VtOyEnCDsmKzrsJTrpbgg7JyE7LmY66W8IOywvuyekC4uLiIsICIzMTXrj4Qg67Cp7JyE6rCBLCA0NeuPhCDqs6Drj4TqsIHsnbQg7ZW17Ius7J2064ukLi4uIn07IHByaXZhdGUgZmxvYXQgY3VycmVudEJlYXJpbmcgPSAwZjsgcHJpdmF0ZSBmbG9hdCBjdXJyZW50RWxldmF0aW9uID0gMGY7IHByaXZhdGUgZmxvYXQgdGFyZ2V0QmVhcmluZyA9IDMxNWY7IHByaXZhdGUgZmxvYXQgdGFyZ2V0RWxldmF0aW9uID0gNDVmOyB2b2lkIFN0YXJ0KCkgeyBHYW1lTWFuYWdlci5JbnN0YW5jZS5SZWdpc3Rlck9iamVjdCgiV2FyQ2Fubm9uIiwgZ2FtZU9iamVjdCk7IH0gdm9pZCBVcGRhdGUoKSB7IGlmIChNb3VzZS5jdXJyZW50LmxlZnRCdXR0b24ud2FzUHJlc3NlZFRoaXNGcmFtZSkgeyB2YXIgcmF5ID0gQ2FtZXJhLm1haW4uU2NyZWVuUG9pbnRUb1JheShNb3VzZS5jdXJyZW50LnBvc2l0aW9uLlJlYWRWYWx1ZSgpKTsgaWYgKFBoeXNpY3MuUmF5Y2FzdChyYXksIG91dCBSYXljYXN0SGl0IGhpdCkgJiYgaGl0LmNvbGxpZGVyLmdhbWVPYmplY3QgPT0gZ2FtZU9iamVjdCkgeyBHYW1lTWFuYWdlci5JbnN0YW5jZS5TZXRTZWxlY3RlZE9iamVjdChnYW1lT2JqZWN0KTsgR2FtZU1hbmFnZXIuSW5zdGFuY2UuU2hvd1VzYWdlSW5zdHJ1Y3Rpb25zKCLtmZTsgrTtkZwg7YKk66GcIOuMgO2PrOydmCDrsKnsnITqsIHqs7wg6rOg64+E6rCB7J2EIOyhsOygle2VmOyEuOyalC4gKOKGkeKGkzog6rOg64+E6rCBLCDihpDihpI6IOuwqeychOqwgSkiKTsgfSB9IGlmIChHYW1lTWFuYWdlci5JbnN0YW5jZS5Jc09iamVjdFNlbGVjdGVkKGdhbWVPYmplY3QpKSB7IGlmIChLZXlib2FyZC5jdXJyZW50LmxlZnRBcnJvd0tleS53YXNQcmVzc2VkVGhpc0ZyYW1lKSB7IEFkanVzdENhbm5vbigtMTVmLCAwZik7IH0gaWYgKEtleWJvYXJkLmN1cnJlbnQucmlnaHRBcnJvd0tleS53YXNQcmVzc2VkVGhpc0ZyYW1lKSB7IEFkanVzdENhbm5vbigxNWYsIDBmKTsgfSBpZiAoS2V5Ym9hcmQuY3VycmVudC51cEFycm93S2V5Lndhc1ByZXNzZWRUaGlzRnJhbWUpIHsgQWRqdXN0Q2Fubm9uKDBmLCAxNWYpOyB9IGlmIChLZXlib2FyZC5jdXJyZW50LmRvd25BcnJvd0tleS53YXNQcmVzc2VkVGhpc0ZyYW1lKSB7IEFkanVzdENhbm5vbigwZiwgLTE1Zik7IH0gfSBpZiAoS2V5Ym9hcmQuY3VycmVudC5oS2V5Lndhc1ByZXNzZWRUaGlzRnJhbWUgJiYgR2FtZU1hbmFnZXIuSW5zdGFuY2UuSXNPYmplY3RTZWxlY3RlZChnYW1lT2JqZWN0KSkgeyBHYW1lTWFuYWdlci5JbnN0YW5jZS5TaG93UmFuZG9tSGludChyYW5kb21IaW50cyk7IH0gfSB2b2lkIEFkanVzdENhbm5vbihmbG9hdCBiZWFyaW5nQ2hhbmdlLCBmbG9hdCBlbGV2YXRpb25DaGFuZ2UpIHsgaWYgKCFHYW1lTWFuYWdlci5JbnN0YW5jZS5HZXRQdXp6bGVTdGF0ZSgiT3JkZXJzT3BlbmVkIikpIHsgRGVidWcuTG9nKCLrjIDtj6zqsIAg7Jis67CU66W4IOychOy5mOyXkCDrp57strDsp4Dsp4Ag7JWK7JWEIOyVhOustCDsnbzrj4Qg7J287Ja064KY7KeAIOyViuuKlOuLpC4uLiIpOyByZXR1cm47IH0gY3VycmVudEJlYXJpbmcgPSAoY3VycmVudEJlYXJpbmcgKyBiZWFyaW5nQ2hhbmdlKSAlIDM2MGY7IGlmIChjdXJyZW50QmVhcmluZyA8IDApIGN1cnJlbnRCZWFyaW5nICs9IDM2MGY7IGN1cnJlbnRFbGV2YXRpb24gPSBNYXRoZi5DbGFtcChjdXJyZW50RWxldmF0aW9uICsgZWxldmF0aW9uQ2hhbmdlLCAwZiwgOTBmKTsgRGVidWcuTG9nKCQi64yA7Y+sIOychOy5mCDsobDsoJU6IOuwqeychOqwgSB7Y3VycmVudEJlYXJpbmd964+ELCDqs6Drj4TqsIEge2N1cnJlbnRFbGV2YXRpb25964+EIik7IGlmIChNYXRoZi5BcHByb3hpbWF0ZWx5KGN1cnJlbnRCZWFyaW5nLCB0YXJnZXRCZWFyaW5nKSAmJiBNYXRoZi5BcHByb3hpbWF0ZWx5KGN1cnJlbnRFbGV2YXRpb24sIHRhcmdldEVsZXZhdGlvbikpIHsgaWYgKCFHYW1lTWFuYWdlci5JbnN0YW5jZS5HZXRQdXp6bGVTdGF0ZSgiQ2Fubm9uUG9zaXRpb25lZCIpKSB7IEdhbWVNYW5hZ2VyLkluc3RhbmNlLlNldFB1enpsZVN0YXRlKCJDYW5ub25Qb3NpdGlvbmVkIiwgdHJ1ZSk7IERlYnVnLkxvZygi64yA7Y+s6rCAIOygle2Zle2VnCDsnITsuZjsl5Ag66ee7Law7KGM7Iq164uI64ukISDruYTrsIAg7Ya166Gc6rCAIOyXtOumrOupsCDsoITrnrUg6riI6rOg7JeQIOygkeq3vO2VoCDsiJgg7J6I6rKMIOuQmOyXiOyKteuLiOuLpCEiKTsgfSB9IH0gfQ==",
+        "SealedOrders.cs": "dXNpbmcgVW5pdHlFbmdpbmU7IHVzaW5nIFVuaXR5RW5naW5lLklucHV0U3lzdGVtOyB1c2luZyBTeXN0ZW0uQ29sbGVjdGlvbnM7IHVzaW5nIFN5c3RlbS5Db2xsZWN0aW9ucy5HZW5lcmljOwpwdWJsaWMgY2xhc3MgU2VhbGVkT3JkZXJzIDogTW9ub0JlaGF2aW91ciB7IHByaXZhdGUgc3RyaW5nW10gcmFuZG9tSGludHMgPSB7IuydtCDrtInsnbjrkJwg66qF66C57ISc7JeQ64qUIOykkeyalO2VnCDsp4Dsi5zsgqztla3snbQg65Ok7Ja07J6I64ukLi4uIiwgIuyZgeyKpCDrtInsnbjsnYQg7KCc6rGw7ZWY66Ck66m0IOyggeygiO2VnCDrj4TqtazqsIAg7ZWE7JqU7ZWY64ukLi4uIiwgIuyVlO2YuOulvCDtlbTrj4XtlZwg7ZuE7JeQIOyXtOyWtOuzvCDsiJgg7J6I7J2EIOqyg+ydtOuLpC4uLiIsICLqtbDsgqwg6riw67CA7J20IOuLtOq4tCDstZzsooUg66qF66C57ISc7J24IOqygyDqsJnri6QuLi4iLCAi64Kg7Lm066Gc7Jq0IOuPhOq1rOuhnCDsobDsi6zsiqTrn73qsowg7Je07Ja07JW8IO2VnOuLpC4uLiJ9OyB2b2lkIFN0YXJ0KCkgeyBHYW1lTWFuYWdlci5JbnN0YW5jZS5SZWdpc3Rlck9iamVjdCgiU2VhbGVkT3JkZXJzIiwgZ2FtZU9iamVjdCk7IH0gdm9pZCBVcGRhdGUoKSB7IGlmIChLZXlib2FyZC5jdXJyZW50LmZLZXkud2FzUHJlc3NlZFRoaXNGcmFtZSkgeyB2YXIgcmF5ID0gQ2FtZXJhLm1haW4uU2NyZWVuUG9pbnRUb1JheShNb3VzZS5jdXJyZW50LnBvc2l0aW9uLlJlYWRWYWx1ZSgpKTsgaWYgKFBoeXNpY3MuUmF5Y2FzdChyYXksIG91dCBSYXljYXN0SGl0IGhpdCkgJiYgaGl0LmNvbGxpZGVyLmdhbWVPYmplY3QgPT0gZ2FtZU9iamVjdCkgeyBHYW1lTWFuYWdlci5JbnN0YW5jZS5TZXRTZWxlY3RlZE9iamVjdChnYW1lT2JqZWN0KTsgR2FtZU1hbmFnZXIuSW5zdGFuY2UuU2hvd1VzYWdlSW5zdHJ1Y3Rpb25zKCJG7YKk66W8IOuIhOultOqzoCDsnZjsi53smqkg64uo6rKA7Jy866GcIOu0ieyduOuQnCDrqoXroLnshJzrpbwg7Je07Ja067O07IS47JqULiIpOyBPcGVuU2VhbGVkT3JkZXJzKCk7IH0gfSBpZiAoTW91c2UuY3VycmVudC5sZWZ0QnV0dG9uLndhc1ByZXNzZWRUaGlzRnJhbWUpIHsgdmFyIHJheSA9IENhbWVyYS5tYWluLlNjcmVlblBvaW50VG9SYXkoTW91c2UuY3VycmVudC5wb3NpdGlvbi5SZWFkVmFsdWUoKSk7IGlmIChQaHlzaWNzLlJheWNhc3QocmF5LCBvdXQgUmF5Y2FzdEhpdCBoaXQpICYmIGhpdC5jb2xsaWRlci5nYW1lT2JqZWN0ID09IGdhbWVPYmplY3QpIHsgR2FtZU1hbmFnZXIuSW5zdGFuY2UuU2V0U2VsZWN0ZWRPYmplY3QoZ2FtZU9iamVjdCk7IEdhbWVNYW5hZ2VyLkluc3RhbmNlLlNob3dVc2FnZUluc3RydWN0aW9ucygiRu2CpOulvCDriITrpbTqs6Ag7J2Y7Iud7JqpIOuLqOqygOycvOuhnCDrtInsnbjrkJwg66qF66C57ISc66W8IOyXtOyWtOuztOyEuOyalC4iKTsgfSB9IGlmIChLZXlib2FyZC5jdXJyZW50LmhLZXkud2FzUHJlc3NlZFRoaXNGcmFtZSAmJiBHYW1lTWFuYWdlci5JbnN0YW5jZS5Jc09iamVjdFNlbGVjdGVkKGdhbWVPYmplY3QpKSB7IEdhbWVNYW5hZ2VyLkluc3RhbmNlLlNob3dSYW5kb21IaW50KHJhbmRvbUhpbnRzKTsgfSB9IHZvaWQgT3BlblNlYWxlZE9yZGVycygpIHsgaWYgKCFHYW1lTWFuYWdlci5JbnN0YW5jZS5HZXRQdXp6bGVTdGF0ZSgiQ2lwaGVyRGVjb2RlZCIpIHx8ICFHYW1lTWFuYWdlci5JbnN0YW5jZS5IYXNJbnZlbnRvcnlJdGVtKCJDZXJlbW9uaWFsS25pZmUiKSkgeyBEZWJ1Zy5Mb2coIuu0ieyduOuQnCDrqoXroLnshJzqsIAg64uo64uo7Z6IIOyeoOqyqOyeiOyWtCDsl7Trpqzsp4Ag7JWK64qU64ukLi4uIik7IHJldHVybjsgfSBpZiAoIUdhbWVNYW5hZ2VyLkluc3RhbmNlLkdldFB1enpsZVN0YXRlKCJPcmRlcnNPcGVuZWQiKSkgeyBHYW1lTWFuYWdlci5JbnN0YW5jZS5TZXRQdXp6bGVTdGF0ZSgiT3JkZXJzT3BlbmVkIiwgdHJ1ZSk7IEdhbWVNYW5hZ2VyLkluc3RhbmNlLkNvbnN1bWVJbnZlbnRvcnlJdGVtKCJDZXJlbW9uaWFsS25pZmUiKTsgRGVidWcuTG9nKCLrtInsnbjrkJwg66qF66C57ISc66W8IOyXtOyXiOyKteuLiOuLpCEgJ+uMgO2PrOulvCDrsKnsnITqsIEgMzE164+ELCDqs6Drj4TqsIEgNDXrj4TroZwg7JyE7LmY7Iuc7YKk7Iuc7JikJ+udvOuKlCDstZzsooUg7KeA7Iuc7IKs7ZWt7J20IOygge2YgOyeiOyKteuLiOuLpC4iKTsgfSBlbHNlIHsgRGVidWcuTG9nKCLsnbTrr7gg66qF66C57ISc66W8IOyXtOyXiOyKteuLiOuLpC4g64yA7Y+s66W8IOuwqeychOqwgSAzMTXrj4QsIOqzoOuPhOqwgSA0NeuPhOuhnCDsnITsuZjsi5ztgqTshLjsmpQuIik7IH0gfSB9"
+    },
+    "model_tracking": {
+        "VictorianArmor": "timeout-refine-01978c13-e52e-7489-9b1e-40d386ba0f7d",
+        "PaintBrush": "PaintBrush.fbx",
+        "FeatherQuill": "FeatherQuill.fbx",
+        "SealedOrders": "timeout-refine-01978c13-f166-7489-8057-d44c139de828",
+        "CeremonialKnife": "CeremonialKnife.fbx",
+        "WarCannon": "timeout-refine-01978c13-f192-7708-aa53-c4cd8d7ee95a"
+    },
+    "success": true,
+    "timestamp": "1750402118911"
+}

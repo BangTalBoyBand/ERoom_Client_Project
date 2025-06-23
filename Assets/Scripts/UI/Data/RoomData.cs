@@ -1,136 +1,227 @@
 using System;
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace UI.Data
 {
     /// <summary>
-    /// 방 데이터 구조체 (검색용 키워드 추가)
+    /// 개별 방 정보를 저장하는 데이터 클래스 (통계 전체 표시)
     /// </summary>
     [Serializable]
     public class RoomData
     {
-        [Header("기본 정보")] public string roomId;
-        public string roomTitle;
-        public string roomDescription;
-        public string themeName;
+        [Header("기본 정보")] public string roomId = "";
+        public string roomTitle = "";
+        [TextArea(3, 5)] public string roomDescription = "";
+        public Texture2D thumbnail;
 
-        [Header("게임 설정")] public Difficulty difficulty;
-        public int maxPlayers = 4;
-        public int timeLimit = 60; // 분 단위
+        [Header("테마")] public string themeName = ""; // 우주선, 물류창고, 빅토리아, 정신병동 등
 
-        [Header("통계")] public int likeCount;
-        public int playCount;
-        public int commentCount;
-        public int currentPlayers;
-        public float averageRating = 4.5f;
+        [Header("통계")] public int likeCount = 0;
+        public int playCount = 0;
+        public int commentCount = 0;
 
-        [Header("미디어")] public Texture2D thumbnail;
-        public List<Texture2D> screenshots;
+        [Header("난이도")] public Difficulty difficulty = Difficulty.Medium;
 
-        [Header("메타 정보")] public string creatorName;
-        public string creatorId;
-        public DateTime createdDate;
-        public DateTime lastUpdated;
-        public bool isFeatured;
-        public bool isPublished = true;
+        [Header("플레이어 정보")] public int currentPlayers = 0;
+
+        [Header("메타 정보")] public string creatorName = "";
+        public DateTime createdDate = DateTime.Now;
+        public DateTime lastUpdated = DateTime.Now;
 
         /// <summary>
         /// 기본 생성자
         /// </summary>
         public RoomData()
         {
-            screenshots = new List<Texture2D>();
+            // 기본값 설정
+            roomId = "";
+            roomTitle = "";
+            roomDescription = "";
+            themeName = "";
+            likeCount = 0;
+            playCount = 0;
+            commentCount = 0;
+            difficulty = Difficulty.Medium;
+            currentPlayers = 0;
+            creatorName = "";
+            createdDate = DateTime.Now;
+            lastUpdated = DateTime.Now;
         }
 
         /// <summary>
-        /// 잘린 설명 텍스트 가져오기
+        /// 복사 생성자
+        /// </summary>
+        public RoomData(RoomData other)
+        {
+            if (other != null)
+            {
+                roomId = other.roomId ?? "";
+                roomTitle = other.roomTitle ?? "";
+                roomDescription = other.roomDescription ?? "";
+                thumbnail = other.thumbnail;
+                themeName = other.themeName ?? "";
+                likeCount = other.likeCount;
+                playCount = other.playCount;
+                commentCount = other.commentCount;
+                difficulty = other.difficulty;
+                currentPlayers = other.currentPlayers;
+                creatorName = other.creatorName ?? "";
+                createdDate = other.createdDate;
+                lastUpdated = other.lastUpdated;
+            }
+        }
+
+        /// <summary>
+        /// 방 설명을 지정된 줄 수만큼 표시하고 나머지는 생략
         /// </summary>
         public string GetTruncatedDescription(int maxLines = 2, int maxCharsPerLine = 30)
         {
-            if (string.IsNullOrEmpty(roomDescription))
-                return "설명이 없습니다.";
-
-            var lines = roomDescription.Split('\n');
-            var result = "";
-            var lineCount = 0;
-
-            foreach (var line in lines)
+            try
             {
-                if (lineCount >= maxLines)
+                if (string.IsNullOrEmpty(roomDescription))
+                    return "";
+
+                var lines = roomDescription.Split('\n');
+                var result = "";
+                var lineCount = 0;
+
+                foreach (var line in lines)
                 {
-                    result += "...";
-                    break;
+                    if (lineCount >= maxLines)
+                    {
+                        result = result.TrimEnd() + "...";
+                        break;
+                    }
+
+                    if (line.Length > maxCharsPerLine)
+                    {
+                        result += line.Substring(0, Math.Max(0, maxCharsPerLine - 3)) + "...\n";
+                        lineCount++;
+                    }
+                    else
+                    {
+                        result += line + "\n";
+                        lineCount++;
+                    }
                 }
 
-                if (line.Length > maxCharsPerLine)
-                {
-                    result += line.Substring(0, maxCharsPerLine - 3) + "...\n";
-                }
-                else
-                {
-                    result += line + "\n";
-                }
-
-                lineCount++;
+                return result.TrimEnd();
             }
-
-            return result.TrimEnd();
+            catch (Exception e)
+            {
+                Debug.LogError($"[RoomData] 설명 자르기 오류: {e.Message}");
+                return roomDescription ?? "";
+            }
         }
 
         /// <summary>
-        /// 포맷된 좋아요 수 가져오기
+        /// 좋아요 수를 포맷된 문자열로 반환 - 전체 숫자 표시
         /// </summary>
         public string GetFormattedLikeCount()
         {
-            if (likeCount >= 1000000)
-                return $"{likeCount / 1000000f:F1}M";
-            if (likeCount >= 1000)
-                return $"{likeCount / 1000f:F1}K";
-            return likeCount.ToString();
+            return FormatNumber(likeCount);
         }
 
         /// <summary>
-        /// 포맷된 플레이 수 가져오기
+        /// 플레이 횟수를 포맷된 문자열로 반환 - 전체 숫자 표시
         /// </summary>
         public string GetFormattedPlayCount()
         {
-            if (playCount >= 1000000)
-                return $"{playCount / 1000000f:F1}M";
-            if (playCount >= 1000)
-                return $"{playCount / 1000f:F1}K";
-            return playCount.ToString();
+            return FormatNumber(playCount);
         }
 
         /// <summary>
-        /// 포맷된 댓글 수 가져오기
+        /// 댓글 수를 포맷된 문자열로 반환 - 전체 숫자 표시
         /// </summary>
         public string GetFormattedCommentCount()
         {
-            if (commentCount >= 1000)
-                return $"{commentCount / 1000f:F1}K";
-            return commentCount.ToString();
+            return FormatNumber(commentCount);
         }
 
         /// <summary>
-        /// 생성일 포맷
+        /// 숫자 포맷팅 - K, M 사용하지 않고 전체 표시
         /// </summary>
-        public string GetFormattedCreatedDate()
+        private string FormatNumber(int number)
         {
-            var timeDiff = DateTime.Now - createdDate;
+            try
+            {
+                return number.ToString("#,##0");
+            }
+            catch (Exception e)
+            {
+                Debug.LogError($"[RoomData] 숫자 포맷팅 오류: {e.Message}");
+                return number.ToString();
+            }
+        }
 
-            if (timeDiff.TotalMinutes < 60)
-                return $"{(int)timeDiff.TotalMinutes}분 전";
-            if (timeDiff.TotalHours < 24)
-                return $"{(int)timeDiff.TotalHours}시간 전";
-            if (timeDiff.TotalDays < 7)
-                return $"{(int)timeDiff.TotalDays}일 전";
-            if (timeDiff.TotalDays < 30)
-                return $"{(int)(timeDiff.TotalDays / 7)}주 전";
-            if (timeDiff.TotalDays < 365)
-                return $"{(int)(timeDiff.TotalDays / 30)}달 전";
+        /// <summary>
+        /// 방 데이터 유효성 검사
+        /// </summary>
+        public bool IsValid()
+        {
+            return !string.IsNullOrEmpty(roomId) && !string.IsNullOrEmpty(roomTitle);
+        }
 
-            return $"{(int)(timeDiff.TotalDays / 365)}년 전";
+        /// <summary>
+        /// 인기도 계산 (좋아요 + 플레이 수 + 댓글 수)
+        /// </summary>
+        public int GetPopularityScore()
+        {
+            try
+            {
+                return (likeCount * 3) + (playCount * 2) + commentCount;
+            }
+            catch (Exception e)
+            {
+                Debug.LogError($"[RoomData] 인기도 계산 오류: {e.Message}");
+                return 0;
+            }
+        }
+
+        /// <summary>
+        /// 방 나이 계산 (일 단위)
+        /// </summary>
+        public int GetAgeInDays()
+        {
+            try
+            {
+                return (DateTime.Now - createdDate).Days;
+            }
+            catch (Exception e)
+            {
+                Debug.LogError($"[RoomData] 방 나이 계산 오류: {e.Message}");
+                return 0;
+            }
+        }
+
+        /// <summary>
+        /// 최근 업데이트 여부 (7일 이내)
+        /// </summary>
+        public bool IsRecentlyUpdated()
+        {
+            try
+            {
+                return (DateTime.Now - lastUpdated).Days <= 7;
+            }
+            catch (Exception e)
+            {
+                Debug.LogError($"[RoomData] 최근 업데이트 확인 오류: {e.Message}");
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// 난이도 텍스트 가져오기
+        /// </summary>
+        public string GetDifficultyText()
+        {
+            return difficulty switch
+            {
+                Difficulty.Easy => "쉬움",
+                Difficulty.Medium => "보통",
+                Difficulty.Hard => "어려움",
+                _ => "보통"
+            };
         }
 
         /// <summary>
@@ -138,64 +229,184 @@ namespace UI.Data
         /// </summary>
         public Color GetDifficultyColor()
         {
-            switch (difficulty)
+            return difficulty switch
             {
-                case Difficulty.Easy:
-                    return new Color(0.54f, 0.71f, 0.69f); // 민트
-                case Difficulty.Medium:
-                    return new Color(0.71f, 0.62f, 0.42f); // 황금
-                case Difficulty.Hard:
-                    return new Color(0.71f, 0.42f, 0.42f); // 빨강
-                default:
-                    return Color.gray;
+                Difficulty.Easy => new Color(0.0f, 1.0f, 0.498f), // Green
+                Difficulty.Medium => new Color(1.0f, 0.596f, 0.0f), // Orange
+                Difficulty.Hard => new Color(0.722f, 0.0f, 0.0f), // Red
+                _ => Color.gray
+            };
+        }
+
+        /// <summary>
+        /// 통계 업데이트
+        /// </summary>
+        public void UpdateStats(int newLikes, int newPlays, int newComments, int newCurrentPlayers)
+        {
+            try
+            {
+                likeCount = Math.Max(0, newLikes);
+                playCount = Math.Max(0, newPlays);
+                commentCount = Math.Max(0, newComments);
+                currentPlayers = Math.Max(0, newCurrentPlayers);
+                lastUpdated = DateTime.Now;
+            }
+            catch (Exception e)
+            {
+                Debug.LogError($"[RoomData] 통계 업데이트 오류: {e.Message}");
             }
         }
 
         /// <summary>
-        /// 방 데이터 검증
+        /// 좋아요 추가
         /// </summary>
-        public bool IsValid()
+        public void AddLike()
         {
-            return !string.IsNullOrEmpty(roomId) &&
-                   !string.IsNullOrEmpty(roomTitle) &&
-                   !string.IsNullOrEmpty(roomDescription) &&
-                   !string.IsNullOrEmpty(themeName) &&
-                   !string.IsNullOrEmpty(creatorName);
+            try
+            {
+                likeCount++;
+                lastUpdated = DateTime.Now;
+            }
+            catch (Exception e)
+            {
+                Debug.LogError($"[RoomData] 좋아요 추가 오류: {e.Message}");
+            }
         }
 
         /// <summary>
-        /// 복사본 생성
+        /// 플레이 횟수 증가
+        /// </summary>
+        public void IncrementPlayCount()
+        {
+            try
+            {
+                playCount++;
+                lastUpdated = DateTime.Now;
+            }
+            catch (Exception e)
+            {
+                Debug.LogError($"[RoomData] 플레이 횟수 증가 오류: {e.Message}");
+            }
+        }
+
+        /// <summary>
+        /// 댓글 추가
+        /// </summary>
+        public void AddComment()
+        {
+            try
+            {
+                commentCount++;
+                lastUpdated = DateTime.Now;
+            }
+            catch (Exception e)
+            {
+                Debug.LogError($"[RoomData] 댓글 추가 오류: {e.Message}");
+            }
+        }
+
+        /// <summary>
+        /// JSON 데이터로부터 RoomData 객체 생성
+        /// </summary>
+        public static RoomData FromJson(string json)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(json))
+                {
+                    return new RoomData();
+                }
+
+                var roomData = JsonUtility.FromJson<RoomData>(json);
+                return roomData ?? new RoomData();
+            }
+            catch (Exception e)
+            {
+                Debug.LogError($"[RoomData] JSON 파싱 오류: {e.Message}");
+                return new RoomData();
+            }
+        }
+
+        /// <summary>
+        /// RoomData 객체를 JSON 문자열로 변환
+        /// </summary>
+        public string ToJson()
+        {
+            try
+            {
+                return JsonUtility.ToJson(this, true);
+            }
+            catch (Exception e)
+            {
+                Debug.LogError($"[RoomData] JSON 변환 오류: {e.Message}");
+                return "{}";
+            }
+        }
+
+        /// <summary>
+        /// 방 데이터 복제
         /// </summary>
         public RoomData Clone()
         {
-            return new RoomData
+            return new RoomData(this);
+        }
+
+        /// <summary>
+        /// 검색 키워드와 매치되는지 확인
+        /// </summary>
+        public bool MatchesKeyword(string keyword)
+        {
+            if (string.IsNullOrEmpty(keyword))
+                return true;
+
+            try
             {
-                roomId = this.roomId,
-                roomTitle = this.roomTitle,
-                roomDescription = this.roomDescription,
-                themeName = this.themeName,
-                difficulty = this.difficulty,
-                maxPlayers = this.maxPlayers,
-                timeLimit = this.timeLimit,
-                likeCount = this.likeCount,
-                playCount = this.playCount,
-                commentCount = this.commentCount,
-                currentPlayers = this.currentPlayers,
-                averageRating = this.averageRating,
-                thumbnail = this.thumbnail,
-                screenshots = new List<Texture2D>(this.screenshots ?? new List<Texture2D>()),
-                creatorName = this.creatorName,
-                creatorId = this.creatorId,
-                createdDate = this.createdDate,
-                lastUpdated = this.lastUpdated,
-                isFeatured = this.isFeatured,
-                isPublished = this.isPublished
-            };
+                keyword = keyword.ToLower();
+
+                return (roomTitle?.ToLower().Contains(keyword) ?? false) ||
+                       (roomDescription?.ToLower().Contains(keyword) ?? false) ||
+                       (themeName?.ToLower().Contains(keyword) ?? false) ||
+                       (creatorName?.ToLower().Contains(keyword) ?? false);
+            }
+            catch (Exception e)
+            {
+                Debug.LogError($"[RoomData] 키워드 매칭 오류: {e.Message}");
+                return false;
+            }
+        }
+
+        /// <summary>
+        /// ToString 오버라이드
+        /// </summary>
+        public override string ToString()
+        {
+            return $"RoomData(ID: {roomId}, Title: {roomTitle}, Theme: {themeName})";
+        }
+
+        /// <summary>
+        /// Equals 오버라이드
+        /// </summary>
+        public override bool Equals(object obj)
+        {
+            if (obj is RoomData other)
+            {
+                return roomId == other.roomId;
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// GetHashCode 오버라이드
+        /// </summary>
+        public override int GetHashCode()
+        {
+            return roomId?.GetHashCode() ?? 0;
         }
     }
 
     /// <summary>
-    /// 난이도 열거형
+    /// 방 난이도 열거형
     /// </summary>
     public enum Difficulty
     {

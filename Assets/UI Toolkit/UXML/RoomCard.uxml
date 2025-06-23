@@ -1,12 +1,10 @@
 <UXML xmlns="UnityEngine.UIElements" editor-extension-mode="False">
     <Style
-        src="project://database/Assets/UI%20Toolkit/USS/MainStyle.uss?fileID=7433441132597879392&amp;guid=af25c2a8cb02f474d84f63ee4ebf8f80&amp;type=3#MainStyle" />
-    <Style
-        src="project://database/Assets/UI%20Toolkit/USS/Components.uss?fileID=7433441132597879392&amp;guid=744066a59e7bb4744996b7671c008c52&amp;type=3#Components" />
-    <Style
-        src="project://database/Assets/UI%20Toolkit/USS/BorderFixes.uss?fileID=7433441132597879392&amp;guid=borderfixesguid&amp;type=3#BorderFixes" />
+        src="project://database/Assets/UI/Styles/Components.uss?fileID=7433441132597879392&amp;guid=744066a59e7bb4744996b7671c008c52&amp;type=3#Components" />
+
     <VisualElement name="room-card-template" class="room-card">
         <VisualElement name="thumbnail" class="room-thumbnail">
+            <Label name="thumbnail-icon" text="" class="room-thumbnail-icon" />
             <VisualElement name="players-badge" class="players-badge">
                 <Label name="player-count" text="0" class="player-count-text" />
                 <Label text=" 플레이 중" class="player-label" />
@@ -16,6 +14,7 @@
             </VisualElement>
             <VisualElement name="hover-overlay" class="hover-overlay">
                 <Button name="quick-play-btn" class="quick-play-btn">
+                    <Label text="▶" class="play-icon" />
                     <Label text="바로 플레이" class="play-text" />
                 </Button>
             </VisualElement>
@@ -29,26 +28,18 @@
             <Label name="room-description" text="방 설명이 여기에 표시됩니다..." class="room-description" />
             <VisualElement name="room-stats" class="room-stats">
                 <VisualElement class="stat-item">
-                    <Label name="like-count" text="좋아요 0" class="stat-value" />
+                    <Label text="L" class="stat-icon" />
+                    <Label name="like-count" text="0" class="stat-value" />
                 </VisualElement>
                 <VisualElement class="stat-item">
-                    <Label name="play-count" text="플레이 0" class="stat-value" />
+                    <Label text="P" class="stat-icon" />
+                    <Label name="play-count" text="0" class="stat-value" />
                 </VisualElement>
                 <VisualElement class="stat-item">
-                    <Label name="comment-count" text="댓글 0" class="stat-value" />
-                </VisualElement>
-                <VisualElement class="stat-item rating">
-                    <Label name="rating" text="평점 4.5" class="stat-value" />
+                    <Label text="C" class="stat-icon" />
+                    <Label name="comment-count" text="0" class="stat-value" />
                 </VisualElement>
             </VisualElement>
-        </VisualElement>
-        <VisualElement name="card-actions" class="card-actions" style="display: none;">
-            <Button name="favorite-btn" text="즐겨찾기" class="action-btn">
-            </Button>
-            <Button name="share-btn" text="공유" class="action-btn">
-            </Button>
-            <Button name="more-btn" text="더보기" class="action-btn">
-            </Button>
         </VisualElement>
     </VisualElement>
 </UXML>

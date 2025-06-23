@@ -1234,9 +1234,32 @@ MonoBehaviour:
   scrollView: {fileID: 1367305035}
   contentParent: {fileID: 1535814963}
   objectToUIItemPrefab: {fileID: 5070800730235240143, guid: 6c8e971106dd71149bd740ffbbbf94d0, type: 3}
+  placementUICanvas: {fileID: 0}
+  placementText: {fileID: 0}
   selectedColor: {r: 0, g: 1, b: 1, a: 1}
   normalColor: {r: 1, g: 1, b: 1, a: 1}
   hoveredColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
+  validPlacementMaterial: {fileID: 0}
+  invalidPlacementMaterial: {fileID: 0}
+  followDistance: 2
+  obstacleLayerMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  objectRadius: 0.5
+  maxPlacementDistance: 2
+  minDistanceFromOtherObjects: 0.1
+  objectLayerMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  minDistanceFromPlayer: 1
+  maxDistanceFromPlayer: 2
+  positionUpdateThreshold: 0.05
+  positionSmoothSpeed: 6
+  positionStabilityTime: 0.3
+  useMouseMovementThreshold: 1
+  mouseMovementThreshold: 10
+  cameraFollowDistance: 3
+  cameraFollowHeight: 0
 --- !u!1 &1448404481
 GameObject:
   m_ObjectHideFlags: 0
@@ -4577,6 +4600,10 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: -102.5
       objectReference: {fileID: 0}
+    - target: {fileID: 3662210064388027199, guid: 0ff3366e667a71f4abb98cdfc26e0ed8, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 4588384981379333345, guid: 0ff3366e667a71f4abb98cdfc26e0ed8, type: 3}
       propertyPath: m_GlobalFontAsset
       value: 
@@ -4623,10 +4650,18 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4831945535175463693, guid: 0ff3366e667a71f4abb98cdfc26e0ed8, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -150
+      value: -145
       objectReference: {fileID: 0}
     - target: {fileID: 4831945535175463693, guid: 0ff3366e667a71f4abb98cdfc26e0ed8, type: 3}
       propertyPath: m_ConstrainProportionsScale
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5659519461235634442, guid: 0ff3366e667a71f4abb98cdfc26e0ed8, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5690723970943833561, guid: 0ff3366e667a71f4abb98cdfc26e0ed8, type: 3}
+      propertyPath: m_IsActive
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6029948411084477273, guid: 0ff3366e667a71f4abb98cdfc26e0ed8, type: 3}

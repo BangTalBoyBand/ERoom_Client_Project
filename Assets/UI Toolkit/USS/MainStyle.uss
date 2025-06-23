@@ -1,7 +1,3 @@
-/* ===========================
-   Main Styles - Mystery Theme (Unity UI Toolkit Compatible)
-   =========================== */
-
 /* Root Variables */
 :root {
     /* Colors - Dark Mystery Palette */
@@ -19,11 +15,10 @@
     --bg-card: rgba(28, 38, 35, 0.95);
 
     /* Text Colors */
-        --bg-input: rgb(50, 55, 60);
-        --bg-input-hover: rgb(60, 65, 70);
-    --text-primary: rgb(220, 220, 210);
-    --text-secondary: rgb(160, 165, 158);
-    --text-muted: rgb(110, 115, 108);
+    --text-primary: rgb(240, 240, 230);
+    --text-secondary: rgb(180, 185, 178);
+    --text-muted: rgb(130, 135, 128);
+    --text-light: rgb(200, 205, 198);
 
     /* Borders */
     --border-color: rgba(138, 180, 176, 0.3);
@@ -42,16 +37,16 @@
     --radius-lg: 12px;
     --radius-full: 50%;
 
-    /* Transitions - Unity에서는 사용 안함 */
-    --transition-fast: 0.3s;
-    --transition-normal: 0.4s;
-    --transition-slow: 0.6s;
+    /* Transitions */
+    --transition-fast: 0.3s ease;
+    --transition-normal: 0.4s ease;
+    --transition-slow: 0.6s ease;
 }
 
-/* Base Styles */
+/* Base Styles - 기본 폰트 크기 */
 Label {
     -unity-text-align: middle-left;
-    font-size: 18px;
+    font-size: 22px; /* 기본 폰트 크기 증가 */
 }
 
 Button Label {
@@ -62,17 +57,7 @@ TextField > TextInput {
     -unity-text-align: middle-left;
     color: var(--text-primary);
     background-color: transparent;
-    font-size: 18px;
-}
-
-.stat-icon {
     font-size: 20px;
-    -unity-text-align: middle-center;
-}
-
-.theme-icon {
-    font-size: 28px;
-    -unity-text-align: middle-center;
 }
 
 /* Main Container */
@@ -96,530 +81,299 @@ ScrollView > .unity-scroll-view__content-container {
 
 /* 스크롤바 완전 숨기기 */
 .unity-scroller--vertical {
-    visibility: hidden;
+    display: none;
     width: 0;
+    opacity: 0;
 }
 
 .unity-scroller--horizontal {
-    visibility: hidden;
+    display: none;
     height: 0;
-}
-
-.unity-scroller__low-button,
-.unity-scroller__high-button,
-.unity-scroller__slider {
-    visibility: hidden;
+    opacity: 0;
 }
 
 /* 스크롤뷰 드래그 가능하게 설정 */
 .room-grid-scroll {
     flex: 1;
-    overflow: scroll;
+    overflow: hidden;
 }
 
 .room-grid-scroll > .unity-scroll-view__content-viewport {
-    overflow: visible;
+    overflow: hidden;
 }
 
-.room-grid-scroll > .unity-scroll-view__content-container {
-    flex-direction: column;
-    flex-grow: 0;
-    align-self: stretch;
-}
-
-/* Navigation Bar */
+/* Navigation Bar - Redesigned */
 .navigation-bar {
-    height: 80px;
+    height: 85px; /* 높이 증가 */
     background-color: rgba(18, 24, 22, 0.98);
     border-bottom-width: 1px;
     border-bottom-color: var(--border-color);
     flex-direction: row;
     align-items: center;
-    padding: 0 30px;
-    justify-content: space-between;
+    padding: 0 35px;
+    justify-content: flex-start;
 }
 
-/* Navigation Left Section */
 .nav-left-section {
     flex-direction: row;
     align-items: center;
+    width: 280px; /* 너비 증가 */
+    padding-left: 15px;
+}
+
+.nav-center-section {
+    flex: 1;
+    justify-content: flex-start;
+    align-items: center;
+    flex-direction: row;
+    padding-left: 20px;
+}
+
+.nav-right-section {
+    flex-direction: row;
+    align-items: center;
+    flex: 0 0 auto;
+    margin-left: auto;
 }
 
 .game-logo {
-    font-size: 36px;
+    font-size: 52px; /* 로고 크기 대폭 증가 */
+    -unity-font-style: bold;
+    color: var(--text-primary);
+}
+
+/* Help Button */
+.help-button {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-full);
+    background-color: rgba(32, 42, 39, 0.8);
+    border-width: 1px;
+    border-color: var(--border-color);
+    margin-left: 10px;
+    align-items: center;
+    justify-content: center;
+    transition-property: all;
+    transition-duration: var(--transition-normal);
+}
+
+.help-button Label {
+    font-size: 18px;
     -unity-font-style: bold;
     color: var(--text-primary);
     -unity-text-align: middle-center;
-    margin-right: 15px;
+    margin: 0;
+    padding: 0;
 }
 
-.help-icon-button {
-    width: 44px;
-    height: 44px;
-    background-color: transparent;
-    border-radius: var(--radius-full);
-    border-width: 1px;
-    border-color: var(--border-color);
-    align-items: center;
-    justify-content: center;
-    font-size: 24px;
-    color: var(--text-secondary);
-}
-
-.help-icon-button:hover {
-    background-color: rgba(138, 180, 176, 0.1);
+.help-button:hover {
+    background-color: rgba(138, 180, 176, 0.15);
     border-color: var(--primary-color);
+}
+
+.help-button:hover Label {
     color: var(--primary-color);
 }
 
-/* Navigation Center Section */
-.nav-center-section {
-    flex-direction: row;
-    align-items: center;
-    margin-left: -100px; /* 왼쪽으로 이동 */
-}
-
+/* Navigation Tabs - 탭 스타일로 변경 */
 .nav-tab {
-    margin: 0 5px;
-    padding: 14px 32px;
     background-color: transparent;
     border-width: 0;
+    padding: 8px 20px;
+    margin-right: 15px;
+    color: var(--text-secondary);
+    font-size: 22px; /* 폰트 크기 증가 */
+    transition-property: all;
+    transition-duration: var(--transition-fast);
     border-bottom-width: 3px;
     border-bottom-color: transparent;
-    border-radius: 0;
-    color: var(--text-secondary);
-    font-size: 20px;
-    -unity-text-align: middle-center;
 }
 
 .nav-tab:hover {
     color: var(--text-primary);
-    border-bottom-color: rgba(138, 180, 176, 0.3);
 }
 
 .nav-tab.active {
     color: var(--primary-color);
     border-bottom-color: var(--primary-color);
-    -unity-font-style: bold;
 }
 
-/* User Section */
-.user-section {
-    flex-direction: row;
-    align-items: center;
-}
-
-/* Search Container */
+/* Search Container - 개선된 스타일 */
 .search-container {
-    margin-right: 20px;
     flex-direction: row;
     align-items: center;
+    background-color: rgba(28, 38, 35, 0.6);
+    border-radius: 25px;
+    border-width: 1px;
+    border-color: var(--border-color);
+    padding: 4px 4px 4px 20px;
+    margin-left: auto;
+    margin-right: 20px;
+    transition-property: all;
+    transition-duration: var(--transition-normal);
 }
 
+.search-container:hover {
+    border-color: rgba(138, 180, 176, 0.5);
+    background-color: rgba(32, 42, 39, 0.7);
+}
+
+/* 검색 입력 필드 - 박스 제거 */
 .search-input {
-    width: 280px;
-    height: 48px;
+    width: 350px;
     background-color: transparent;
     border-width: 0;
-    border-bottom-width: 2px;
-    border-bottom-color: rgba(138, 180, 176, 0.3);
-    border-radius: 0;
-    padding-left: 10px;
-    padding-right: 10px;
     color: var(--text-primary);
     font-size: 18px;
-    -unity-text-align: middle-left;
+    padding: 8px 4px;
 }
 
-.search-input:focus {
-    border-bottom-color: var(--primary-color);
+.search-input > TextInput {
     background-color: transparent;
+    padding: 0;
+    border-width: 0;
 }
 
-/* 검색 필드 내부 입력 영역 */
-.search-input > .unity-text-field__input {
+/* TextField 라벨 숨기기 */
+.search-input > Label {
+    display: none;
+}
+
+/* TextField 박스 완전 제거 */
+.search-input .unity-text-field__input {
     background-color: transparent;
     border-width: 0;
     padding: 0;
-    color: var(--text-primary);
+    margin: 0;
 }
 
-.search-button {
-    height: 48px;
-    padding: 0 24px;
-    margin-left: 10px;
-    background-color: rgba(138, 180, 176, 0.15);
+.search-input:focus {
+    border-width: 0;
+}
+
+.search-input:focus > TextInput {
+    background-color: transparent;
+    border-width: 0;
+}
+
+.search-button, .reset-button {
+    padding: 8px 16px;
+    background-color: rgba(138, 180, 176, 0.1);
     border-width: 1px;
-    border-color: var(--border-color);
-    border-radius: var(--radius-sm);
-    color: var(--primary-color);
-    font-size: 18px;
+    border-color: transparent;
+    border-radius: 20px;
+    color: var(--text-secondary);
+    font-size: 16px;
+    margin-left: 5px;
+    transition-property: all;
+    transition-duration: var(--transition-fast);
 }
 
-.search-button:hover {
-    background-color: rgba(138, 180, 176, 0.25);
+.search-button:hover, .reset-button:hover {
+    background-color: rgba(138, 180, 176, 0.2);
     border-color: var(--primary-color);
+    color: var(--primary-color);
 }
 
-/* Credits Container */
-.credits-container {
+/* Coins Display - 개선된 디자인 */
+.coins-display {
     flex-direction: row;
     align-items: center;
-    margin-right: 20px;
-}
-
-.credits-display {
-    height: 48px; /* 버튼과 높이 맞춤 */
-    flex-direction: row;
-    align-items: center;
-    background-color: rgba(180, 134, 107, 0.12);
+    background-color: rgba(28, 38, 35, 0.8);
     border-width: 1px;
-    border-color: rgba(180, 134, 107, 0.25);
-    border-right-width: 0; /* 오른쪽 테두리 제거 */
-    border-radius: var(--radius-sm) 0 0 var(--radius-sm);
-    padding: 0 20px; /* 패딩 조정 */
-}
-
-.credits-amount {
-    color: var(--accent-color);
-    font-size: 20px;
-    -unity-font-style: bold;
-    margin-right: 6px;
-}
-
-.credits-symbol {
-    font-size: 20px;
-    color: var(--accent-color);
-    -unity-font-style: bold;
-}
-
-.add-credits-button {
-    width: 48px;
-    height: 48px;
-    background-color: rgba(180, 134, 107, 0.2);
-    border-width: 1px;
-    border-color: rgba(180, 134, 107, 0.35);
-    border-left-width: 1px; /* 왼쪽 테두리 추가하여 구분감 */
-    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-    color: var(--accent-color);
-    font-size: 24px;
-    -unity-font-style: bold;
-}
-
-.add-credits-button:hover {
-    background-color: rgba(180, 134, 107, 0.3);
-    border-color: var(--accent-color);
-}
-
-.user-avatar {
-    width: 54px;
-    height: 54px;
-    background-color: var(--bg-tertiary);
-    border-radius: var(--radius-full);
-    border-width: 2px;
     border-color: var(--border-color);
-    align-items: center;
-    justify-content: center;
-    font-size: 26px;
+    border-radius: 25px;
+    padding: 6px 8px 6px 16px;
     margin-right: 10px;
 }
 
-.user-avatar Label {
-    -unity-text-align: middle-center;
+.coins-amount {
+    color: var(--accent-color);
+    font-size: 20px; /* 폰트 크기 증가 */
+    -unity-font-style: bold;
+    margin-right: 8px;
 }
 
-.user-avatar:hover {
-    scale: 1.05 1.05;
-    border-color: var(--primary-color);
+.coins-label {
+    color: var(--text-secondary);
+    font-size: 16px;
+    margin-right: 10px;
 }
 
-/* Settings Button */
-.settings-button {
-    width: 44px;
-    height: 44px;
+.add-coins-button {
+    width: 28px;
+    height: 28px;
     background-color: transparent;
     border-radius: var(--radius-full);
     border-width: 1px;
-    border-color: var(--border-color);
+    border-color: var(--accent-color);
+    color: var(--accent-color);
+    padding: 0;
     align-items: center;
     justify-content: center;
-    font-size: 22px;
-    color: var(--text-secondary);
+    transition-property: all;
+    transition-duration: var(--transition-normal);
 }
 
-.settings-button:hover {
-    background-color: rgba(138, 180, 176, 0.1);
-    border-color: var(--primary-color);
-    color: var(--primary-color);
-}
-
-/* Settings Popup */
-.settings-popup {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    translate: -50% -50% 0;
-    width: 600px;
-    background-color: var(--bg-secondary);
-    border-width: 1px;
-    border-color: var(--border-color);
-    border-radius: var(--radius-lg);
-    padding: 40px;
-}
-
-.settings-popup-title {
-    font-size: 28px;
-    color: var(--text-primary) !important;
+.add-coins-button Label {
+    font-size: 20px;
     -unity-font-style: bold;
-    margin-bottom: 30px;
+    color: var(--accent-color);
+    -unity-text-align: middle-center;
+    margin: 0;
+    padding: 0;
 }
 
-.settings-section {
-    margin-bottom: 25px;
-    border-bottom-width: 1px;
-    border-bottom-color: var(--border-color);
-    padding-bottom: 20px;
-}
-
-.settings-section.last-section {
-    border-bottom-width: 0;
-    margin-bottom: 15px;
-    padding-bottom: 0;
-}
-
-.settings-label {
-    margin-bottom: 15px;
-    font-size: 18px;
-    color: var(--primary-color);
-    -unity-font-style: bold;
-}
-
-.settings-buttons {
-    flex-direction: row;
-    justify-content: flex-end;
-    margin-top: 30px;
-    padding-top: 20px;
-    border-top-width: 1px;
-    border-top-color: var(--border-color);
-}
-
-.settings-buttons > Button {
-    margin-left: 15px;
-    min-width: 100px;
-}
-
-.settings-slider {
-    margin: 10px 0 20px;
-}
-
-.settings-slider .unity-label {
-    color: var(--text-primary) !important;
-    opacity: 1 !important;
-    margin-bottom: 5px;
-}
-
-/* 슬라이더 스타일 */
-.unity-slider .unity-base-slider__tracker {
-    height: 4px;
-    background-color: rgba(138, 180, 176, 0.3);
-    border-width: 0;
-}
-
-.unity-slider .unity-base-slider__dragger {
-    width: 18px;
-    height: 18px;
-    background-color: var(--primary-color);
-    border-width: 0;
-    border-radius: var(--radius-full);
-    top: -7px;
-}
-
-.unity-slider:hover .unity-base-slider__dragger {
-    background-color: var(--primary-color);
+.add-coins-button:hover {
+    background-color: rgba(180, 134, 107, 0.2);
     scale: 1.1;
 }
 
-/* 드롭다운 스타일 개선 */
-.unity-dropdown-field {
-    background-color: var(--bg-secondary);
-    border-color: var(--border-color);
-    border-width: 1px;
-    border-radius: var(--radius-md);
-    padding: 10px 15px;
-    margin: 5px 0 15px;
-    min-width: 240px;
-}
-
-.unity-dropdown-field:hover {
-    background-color: rgba(138, 180, 176, 0.3);
-    border-color: var(--primary-color);
-}
-
-.unity-dropdown-field .unity-text-element {
-    color: var(--text-primary) !important;
-    opacity: 1 !important;
-    font-size: 16px;
-}
-
-.unity-dropdown-field__label {
-    color: var(--text-primary) !important;
-    opacity: 1 !important;
-    font-size: 16px;
-    -unity-font-style: bold;
-}
-
-.unity-popup-field__input {
-    color: var(--text-primary) !important;
-    opacity: 1 !important;
-}
-
-.settings-popup-title {
-    font-size: 28px;
-    -unity-font-style: bold;
-    color: var(--text-primary);
-    margin-bottom: 30px;
-    -unity-text-align: middle-center;
-}
-
-.settings-section {
-    margin-bottom: 25px;
-    padding-bottom: 25px;
-    border-bottom-width: 1px;
-    border-bottom-color: rgba(138, 180, 176, 0.2);
-}
-
-.settings-section.last-section {
-    border-bottom-width: 0;
-}
-
-.settings-label {
-    font-size: 20px;
-    color: var(--text-primary) !important;
-    margin-bottom: 15px;
-    -unity-font-style: bold;
-    opacity: 1 !important;
-}
-
-/* Resolution Dropdown */
-.resolution-dropdown {
-    width: 100%;
-    height: 48px;
-    background-color: rgba(28, 38, 35, 0.6);
-    border-width: 1px;
-    border-color: var(--border-color);
-    border-radius: var(--radius-sm);
-    padding: 0 20px;
-    color: var(--text-primary);
-    font-size: 18px;
-}
-
-/* Screen Mode Radio */
-.screen-mode-radio {
-    flex-direction: row;
-    margin: 10px 0 15px;
-}
-
-.screen-mode-radio .unity-radio-button {
-    margin-right: 15px;
-}
-
-.screen-mode-radio .unity-radio-button__label {
-    color: var(--text-primary) !important;
-    font-size: 16px;
-    opacity: 1 !important;
-    margin-left: 5px;
-}
-
-.screen-mode-radio .unity-radio-button:checked .unity-radio-button__label {
-    -unity-font-style: bold;
-    color: var(--primary-color) !important;
-}
-
-.screen-mode-radio .unity-radio-button__checkmark {
-    width: 18px;
-    height: 18px;
-    border-width: 1px;
-    border-color: var(--border-color);
-    background-color: rgba(32, 34, 38, 0.7);
+/* Settings & Profile Buttons */
+.settings-button, .profile-button {
+    width: 40px;
+    height: 40px;
+    background-color: rgba(32, 42, 39, 0.8);
     border-radius: var(--radius-full);
-}
-
-.screen-mode-radio .unity-radio-button:checked .unity-radio-button__checkmark {
-    border-color: var(--primary-color);
-    background-color: var(--primary-color);
-}
-
-.screen-mode-group {
-    flex-direction: row;
-    margin-top: 10px;
-}
-
-/* Slider Container */
-.slider-container {
-    margin-bottom: 20px;
-}
-
-.slider-row {
-    flex-direction: row;
+    border-width: 1px;
+    border-color: var(--border-color);
+    margin-left: 10px;
     align-items: center;
-    margin-bottom: 10px;
-}
-
-.slider-label {
-    width: 120px;
-    font-size: 18px;
-    color: var(--text-secondary);
-}
-
-.unity-slider {
-    flex: 1;
-    margin: 0 15px;
-    height: 20px;
-}
-
-.unity-slider__tracker {
-    background-color: rgba(138, 180, 176, 0.2);
-    border-radius: var(--radius-sm);
-    height: 6px;
-}
-
-.unity-slider__dragger {
-    width: 20px;
-    height: 20px;
-    background-color: var(--primary-color);
-    border-radius: var(--radius-full);
-    border-width: 2px;
-    border-color: var(--bg-secondary);
-}
-
-.slider-value {
-    width: 50px;
-    font-size: 18px;
-    color: var(--primary-color);
-    -unity-text-align: middle-right;
-}
-
-/* Settings Buttons */
-.settings-buttons {
-    flex-direction: row;
     justify-content: center;
-    margin-top: 30px;
-    padding-top: 30px;
-    border-top-width: 1px;
-    border-top-color: var(--border-color);
+    transition-property: all;
+    transition-duration: var(--transition-normal);
 }
 
-.settings-buttons > Button {
-    min-width: 120px;
-    padding: 12px 30px;
-    margin: 0 10px;
+.settings-button Label, .profile-button Label {
     font-size: 18px;
+    -unity-font-style: bold;
+    color: var(--text-primary);
+    -unity-text-align: middle-center;
+    margin: 0;
+    padding: 0;
+}
+
+.settings-button:hover, .profile-button:hover {
+    background-color: rgba(138, 180, 176, 0.15);
+    border-color: var(--primary-color);
+}
+
+.settings-button:hover Label, .profile-button:hover Label {
+    color: var(--primary-color);
+}
+
+.profile-button {
+    background-color: rgba(138, 180, 176, 0.2);
+}
+
+.profile-button Label {
+    color: var(--primary-color);
 }
 
 /* Content Area */
 .content-area {
     flex: 1;
-    padding: 15px;
+    padding: 15px 35px;
 }
 
 .screen {
@@ -642,18 +396,18 @@ ScrollView > .unity-scroll-view__content-container {
 
 /* Sidebar */
 .game-sidebar {
-    width: 240px;
+    width: 280px; /* 너비 증가 */
     background-color: var(--bg-secondary);
     padding: 25px 15px;
     margin-right: 15px;
-    margin-left: -15px;
+    margin-left: 0;
 }
 
 .sidebar-title {
-    font-size: 22px;
+    font-size: 36px; /* 폰트 크기 대폭 증가 */
     -unity-font-style: bold;
     color: var(--primary-color);
-    margin-bottom: 20px;
+    margin-bottom: 25px;
     -unity-text-align: middle-left;
 }
 
@@ -671,7 +425,7 @@ ScrollView > .unity-scroll-view__content-container {
     border-color: var(--border-color);
     border-radius: var(--radius-md);
     padding: 35px;
-    overflow: hidden;
+    margin-right: 0;
 }
 
 .content-header {
@@ -684,16 +438,23 @@ ScrollView > .unity-scroll-view__content-container {
     border-bottom-color: var(--border-color);
 }
 
-.page-title, .screen-title {
-    font-size: 40px;
+.page-title {
+    font-size: 56px; /* 폰트 크기 대폭 증가 */
     -unity-font-style: bold;
     color: var(--text-primary);
-    margin-bottom: 40px;
+    margin-bottom: 0;
+}
+
+.screen-title {
+    font-size: 46px; /* 폰트 크기 증가 */
+    -unity-font-style: bold;
+    color: var(--text-primary);
+    margin-bottom: 30px;
 }
 
 .total-rooms {
     color: var(--text-secondary);
-    font-size: 20px;
+    font-size: 26px; /* 폰트 크기 증가 */
 }
 
 /* Filters */
@@ -710,18 +471,20 @@ ScrollView > .unity-scroll-view__content-container {
 .filter-label {
     color: var(--text-secondary);
     margin-right: 20px;
-    font-size: 20px;
+    font-size: 24px; /* 폰트 크기 증가 */
 }
 
 .filter-chip {
     margin: 5px;
-    padding: 12px 24px;
+    padding: 10px 20px;
     background-color: transparent;
     border-width: 1px;
     border-color: var(--border-color);
     border-radius: var(--radius-sm);
     color: var(--text-secondary);
-    font-size: 18px;
+    font-size: 20px; /* 폰트 크기 증가 */
+    transition-property: all;
+    transition-duration: var(--transition-normal);
     -unity-text-align: middle-center;
 }
 
@@ -743,32 +506,24 @@ ScrollView > .unity-scroll-view__content-container {
     font-size: 20px;
 }
 
-/* Room Grid - 가로 4열 그리드 */
+/* Room Grid */
 .room-grid-scroll {
     flex: 1;
-    overflow: scroll;
-}
-
-.room-grid-scroll > .unity-scroll-view__content-viewport {
-    overflow: visible;
-}
-
-.room-grid-scroll > .unity-scroll-view__content-container {
-    flex-direction: column;
-    flex-grow: 0;
-    align-self: stretch;
+    overflow: hidden;
 }
 
 .rooms-grid {
+    display: flex;
     flex-direction: row;
     flex-wrap: wrap;
     justify-content: flex-start;
-    align-items: flex-start;
-    padding: 0;
-    width: 100%;
+    align-content: flex-start;
+    padding-top: 0;
+    min-height: 100%;
+    margin: -10px;
 }
 
-/* Room Creation Screen - 완전히 새로운 디자인 */
+/* Room Creation Screen - 개선됨 */
 #room-creation-screen {
     overflow: scroll;
 }
@@ -776,7 +531,7 @@ ScrollView > .unity-scroll-view__content-container {
 .creation-wrapper {
     flex: 1;
     align-items: center;
-    justify-content: flex-start;
+    justify-content: center;
     padding: 40px;
 }
 
@@ -790,14 +545,6 @@ ScrollView > .unity-scroll-view__content-container {
     padding: 50px;
     display: flex;
     flex-direction: column;
-}
-
-.screen-title {
-    font-size: 36px;
-    -unity-font-style: bold;
-    color: var(--text-primary);
-    margin-bottom: 30px;
-    -unity-text-align: middle-center;
 }
 
 .creation-content {
@@ -816,30 +563,32 @@ ScrollView > .unity-scroll-view__content-container {
     margin-right: 40px;
 }
 
-/* 개선된 Form 스타일 */
+/* Form Styles */
 .form-group {
-    margin-bottom: 30px;
+    margin-bottom: 25px;
 }
 
 .form-label {
-    font-size: 20px;
+    font-size: 22px; /* 폰트 크기 증가 */
     -unity-font-style: bold;
     color: var(--text-primary);
-    margin-bottom: 12px;
+    margin-bottom: 10px;
     display: flex;
 }
 
-/* 통일된 입력 필드 스타일 */
+/* Input Fields */
 .form-input {
     width: 100%;
-    min-height: 56px;
-    padding: 16px 20px;
+    min-height: 48px;
+    padding: 14px 18px;
     background-color: rgba(28, 38, 35, 0.6);
     border-width: 2px;
     border-color: var(--border-color);
     border-radius: var(--radius-md);
     color: var(--text-primary);
-    font-size: 18px;
+    font-size: 20px; /* 폰트 크기 증가 */
+    transition-property: all;
+    transition-duration: var(--transition-fast);
 }
 
 .form-input:hover {
@@ -852,207 +601,123 @@ ScrollView > .unity-scroll-view__content-container {
     background-color: rgba(32, 42, 39, 0.8);
 }
 
-/* 멀티라인 텍스트 필드 - 박스 전체 채우기 */
+/* Multiline Text Field - 더 컴팩트하게 */
 .form-input.multiline-compact {
-    min-height: 120px;
-    max-height: 150px;
-    padding: 16px 20px;
+    min-height: 80px;
+    max-height: 80px;
+    padding-top: 10px;
+    padding-bottom: 10px;
     white-space: normal;
-    overflow: scroll;
-    flex-grow: 0;
+}
+
+/* Multiline TextField Input 영역 설정 */
+.form-input.multiline-compact > TextInput {
+    padding: 14px 18px;
     -unity-text-align: upper-left;
 }
 
-/* TextField 내부 TextInput 스타일 - 전체 채우기 */
-TextField.multiline-compact > .unity-text-field__input {
-    white-space: normal;
-    overflow: scroll;
-    -unity-text-align: upper-left;
-    flex-grow: 1;
-    min-height: 100px;
-    padding: 0;
-    margin: 0;
-    background-color: transparent;
-    border-width: 0;
-}
-
-TextField.multiline-compact TextInput {
-    white-space: normal;
-    -unity-text-align: upper-left;
-    padding: 0;
-}
-
-/* 개선된 드롭다운 스타일 - 박스 제거 */
-.form-dropdown {
+/* Simple Dropdown - 테두리 없음 */
+.form-dropdown-simple {
     width: 100%;
-    min-height: 56px;
-    padding: 0;
+    min-height: 48px;
+    padding: 14px 18px;
     background-color: transparent;
     border-width: 0;
-    border-radius: 0;
+    border-bottom-width: 2px;
+    border-bottom-color: var(--border-color);
     color: var(--text-primary);
-    font-size: 18px;
+    font-size: 20px; /* 폰트 크기 증가 */
+    transition-property: all;
+    transition-duration: var(--transition-fast);
 }
 
-.form-dropdown > .unity-base-dropdown__container {
+.form-dropdown-simple:hover {
+    border-bottom-color: rgba(138, 180, 176, 0.4);
+}
+
+.form-dropdown-simple:focus {
+    border-bottom-color: var(--primary-color);
+}
+
+/* Simple Thumbnail Button */
+.thumbnail-button-simple {
+    padding: 14px 28px;
     background-color: transparent;
     border-width: 0;
-    padding: 0;
+    border-bottom-width: 2px;
+    border-bottom-color: var(--border-color);
+    color: var(--text-secondary);
+    font-size: 20px; /* 폰트 크기 증가 */
+    transition-property: all;
+    transition-duration: var(--transition-normal);
 }
 
-/* 드롭다운 화살표 스타일 */
-.unity-base-dropdown__arrow {
-    -unity-background-image-tint-color: var(--primary-color);
-}
-
-/* 드롭다운 호버/포커스 */
-.form-dropdown:hover {
-    background-color: rgba(38, 48, 45, 0.9);
-    border-color: rgba(138, 180, 176, 0.5);
-}
-
-.form-dropdown:focus {
-    border-color: var(--primary-color);
-    background-color: rgba(38, 48, 45, 0.95);
-}
-
-/* 드롭다운 메뉴 스타일 - 더 어두운 배경 */
-.unity-base-dropdown__container-outer {
-    background-color: rgba(24, 32, 30, 0.98);
-    border-width: 2px;
-    border-color: var(--primary-color);
-    border-radius: var(--radius-md);
-}
-
-.unity-base-dropdown__container-inner {
-    background-color: rgba(32, 42, 39, 0.98);
-    border-width: 0;
-    padding: 5px;
-}
-
-.unity-base-dropdown__item {
-    padding: 14px 20px;
-    color: var(--text-primary);
-    background-color: transparent;
-    font-size: 18px;
-    margin: 2px;
-    border-radius: var(--radius-sm);
-}
-
-.unity-base-dropdown__item:hover {
-    background-color: rgba(138, 180, 176, 0.25);
-    color: var(--text-primary);
-}
-
-/* 선택된 항목 */
-.unity-base-dropdown__item--selected {
-    background-color: rgba(138, 180, 176, 0.3);
+.thumbnail-button-simple:hover {
+    border-bottom-color: var(--primary-color);
     color: var(--primary-color);
 }
 
-/* 드롭다운 스타일 개선 */
-DropdownField > Label {
-    display: none; /* 기본적으로 숨김 */
+/* Difficulty Section - 개선됨 */
+.difficulty-section {
+    margin-bottom: 25px;
 }
 
-/* form-group 내의 드롭다운은 라벨 표시 */
-.form-group DropdownField > Label {
-    display: flex;
-    font-size: 20px;
-    -unity-font-style: bold;
-    color: var(--text-primary);
-    margin: 0 0 12px;
-    padding-left: 0;
-    -unity-text-align: middle-left;
-    min-width: 0;
-}
-
-/* 드롭다운 텍스트 입력 영역 */
-.unity-dropdown-field > .unity-base-field__input {
-    background-color: transparent;
-    border-width: 0;
-    padding: 0;
-    color: var(--text-primary);
-    font-size: 18px;
-}
-
-/* 드롭다운 화살표 */
-.unity-base-dropdown__arrow {
-    -unity-background-image-tint-color: var(--primary-color);
-    margin-left: 10px;
-}
-
-/* 라디오 버튼 그룹 개선 - 체크박스 스타일 */
-.difficulty-group {
+/* Difficulty Radio Buttons - 더 밝은 색상 */
+.difficulty-group-compact {
     flex-direction: row;
-    margin-top: 12px;
-    margin-bottom: 20px;
+    margin-top: 10px;
+    margin-bottom: 10px;
 }
 
 .unity-radio-button {
-    margin-right: 20px; /* 간격 줄임 */
+    margin-right: 20px;
     flex-direction: row;
     align-items: center;
 }
 
+.unity-radio-button__label {
+    color: var(--text-light);
+    font-size: 20px; /* 폰트 크기 증가 */
+    margin-left: 8px;
+}
+
 .unity-radio-button__checkmark-background {
-    width: 22px;
-    height: 22px;
-    background-color: rgba(28, 38, 35, 0.6);
+    width: 20px;
+    height: 20px;
+    background-color: rgba(200, 205, 198, 0.15);
     border-width: 2px;
-    border-color: var(--border-color);
-    border-radius: var(--radius-sm); /* 사각형으로 변경 */
-    margin-right: 8px;
+    border-color: var(--text-light);
+    border-radius: var(--radius-full);
+    align-items: center;
+    justify-content: center;
 }
 
 .unity-radio-button:hover .unity-radio-button__checkmark-background {
     border-color: var(--primary-color);
-}
-
-/* 체크표시 스타일 */
-.unity-radio-button__checkmark {
-    width: 14px;
-    height: 14px;
-    background-color: transparent;
-    border-radius: 0;
-    border-left-width: 3px;
-    border-bottom-width: 3px;
-    border-left-color: var(--primary-color);
-    border-bottom-color: var(--primary-color);
-    border-top-width: 0;
-    border-right-width: 0;
-    rotate: -45deg;
-    translate: 0 -2px 0;
-}
-
-/* 라디오 버튼 텍스트 - 밝은 회색 & bold (수정됨) */
-.unity-radio-button > Label {
-    color: var(--text-primary);
-    font-size: 18px;
-    -unity-font-style: bold;
-}
-
-/* 썸네일 버튼 */
-.thumbnail-button {
-    padding: 16px 32px;
     background-color: rgba(138, 180, 176, 0.1);
-    border-width: 2px;
+}
+
+.unity-radio-button:checked .unity-radio-button__checkmark-background {
     border-color: var(--primary-color);
-    border-radius: var(--radius-md);
-    color: var(--primary-color);
-    font-size: 18px;
-}
-
-.thumbnail-button:hover {
     background-color: rgba(138, 180, 176, 0.2);
-    translate: 0 -2px;
 }
 
-/* 가로 배치 폼 - 레이아웃 개선 */
+.unity-radio-button__checkmark {
+    width: 10px;
+    height: 10px;
+    background-color: var(--primary-color);
+    border-radius: var(--radius-full);
+    display: none;
+}
+
+.unity-radio-button:checked .unity-radio-button__checkmark {
+    display: flex;
+}
+
+/* Form Row */
 .form-row {
     flex-direction: row;
     justify-content: space-between;
-    margin-bottom: 20px; /* 추가 여백 */
 }
 
 .form-row > .form-group {
@@ -1060,78 +725,220 @@ DropdownField > Label {
     margin-bottom: 0;
 }
 
-/* 첫 번째 요소에만 margin-right 적용 (UXML 에서 클래스 추가 필요) */
 .form-row > .first-in-row {
     margin-right: 30px;
 }
 
-/* 미리보기 섹션 */
+/* Preview Section - 정렬 개선 */
 .preview-section {
-    flex: 1;
-    min-width: 400px;
-    max-width: 500px;
+    flex: 0 0 400px;
+    max-width: 400px;
     padding: 30px;
     background-color: rgba(18, 24, 22, 0.5);
     border-radius: var(--radius-lg);
     border-width: 1px;
     border-color: var(--border-color);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
 }
 
 .preview-title-label {
-    font-size: 24px;
+    font-size: 26px; /* 폰트 크기 증가 */
     -unity-font-style: bold;
     color: var(--primary-color);
     margin-bottom: 20px;
     -unity-text-align: middle-center;
 }
 
+/* 미리보기 카드 크기 조정 */
 .room-card.preview {
     width: 100%;
-    margin: 0;
+    max-width: 340px;
+    margin: 0 auto;
 }
 
-/* 생성 버튼 영역 */
+/* Creation Buttons - 간격 수정 */
 .creation-buttons {
     flex-direction: row;
     justify-content: center;
-    padding-top: 40px;
-    margin-top: 40px;
+    padding-top: 20px;
+    margin-top: 20px;
     border-top-width: 1px;
     border-top-color: var(--border-color);
 }
 
 .creation-buttons > Button {
     min-width: 150px;
-    padding: 14px 32px;
-    font-size: 18px;
+    padding: 12px 28px;
+    font-size: 20px; /* 폰트 크기 증가 */
     margin: 0 10px;
 }
 
-/* Shop UI */
-.shop-credit-display {
-    flex-direction: row;
+/* Settings Popup */
+.settings-popup {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(8, 12, 11, 0.9);
     align-items: center;
     justify-content: center;
+}
+
+.popup-content {
+    width: 600px;
+    background-color: var(--bg-secondary);
+    border-radius: var(--radius-lg);
+    border-width: 1px;
+    border-color: var(--border-color);
+    padding: 40px;
+}
+
+.popup-title {
+    font-size: 34px; /* 폰트 크기 증가 */
+    -unity-font-style: bold;
+    color: var(--text-primary);
     margin-bottom: 30px;
+    -unity-text-align: middle-center;
 }
 
-.shop-credit-label {
-    font-size: 22px;
+.settings-section {
+    margin-bottom: 25px;
+}
+
+.settings-label {
+    font-size: 22px; /* 폰트 크기 증가 */
+    color: var(--text-primary);
+    margin-bottom: 10px;
+}
+
+/* Resolution Slider Container */
+.resolution-slider-container {
+    flex-direction: column;
+    margin-top: 10px;
+    position: relative;
+}
+
+.resolution-slider {
+    margin-top: 30px;
+    margin-bottom: 20px;
+}
+
+/* 슬라이더 스타일 */
+.unity-slider__input {
+    height: 8px;
+    background-color: var(--bg-tertiary);
+    border-radius: 4px;
+}
+
+.unity-slider__dragger {
+    width: 20px;
+    height: 20px;
+    background-color: var(--primary-color);
+    border-radius: var(--radius-full);
+    border-width: 2px;
+    border-color: var(--bg-primary);
+    transition-property: all;
+    transition-duration: var(--transition-fast);
+}
+
+.unity-slider__dragger:hover {
+    scale: 1.2;
+    background-color: var(--accent-color);
+}
+
+/* 해상도 마커 - 더 눈에 띄게 개선 */
+.resolution-markers {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    height: 40px;
+    top: -20px;
+    flex-direction: row;
+    justify-content: space-between;
+    pointer-events: none;
+}
+
+/* 각 마커 스타일 - 더 크고 눈에 띄게 */
+.marker {
+    width: 20px;
+    height: 40px;
+    position: relative;
+    flex: 0 0 20px;
+    align-items: center;
+    justify-content: center;
+}
+
+.marker-tick {
+    width: 12px;
+    height: 12px;
+    background-color: var(--primary-color);
+    border-radius: var(--radius-full);
+    position: absolute;
+    top: 14px;
+    left: 4px;
+    opacity: 0.8;
+    border-width: 2px;
+    border-color: var(--bg-secondary);
+    transition-property: all;
+    transition-duration: var(--transition-fast);
+}
+
+/* 특정 해상도 마커 강조 */
+.marker[data-index="0"] .marker-tick {
+    background-color: var(--text-muted);
+    opacity: 0.6;
+}
+
+.marker[data-index="2"] .marker-tick,
+.marker[data-index="4"] .marker-tick,
+.marker[data-index="6"] .marker-tick {
+    background-color: var(--accent-color);
+    opacity: 1;
+    width: 14px;
+    height: 14px;
+    left: 3px;
+}
+
+/* 해상도 표시 라벨 */
+.resolution-display {
+    font-size: 20px; /* 폰트 크기 증가 */
+    color: var(--primary-color);
+    -unity-text-align: middle-center;
+    margin-top: 15px;
+    -unity-font-style: bold;
+}
+
+.settings-radio-group {
+    flex-direction: column;
+}
+
+.settings-slider {
+    margin-top: 10px;
+}
+
+.slider-value {
     color: var(--text-secondary);
+    font-size: 18px; /* 폰트 크기 증가 */
+    margin-top: 5px;
+    -unity-text-align: middle-right;
 }
 
-.shop-credit-amount {
-    font-size: 24px;
-    color: var(--accent-color);
-    -unity-font-style: bold;
+.popup-buttons {
+    flex-direction: row;
+    justify-content: center;
+    margin-top: 30px;
 }
 
-.shop-credit-symbol {
-    font-size: 24px;
-    color: var(--accent-color);
-    -unity-font-style: bold;
+.popup-buttons > Button {
+    margin: 0 10px;
+    min-width: 120px;
+    font-size: 20px; /* 폰트 크기 증가 */
 }
 
+/* Shop UI */
 .price-buy-container {
     flex-direction: column;
     align-items: stretch;
@@ -1157,7 +964,7 @@ DropdownField > Label {
 .help-content-text {
     white-space: normal;
     color: var(--text-secondary);
-    font-size: 18px;
+    font-size: 22px; /* 폰트 크기 증가 */
 }
 
 .bullet-item {
@@ -1203,53 +1010,66 @@ DropdownField > Label {
 }
 
 .empty-message {
-    font-size: 24px;
+    font-size: 30px; /* 폰트 크기 증가 */
     color: var(--text-secondary);
     -unity-text-align: middle-center;
 }
 
 /* Utility Classes */
 .ui-transition {
-    /* Unity UI Toolkit은 transition을 지원하지 않음 */
+    transition-property: all;
+    transition-duration: var(--transition-normal);
+    transition-timing-function: ease-out;
 }
 
 /* TextField 라벨 스타일 통일 */
 .unity-text-field__label,
-.unity-dropdown-field__label,
-.form-label {
-    font-size: 20px;
+.unity-dropdown-field__label {
+    font-size: 22px !important; /* 폰트 크기 증가 */
+    -unity-font-style: bold !important;
+    color: var(--text-primary) !important;
+    margin: 0 0 10px !important;
+    padding-left: 0 !important;
+    -unity-text-align: middle-left !important;
+    min-width: 0 !important;
+}
+
+/* Buttons */
+.btn-primary {
+    padding: 12px 24px;
+    background-color: rgba(138, 180, 176, 0.2);
+    border-width: 1px;
+    border-color: var(--primary-color);
+    border-radius: var(--radius-sm);
+    color: var(--primary-color);
+    font-size: 20px; /* 폰트 크기 증가 */
     -unity-font-style: bold;
+    transition-property: all;
+    transition-duration: var(--transition-normal);
+}
+
+.btn-primary:hover {
+    background-color: rgba(138, 180, 176, 0.3);
+    translate: 0 -1px;
+}
+
+.btn-primary:active {
+    scale: 0.98;
+}
+
+.btn-secondary {
+    padding: 12px 24px;
+    background-color: transparent;
+    border-width: 1px;
+    border-color: var(--border-color);
+    border-radius: var(--radius-sm);
+    color: var(--text-secondary);
+    font-size: 20px; /* 폰트 크기 증가 */
+    transition-property: all;
+    transition-duration: var(--transition-normal);
+}
+
+.btn-secondary:hover {
+    border-color: var(--text-secondary);
     color: var(--text-primary);
-    margin: 0 0 12px;
-    padding-left: 0;
-    -unity-text-align: middle-left;
-    min-width: 0;
-}
-
-/* Profile Stats 개선 */
-.avatar-text {
-    font-size: 48px;
-    -unity-text-align: middle-center;
-    color: var(--text-primary);
-    -unity-font-style: bold;
-}
-
-/* Scroll Content Wrapper */
-.scroll-content-wrapper {
-    flex: 1;
-    width: 100%;
-}
-
-/* Room Grid - FHD 기준 4개 카드 표시되도록 수정 */
-.rooms-grid {
-    flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: flex-start;
-    width: 100%;
-    padding: 0 10px;
-    margin: 0 -6px; /* 카드 마진 보상 */
-}
-
-.rooms-grid.no-rooms {
-    visibility: hidden;
 }

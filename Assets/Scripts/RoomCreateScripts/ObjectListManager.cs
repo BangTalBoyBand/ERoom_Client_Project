@@ -342,7 +342,7 @@ namespace RoomCreateScripts
                 }
 
                 // 항상 설치 가능하게 표시
-                placementText.text = "Press E Key to place\nPress Q to cancel";
+                placementText.text = "Press E Key to place\nPress ESC to cancel";
                 placementText.color = Color.green;
 
                 // 카메라 시선 방향에 텍스트 배치

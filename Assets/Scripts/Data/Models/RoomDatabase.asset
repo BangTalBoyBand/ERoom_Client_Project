@@ -1,0 +1,154 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 98fc0d03bea002e48959a78af6aeed74, type: 3}
+  m_Name: RoomDatabase
+  m_EditorClassIdentifier: 
+  rooms:
+  - roomId: room_001
+    roomTitle: "\uC6B0\uC8FC \uC815\uAC70\uC7A5 \uD0C8\uCD9C"
+    roomDescription: "\uAD6D\uC81C \uC6B0\uC8FC \uC815\uAC70\uC7A5\uC5D0\uC11C \uBC1C\uC0DD\uD55C
+      \uAE34\uAE09 \uC0C1\uD669!\n\uC0B0\uC18C\uAC00 \uBD80\uC871\uD574\uC9C0\uAE30
+      \uC804\uC5D0 \uD0C8\uCD9C \uD3EC\uB4DC\uB97C \uCC3E\uC544 \uC9C0\uAD6C\uB85C
+      \uADC0\uD658\uD558\uC138\uC694."
+    thumbnail: {fileID: 0}
+    themeName: "\uC6B0\uC8FC\uC120"
+    likeCount: 1250
+    playCount: 5420
+    commentCount: 342
+    difficulty: 2
+    currentPlayers: 42
+    creatorName: SpaceExplorer
+  - roomId: room_002
+    roomTitle: "\uBC84\uB824\uC9C4 \uBB3C\uB958\uCC3D\uACE0\uC758 \uBE44\uBC00"
+    roomDescription: "\uD55C\uBC24\uC911 \uBB3C\uB958\uCC3D\uACE0\uC5D0 \uAC07\uD614\uC2B5\uB2C8\uB2E4.\n\uC774\uC0C1\uD55C
+      \uC18C\uB9AC\uC640 \uD568\uAED8 \uC6C0\uC9C1\uC774\uB294 \uADF8\uB9BC\uC790\uB4E4...
+      \uACFC\uC5F0 \uBB34\uC0AC\uD788 \uD0C8\uCD9C\uD560 \uC218 \uC788\uC744\uAE4C\uC694?"
+    thumbnail: {fileID: 0}
+    themeName: "\uBB3C\uB958\uCC3D\uACE0"
+    likeCount: 890
+    playCount: 3200
+    commentCount: 156
+    difficulty: 1
+    currentPlayers: 28
+    creatorName: WarehouseMaster
+  - roomId: room_003
+    roomTitle: "\uBE45\uD1A0\uB9AC\uC544 \uC800\uD0DD\uC758 \uC720\uC0B0"
+    roomDescription: "1890\uB144 \uB7F0\uB358, \uC218\uC0C1\uD55C \uC720\uC0B0 \uC0C1\uC18D.\n\uC800\uD0DD\uC5D0
+      \uC228\uACA8\uC9C4 \uBCF4\uBB3C\uC744 \uCC3E\uAE30 \uC704\uD574\uC11C\uB294
+      \uD37C\uC990\uC744 \uD480\uC5B4\uC57C \uD569\uB2C8\uB2E4."
+    thumbnail: {fileID: 0}
+    themeName: "\uBE45\uD1A0\uB9AC\uC544"
+    likeCount: 2100
+    playCount: 8900
+    commentCount: 523
+    difficulty: 0
+    currentPlayers: 67
+    creatorName: VictorianLady
+  - roomId: room_004
+    roomTitle: "\uC815\uC2E0\uBCD1\uB3D9 404\uD638"
+    roomDescription: "\uD3D0\uC1C4\uB41C \uC815\uC2E0\uBCD1\uC6D0\uC758 404\uD638\uC2E4.\n\uC774\uACF3\uC5D0\uC11C
+      \uC77C\uC5B4\uB09C \uBBF8\uC2A4\uD130\uB9AC\uD55C \uC0AC\uAC74\uC758 \uC9C4\uC2E4\uC744
+      \uBC1D\uD600\uB0B4\uC138\uC694."
+    thumbnail: {fileID: 0}
+    themeName: "\uC815\uC2E0\uBCD1\uB3D9"
+    likeCount: 3450
+    playCount: 12300
+    commentCount: 789
+    difficulty: 2
+    currentPlayers: 89
+    creatorName: DoctorX
+  - roomId: room_005
+    roomTitle: "\uACE0\uB300 \uC2E0\uC804\uC758 \uC800\uC8FC"
+    roomDescription: "\uC78A\uD600\uC9C4 \uBB38\uBA85\uC758 \uC2E0\uC804 \uAE4A\uC219\uD55C
+      \uACF3.\n\uBCF4\uBB3C\uC744 \uCC3E\uB418, \uC800\uC8FC\uB97C \uC870\uC2EC\uD558\uC138\uC694!"
+    thumbnail: {fileID: 0}
+    themeName: "\uACE0\uB300\uC2E0\uC804"
+    likeCount: 567
+    playCount: 2100
+    commentCount: 98
+    difficulty: 1
+    currentPlayers: 15
+    creatorName: ArcheoHunter
+  themes:
+  - themeId: spaceship
+    themeName: "\uC6B0\uC8FC\uC120"
+    themeDescription: "\uBBF8\uB798\uC758 \uC6B0\uC8FC \uC815\uAC70\uC7A5\uACFC \uC6B0\uC8FC\uC120"
+    iconEmoji: "\U0001F680"
+    primaryColor: {r: 0, g: 0.831, b: 1, a: 1}
+    secondaryColor: {r: 0.153, g: 0.239, b: 0.341, a: 1}
+    themeIcon: {fileID: 0}
+    category: 0
+    isActive: 1
+  - themeId: warehouse
+    themeName: "\uBB3C\uB958\uCC3D\uACE0"
+    themeDescription: "\uAC70\uB300\uD55C \uC0B0\uC5C5 \uCC3D\uACE0\uC640 \uACF5\uC7A5"
+    iconEmoji: "\U0001F4E6"
+    primaryColor: {r: 1, g: 0.596, b: 0, a: 1}
+    secondaryColor: {r: 0.341, g: 0.239, b: 0.153, a: 1}
+    themeIcon: {fileID: 0}
+    category: 1
+    isActive: 1
+  - themeId: victorian
+    themeName: "\uBE45\uD1A0\uB9AC\uC544"
+    themeDescription: "19\uC138\uAE30 \uC601\uAD6D\uC758 \uC800\uD0DD\uACFC \uC131"
+    iconEmoji: "\U0001F3F0"
+    primaryColor: {r: 0.541, g: 0.169, b: 0.886, a: 1}
+    secondaryColor: {r: 0.204, g: 0.063, b: 0.333, a: 1}
+    themeIcon: {fileID: 0}
+    category: 2
+    isActive: 1
+  - themeId: asylum
+    themeName: "\uC815\uC2E0\uBCD1\uB3D9"
+    themeDescription: "\uBC84\uB824\uC9C4 \uBCD1\uC6D0\uACFC \uC694\uC591\uC6D0"
+    iconEmoji: "\U0001F3E5"
+    primaryColor: {r: 0.722, g: 0, b: 0, a: 1}
+    secondaryColor: {r: 0.2, g: 0, b: 0, a: 1}
+    themeIcon: {fileID: 0}
+    category: 3
+    isActive: 1
+  - themeId: temple
+    themeName: "\uACE0\uB300\uC2E0\uC804"
+    themeDescription: "\uC2E0\uBE44\uB85C\uC6B4 \uACE0\uB300 \uC720\uC801\uC9C0"
+    iconEmoji: "\U0001F3DB\uFE0F"
+    primaryColor: {r: 0.855, g: 0.647, b: 0.125, a: 1}
+    secondaryColor: {r: 0.341, g: 0.259, b: 0.05, a: 1}
+    themeIcon: {fileID: 0}
+    category: 7
+    isActive: 1
+  - themeId: laboratory
+    themeName: "\uC5F0\uAD6C\uC18C"
+    themeDescription: "\uBE44\uBC00 \uC2E4\uD5D8\uC2E4\uACFC \uC5F0\uAD6C \uC2DC\uC124"
+    iconEmoji: "\U0001F9EA"
+    primaryColor: {r: 0, g: 1, b: 0.498, a: 1}
+    secondaryColor: {r: 0, g: 0.4, b: 0.2, a: 1}
+    themeIcon: {fileID: 0}
+    category: 0
+    isActive: 1
+  - themeId: mansion
+    themeName: "\uC800\uD0DD"
+    themeDescription: "\uBBF8\uC2A4\uD130\uB9AC\uD55C \uB300\uC800\uD0DD"
+    iconEmoji: "\U0001F3DA\uFE0F"
+    primaryColor: {r: 0.478, g: 0.318, b: 0.2, a: 1}
+    secondaryColor: {r: 0.239, g: 0.159, b: 0.1, a: 1}
+    themeIcon: {fileID: 0}
+    category: 6
+    isActive: 1
+  - themeId: school
+    themeName: "\uD559\uAD50"
+    themeDescription: "\uBC84\uB824\uC9C4 \uD559\uAD50 \uAC74\uBB3C"
+    iconEmoji: "\U0001F3EB"
+    primaryColor: {r: 0.251, g: 0.459, b: 0.882, a: 1}
+    secondaryColor: {r: 0.125, g: 0.229, b: 0.441, a: 1}
+    themeIcon: {fileID: 0}
+    category: 3
+    isActive: 1
+  jsonFilePath: RoomData/rooms.json

@@ -129,11 +129,11 @@
         "RitualPedestal.cs": "dXNpbmcgVW5pdHlFbmdpbmU7IHVzaW5nIFVuaXR5RW5naW5lLklucHV0U3lzdGVtOyB1c2luZyBTeXN0ZW0uQ29sbGVjdGlvbnM7IHVzaW5nIFN5c3RlbS5Db2xsZWN0aW9ucy5HZW5lcmljOwpwdWJsaWMgY2xhc3MgUml0dWFsUGVkZXN0YWwgOiBNb25vQmVoYXZpb3VyIHsgcHJpdmF0ZSBzdHJpbmdbXSByYW5kb21IaW50cyA9IHsi67Cb7Lmo64yA7JeQIOq1rOupjeydtCDsnojsirXri4jri6QuIiwgIuyImOygleq1rOulvCDsmKzroKTrhpPripQg6rOz7J24IOqygyDqsJnsirXri4jri6QuIiwgIuydmOyLneydhCDsi5zsnpHtlaAg7KSA67mE6rCAIOuQmOyXiOyKteuLiOuLpC4iLCAi7IiY7KCV6rWs6rCAIO2VhOyalO2VqeuLiOuLpC4iLCAi6rOg64yA7J2YIOuniOuyleynhOydtCDsg4jqsqjsoLgg7J6I7Iq164uI64ukLiJ9OyB2b2lkIFN0YXJ0KCkgeyBHYW1lTWFuYWdlci5JbnN0YW5jZS5SZWdpc3Rlck9iamVjdCgiUml0dWFsUGVkZXN0YWwiLCBnYW1lT2JqZWN0KTsgfSB2b2lkIFVwZGF0ZSgpIHsgaWYgKE1vdXNlLmN1cnJlbnQubGVmdEJ1dHRvbi53YXNQcmVzc2VkVGhpc0ZyYW1lKSB7IHZhciByYXkgPSBDYW1lcmEubWFpbi5TY3JlZW5Qb2ludFRvUmF5KE1vdXNlLmN1cnJlbnQucG9zaXRpb24uUmVhZFZhbHVlKCkpOyBpZiAoUGh5c2ljcy5SYXljYXN0KHJheSwgb3V0IFJheWNhc3RIaXQgaGl0KSAmJiBoaXQuY29sbGlkZXIuZ2FtZU9iamVjdCA9PSBnYW1lT2JqZWN0KSB7IE9uTGVmdENsaWNrKCk7IH0gfSBpZiAoS2V5Ym9hcmQuY3VycmVudC5oS2V5Lndhc1ByZXNzZWRUaGlzRnJhbWUgJiYgR2FtZU1hbmFnZXIuSW5zdGFuY2UuSXNPYmplY3RTZWxlY3RlZChnYW1lT2JqZWN0KSkgeyBHYW1lTWFuYWdlci5JbnN0YW5jZS5TaG93UmFuZG9tSGludChyYW5kb21IaW50cyk7IH0gfSB2b2lkIE9uTGVmdENsaWNrKCkgeyBHYW1lTWFuYWdlci5JbnN0YW5jZS5TZXRTZWxlY3RlZE9iamVjdChnYW1lT2JqZWN0KTsgaWYgKEdhbWVNYW5hZ2VyLkluc3RhbmNlLkdldFB1enpsZVN0YXRlKCJwZWRlc3RhbF9hY3RpdmF0ZWQiKSkgeyBEZWJ1Zy5Mb2coIuuwm+y5qOuMgOuKlCDsnbTrr7gg7Zmc7ISx7ZmU65CY7Ja0IOyeiOyKteuLiOuLpC4g66eI67KV7KeE7J20IOu5m+uCmOqzoCDsnojsirXri4jri6QuIik7IHJldHVybjsgfSBpZiAoIUdhbWVNYW5hZ2VyLkluc3RhbmNlLkhhc0ludmVudG9yeUl0ZW0oImNyeXN0YWxfb3JiIiwgMSkpIHsgRGVidWcuTG9nKCLrsJvsuajrjIDsl5Ag66y07Ja46rCA66W8IOyYrOugpOuGk+yVhOyVvCDtlaAg6rKDIOqwmeyKteuLiOuLpC4iKTsgcmV0dXJuOyB9IEdhbWVNYW5hZ2VyLkluc3RhbmNlLkNvbnN1bWVJbnZlbnRvcnlJdGVtKCJjcnlzdGFsX29yYiIsIDEpOyBHYW1lTWFuYWdlci5JbnN0YW5jZS5TZXRQdXp6bGVTdGF0ZSgicGVkZXN0YWxfYWN0aXZhdGVkIiwgdHJ1ZSk7IERlYnVnLkxvZygi7IiY7KCV6rWs66W8IOuwm+y5qOuMgOyXkCDsmKzroKTrhpPslZjsirXri4jri6QuIOuniOuyleynhOydtCDruZvrgpjrqbAg7J2Y7Iud7J20IOyLnOyekeuQqeuLiOuLpCEiKTsgfSBwdWJsaWMgc3RyaW5nIEdldFVzYWdlSW5zdHJ1Y3Rpb25zKCkgeyByZXR1cm4gIuyImOygleq1rOulvCDsmKzroKTrhpPslYQg6rOg64yAIOydmOyLneydhCDtmZzshLHtmZTtlaAg7IiYIOyeiOyKteuLiOuLpC4iOyB9IH0="
     },
     "model_tracking": {
-        "RitualBookstand": "C:\\Users\\201-10\\EroomModels\\RitualBookstand.fbx",
-        "CrystalOrb": "C:\\Users\\201-10\\EroomModels\\CrystalOrb.fbx",
-        "RitualPedestal": "C:\\Users\\201-10\\EroomModels\\RitualPedestal.fbx",
-        "EnchantedSword": "C:\\Users\\201-10\\EroomModels\\EnchantedSword.fbx",
-        "ExitDoorLock": "C:\\Users\\201-10\\EroomModels\\ExitDoorLock.fbx"
+        "RitualBookstand": "RitualBookstand.fbx",
+        "CrystalOrb": "CrystalOrb.fbx",
+        "RitualPedestal": "RitualPedestal.fbx",
+        "EnchantedSword": "EnchantedSword.fbx",
+        "ExitDoorLock": "ExitDoorLock.fbx"
     },
     "success": true,
     "timestamp": "1749719631613"

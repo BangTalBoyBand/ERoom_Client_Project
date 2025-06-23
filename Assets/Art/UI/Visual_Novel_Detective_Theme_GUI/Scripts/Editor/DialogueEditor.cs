@@ -1,12 +1,10 @@
-﻿using System.Collections;
-using System.Collections.Generic;
-using UnityEditor;
-using UnityEngine;
+﻿using UnityEditor;
 using Kit.Editor;
 
 namespace Calcatz.VNDetectiveGUI {
     [CustomEditor(typeof(Dialogue))]
-    public class DialogueEditor : Editor {
+    public class DialogueEditor : UnityEditor.Editor
+    {
 
         private ReorderableListExtend choiceList;
         private ReorderableListExtend messageList;
@@ -32,6 +30,5 @@ namespace Calcatz.VNDetectiveGUI {
                 Undo.RecordObject(serializedObject.targetObject, "Change list");
             }
         }
-
     }
 }

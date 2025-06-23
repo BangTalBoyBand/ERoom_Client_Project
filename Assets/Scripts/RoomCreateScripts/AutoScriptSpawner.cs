@@ -15,6 +15,9 @@ using UnityEngine;
 using TriLibCore.HDRP;
 using UnityEditor; // HDRP 모듈이 설치되어야 인식됨
 using UnityEngine.AddressableAssets;
+using UnityEngine.Networking;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 
 public static class RendererBoundsUtility
 {
@@ -128,7 +131,8 @@ namespace RoomCreateScripts
         public Camera ThumbnailCamera => thumbnailCamera;
         public RenderTexture ThumbnailRenderTexture => thumbnailRenderTexture;
 
-        [Header("Settings")] public string LocalModelPath = @"C:\\Users\\201-10\\EroomModels";
+        [Header("Settings")] 
+        public string LocalModelPath = "C:\\Users\\201-10\\EroomModels\\";
         public bool IsLocalTestMode = false;
 
         [Header("Runtime References")] public GameObject currentMap;
@@ -147,10 +151,44 @@ namespace RoomCreateScripts
         private class RootObject_Net
         {
             // Newtonsoft.Json 은 Dictionary<string, string>을 그대로 매핑해 줍니다.
-            public Dictionary<string, string> model_tracking { get; set; }
+            public Scenario_Net scenario { get; set; }
+            
+            public ModelTracking_Net model_tracking { get; set; }
+            
             public Dictionary<string, string> scripts { get; set; }
         }
 
+        [Serializable]
+        private class Scenario_Net
+        {
+            public Dictionary<string, string> model_scales { get; set; }
+        }
+        
+        [Serializable]
+        private class ModelTracking_Net
+        {
+            // 1) JSON 중 model_tracking 안의 모든 “키:URL” 항목을 여기에 담습니다.
+            //    JsonExtensionData를 쓰면, 선언된 프로퍼티 외의 모든 필드를 이 딕셔너리에 채워줍니다.
+            [JsonExtensionData]
+            public Dictionary<string, JToken> urlModels { get; set; }
+
+            // 2) JSON 중 "failed_models" 객체만 딱 이 프로퍼티에 매핑됩니다.
+            [JsonProperty("failed_models")]
+            public Dictionary<string, string> failed_models { get; set; }
+        }
+
+        private class MesheyResponse
+        {
+            public string id;
+            public string status;
+            public ModelUrls model_urls;
+        }
+        private class ModelUrls
+        {
+            public string fbx;
+            // 필요하다면 다른 형식(glb, usdz…)도 선언
+        }
+        
         /// <summary>
         /// 맵 로드 완료 시 호출
         /// </summary>
@@ -325,11 +363,12 @@ namespace RoomCreateScripts
 
             if (IsLocalTestMode)
             {
-                txtAsset = Addressables.LoadAssetAsync<TextAsset>("newMeshyDummyData.json").WaitForCompletion();
+                // txtAsset = Addressables.LoadAssetAsync<TextAsset>("newMeshyDummyData.json").WaitForCompletion();
+                txtAsset = Addressables.LoadAssetAsync<TextAsset>("interactiveObjectAddedJsonData2.json").WaitForCompletion();
 
                 if (txtAsset == null)
                 {
-                    Debug.LogError("[AutoScriptSpawner] ❌ Resources/newMeshyDummyData 텍스트 에셋을 찾을 수 없습니다.");
+                    Debug.LogError("[AutoScriptSpawner] ❌ Addressables/dummyJsonData/interactiveObjectAddedJsonData2 텍스트 에셋을 찾을 수 없습니다.");
                     if (loadingScreen != null) loadingScreen.HideLoadingScreen();
                     yield break;
                 }
@@ -412,15 +451,7 @@ namespace RoomCreateScripts
                 string fileName = kvp.Key; // e.g. "GameManager.cs"
                 string codeText = kvp.Value; // 이제 디코딩된 코드
                 string className = Path.GetFileNameWithoutExtension(fileName);
-
-                // // ── (A) JSON에서 읽어온 값에 아직 \" 같은 이스케이프 시퀀스가 남아 있는 경우:
-                // if (codeText.Contains("\\\"") || codeText.Contains("\\n") || codeText.Contains("\\t"))
-                // {
-                //     // Regex.Unescape: " \" " → "  " 처럼, 이스케이프 시퀀스를 실제 문자로 바꿔 줌
-                //     codeText = Regex.Unescape(codeText);
-                // }
-                //
-
+                
                 // (디버그용) 실제로 어떤 C# 코드가 만들어졌는지 로그 확인
                 Debug.Log(
                     $"[AutoScriptSpawner] [{fileName}] 코드 after unescape and decode:\n{codeText.Substring(0, Math.Min(500, codeText.Length))}...");
@@ -474,7 +505,7 @@ namespace RoomCreateScripts
             // ➤ (8) FBX 로딩 시작 — 동시 실행을 위해 하나하나가 아닌, 같이 실행시키고 나중에 기다림
             List<GameObjectResult> pendingLoads = new();
             int index = 0;
-            foreach (var kvp in root.model_tracking)
+            foreach (var kvp in root.model_tracking.urlModels)
             {
                 Vector3 mapCenter = GetMapCenter(currentMap);
                 Vector3 pos = CalculateSpawnPosition(mapCenter, index++);
@@ -482,8 +513,82 @@ namespace RoomCreateScripts
                 var result = new GameObjectResult();
                 pendingLoads.Add(result);
 
+                JToken scaleToken = root.scenario.model_scales[kvp.Key];
+                Vector3 modelScale = Vector3.one * 0.2f;  // 기본값
+                
+                if (scaleToken.Type == JTokenType.Float || scaleToken.Type == JTokenType.Integer)
+                {
+                    // 단일 숫자: 모든 축에 동일하게 적용
+                    float uniformScale = scaleToken.Value<float>();
+                    modelScale = Vector3.one * uniformScale;
+                    Debug.Log($"[AutoScriptSpawner] 모델 `{kvp.Key}`: uniform scale = {uniformScale}");
+                }
+                else if (scaleToken.Type == JTokenType.Object)
+                {
+                    // 객체 형태: x, y, z를 각각 읽어 Vector3 생성
+                    float x = scaleToken["x"]?.Value<float>() ?? 0.2f;
+                    float y = scaleToken["y"]?.Value<float>() ?? 0.2f;
+                    float z = scaleToken["z"]?.Value<float>() ?? 0.2f;
+                    modelScale = new Vector3(x, y, z);
+                    Debug.Log($"[AutoScriptSpawner] 모델 `{kvp.Key}`: axis scale = {modelScale}");
+                }
+                else
+                {
+                    // 그 외 형식이거나 파싱 실패 시 기본값 유지
+                    Debug.LogWarning($"[AutoScriptSpawner] 모델 `{kvp.Key}`의 scale 정보가 올바르지 않습니다. 기본값 {modelScale} 사용");
+                }
+                
                 // 호출만 하고 yield 안 함-> 즉시 다음 루프 진입
-                StartCoroutine(LoadModelFromFile(kvp.Value, currentMap, pos, result));
+                if (!IsLocalTestMode)
+                {
+                    string url = kvp.Value.Value<string>();
+                    StartCoroutine(LoadModelFromUriCoroutine(url, currentMap, pos, modelScale, result));
+                }
+                else
+                {
+                    var localPath = Path.Combine(LocalModelPath, kvp.Value.Value<string>());
+                    StartCoroutine(LoadModelFromFile(localPath, currentMap, pos, modelScale, result));
+                }
+            }
+
+            if (root.model_tracking.failed_models != null)
+            {
+                foreach (var kvp in root.model_tracking.failed_models)
+                {
+                    Vector3 mapCenter = GetMapCenter(currentMap);
+                    Vector3 pos = CalculateSpawnPosition(mapCenter, index++);
+
+                    var result = new GameObjectResult();
+                    pendingLoads.Add(result);
+
+                    JToken scaleToken = root.scenario.model_scales[kvp.Key];
+                    Vector3 modelScale = Vector3.one * 0.2f; // 기본값
+
+                    if (scaleToken.Type == JTokenType.Float || scaleToken.Type == JTokenType.Integer)
+                    {
+                        // 단일 숫자: 모든 축에 동일하게 적용
+                        float uniformScale = scaleToken.Value<float>();
+                        modelScale = Vector3.one * uniformScale;
+                        Debug.Log($"[AutoScriptSpawner] 모델 `{kvp.Key}`: uniform scale = {uniformScale}");
+                    }
+                    else if (scaleToken.Type == JTokenType.Object)
+                    {
+                        // 객체 형태: x, y, z를 각각 읽어 Vector3 생성
+                        float x = scaleToken["x"]?.Value<float>() ?? 0.2f;
+                        float y = scaleToken["y"]?.Value<float>() ?? 0.2f;
+                        float z = scaleToken["z"]?.Value<float>() ?? 0.2f;
+                        modelScale = new Vector3(x, y, z);
+                        Debug.Log($"[AutoScriptSpawner] 모델 `{kvp.Key}`: axis scale = {modelScale}");
+                    }
+                    else
+                    {
+                        // 그 외 형식이거나 파싱 실패 시 기본값 유지
+                        Debug.LogWarning(
+                            $"[AutoScriptSpawner] 모델 `{kvp.Key}`의 scale 정보가 올바르지 않습니다. 기본값 {modelScale} 사용");
+                    }
+
+                    StartCoroutine(LoadModelFromUriCoroutine(kvp.Value, currentMap, pos, modelScale, result));
+                }
             }
 
             // ➤ (9) 모든 로딩 완료 시까지 대기 (동시 진행 중)
@@ -555,7 +660,7 @@ namespace RoomCreateScripts
                     {
                         foreach (var spawnedObject in spawnedObjects)
                         {
-                            if (spawnedObject.name == scriptClassName)
+                            if (spawnedObject.name == String.Concat(scriptClassName,"(Clone)"))
                             {
                                 // 1) “Mesh1” 자식 찾기
                                 var mesh1T = spawnedObject.transform.Find("Mesh1");
@@ -584,6 +689,10 @@ namespace RoomCreateScripts
 
 
                                 break;
+                            }
+                            else
+                            {
+                                Debug.LogWarning($"[AutoScriptSpawner] ✅ {spawnedObject.name} 컴포넌트를 못 찾았습니다.");
                             }
                         }
                     }
@@ -615,24 +724,21 @@ namespace RoomCreateScripts
         }
 
         // ▶ LoadModelFromUriCoroutine: 옵션 포함, FBX 확장자 판단, 로딩 완료 대기
-        private IEnumerator LoadModelFromUriCoroutine(string uri, GameObject parent, Vector3 pos,
+        private IEnumerator LoadModelFromUriCoroutine(string uri, GameObject parent, Vector3 pos, Vector3 modelScale,
             GameObjectResult result)
         {
-            var options = ScriptableObject.CreateInstance<AssetLoaderOptions>();
-            options.ImportMaterials = true;
-            options.ImportTextures = true;
-            options.UseCoroutines = true;
-            options.LoadTexturesViaWebRequest = true;       // HTTP → Texture2D 로 드라이브
-            options.UseUnityNativeTextureLoader   = true;   // UnityImporter 사용
-            options.LoadTexturesAsSRGB            = true;   // sRGB 로 로드
-
-            string ext = Path.GetExtension(uri)?.Substring(1).ToLowerInvariant();
-            if (string.IsNullOrEmpty(ext))
-            {
-                result.Error = new Exception("파일 확장자가 누락되었습니다. .fbx 등 포함해주세요.");
-                Debug.LogError("[LoadModel] 확장자 오류: " + uri);
-                yield break;
-            }
+            // ① TriLib의 디폴트 머티리얼·메시 매퍼들이 전부 등록된 옵션을 가져옵니다.
+            var options = AssetLoader.CreateDefaultLoaderOptions(
+                generateAssets: false,  // 에디터에 에셋으로 저장할 필요 없으면 false
+                supressWarning: true    // 반복 경고 숨기기
+            );
+            
+            // ② HDRP용으로 최소한 이 네 가지만 보장
+            options.ImportMeshes                = true;
+            options.ImportMaterials             = true;   // 머티리얼 파싱 활성
+            options.ImportTextures              = true;   // 텍스처 파싱 활성
+            options.UseUnityNativeTextureLoader = true;   // UnityImporter 사용
+            options.LoadTexturesAsSRGB          = false;  // Linear 색공간
 
             bool done = false;
 
@@ -645,7 +751,7 @@ namespace RoomCreateScripts
                     var go = ctx.RootGameObject;
                     go.transform.SetParent(parent.transform, false);
                     go.transform.position = pos;
-                    go.transform.localScale = new Vector3(0.2f, 0.2f, 0.2f);
+                    go.transform.localScale = modelScale;
                     result.Instance = go;
                     done = true;
                 },
@@ -659,7 +765,7 @@ namespace RoomCreateScripts
                 wrapperGameObject: null,
                 assetLoaderOptions: options,
                 customContextData: null,
-                fileExtension: ext,
+                fileExtension: "fbx",
                 isZipFile: null,
                 haltTask: false
             );
@@ -669,7 +775,7 @@ namespace RoomCreateScripts
             Debug.Log($"[LoadModel] 종료: {uri}, 성공? {result.Instance != null}");
         }
 
-        private IEnumerator LoadModelFromFile(string localPath, GameObject parent, Vector3 pos, GameObjectResult result)
+        private IEnumerator LoadModelFromFile(string localPath, GameObject parent, Vector3 pos, Vector3 modelScale, GameObjectResult result)
         {
             if (!File.Exists(localPath))
             {
@@ -708,7 +814,7 @@ namespace RoomCreateScripts
                     clone.transform.SetParent(parent.transform, false);
                     clone.transform.localPosition = pos;
                     clone.transform.localRotation = Quaternion.identity;
-                    clone.transform.localScale    = Vector3.one * 0.2f;
+                    clone.transform.localScale    = modelScale;
                     
                     ProcessMaterials(clone);
                     foreach (var r in clone.GetComponentsInChildren<Renderer>())
@@ -744,18 +850,6 @@ namespace RoomCreateScripts
                 result.Error = new Exception("Unknown load failure");
             
             Debug.Log($"[LoadModel] 종료: {localPath}, 성공? {result.Instance != null}");
-        }
-
-        private IEnumerator ProcessMaterialsDelayed(GameObject root, Action doneCallback)
-        {
-            yield return null;
-            ProcessMaterials(root);   // HDRP용 복사 로직
-            yield return null;
-            foreach (var r in root.GetComponentsInChildren<Renderer>()) {
-                r.enabled = false;
-                r.enabled = true;
-            }
-            doneCallback();
         }
 
         private void ProcessMaterials(GameObject root)
@@ -1043,19 +1137,6 @@ namespace RoomCreateScripts
             }
         }
 
-        private void SetupGameObject(GameObject root, GameObject parent, Vector3 localPos)
-        {
-            // ① TriLib에 붙이지 않도록 wrapperGameObject: null
-            // ② 씬 계층에 한 번만 붙이고, local 좌표·스케일·회전 설정
-            root.transform.SetParent(parent.transform, false);
-            root.transform.localPosition = localPos;
-            root.transform.localRotation = Quaternion.identity;
-            float desiredScale = 0.2f;
-            root.transform.localScale = Vector3.one * desiredScale;
-
-            Debug.Log($"[SetupGameObject] Attached '{root.name}' under '{parent.name}' at {localPos} with scale {desiredScale}");
-        }
-        
         // FBX 오브젝트 생성 후 호출
         void EnsureCollider(GameObject go)
         {

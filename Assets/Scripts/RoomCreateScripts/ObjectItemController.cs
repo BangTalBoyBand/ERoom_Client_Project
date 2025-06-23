@@ -155,6 +155,8 @@ namespace RoomCreateScripts
 
         private void UpdateVisualState()
         {
+            var test = 0;
+            
             if (backgroundImage == null) return;
 
             Color targetColor = normalColor;

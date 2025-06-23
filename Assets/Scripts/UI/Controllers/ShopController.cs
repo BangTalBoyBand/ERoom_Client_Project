@@ -1,31 +1,30 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 using UnityEngine.UIElements;
-using Random = UnityEngine.Random;
 
 namespace UI.Controllers
 {
     /// <summary>
-    /// 상점 UI를 제어하는 컨트롤러 (크레딧 표시 개선)
+    /// 상점 UI를 제어하는 컨트롤러 (크레딧 전체 표시)
     /// </summary>
     public class ShopController : MonoBehaviour
     {
         // UI 요소
         private VisualElement root;
         private VisualElement shopScreen;
+        private ScrollView shopScroll;
         private VisualElement shopGrid;
-        private Label creditAmountLabel;
+        private Label creditBalance;
         private VisualElement purchaseModal;
 
-        // 상점 아이템 데이터
+        // 데이터
         private List<ShopItem> shopItems;
-        private ShopItem selectedItem;
+        private int playerCredits = 1250;
 
         // 이벤트
         public event Action<string> OnItemPurchased;
-        public event Action<int> OnCreditsChanged;
 
         /// <summary>
         /// 상점 아이템 데이터 클래스
@@ -36,12 +35,10 @@ namespace UI.Controllers
             public string itemId;
             public string itemName;
             public string description;
-            public int creditAmount;
-            public float realMoneyPrice;
-            public string priceDisplay;
-            public Texture2D icon;
+            public int price;
+            public string iconText; // 아이콘 텍스트 (이모지 대신)
+            public bool isBestSeller;
             public bool isPopular;
-            public bool isBestValue;
             public int bonusPercent;
         }
 
@@ -50,13 +47,20 @@ namespace UI.Controllers
         /// </summary>
         public void Initialize(VisualElement rootElement)
         {
-            root = rootElement;
+            try
+            {
+                root = rootElement;
 
-            FindUIElements();
-            SetupShopItems();
-            CreateShopUI();
+                FindUIElements();
+                SetupShopItems();
+                UpdateUI();
 
-            Debug.Log("[ShopController] 초기화 완료");
+                Debug.Log("[ShopController] 초기화 완료");
+            }
+            catch (Exception e)
+            {
+                Debug.LogError($"[ShopController] 초기화 오류: {e.Message}");
+            }
         }
 
         /// <summary>
@@ -64,15 +68,16 @@ namespace UI.Controllers
         /// </summary>
         private void FindUIElements()
         {
-            shopScreen = root.Q<VisualElement>("shop-screen");
+            shopScreen = root?.Q<VisualElement>("shop-screen");
             if (shopScreen == null)
             {
                 Debug.LogError("[ShopController] shop-screen을 찾을 수 없습니다!");
                 return;
             }
 
+            shopScroll = shopScreen.Q<ScrollView>("shop-scroll");
             shopGrid = shopScreen.Q<VisualElement>("shop-grid");
-            creditAmountLabel = shopScreen.Q<Label>("shop-credit-amount");
+            creditBalance = shopScreen.Q<Label>("credit-balance");
             purchaseModal = shopScreen.Q<VisualElement>("purchase-modal");
 
             // 초기 상태 설정
@@ -91,155 +96,172 @@ namespace UI.Controllers
             {
                 new ShopItem
                 {
-                    itemId = "credit_100",
-                    itemName = "100 크레딧",
-                    description = "기본 크레딧 패키지",
-                    creditAmount = 100,
-                    realMoneyPrice = 0.99f,
-                    priceDisplay = "₩1,100",
-                    isPopular = false,
-                    isBestValue = false,
+                    itemId = "credits_small",
+                    itemName = "소량 크레딧",
+                    description = "1,000 크레딧을 획득합니다.",
+                    price = 100,
+                    iconText = "C",
+                    isBestSeller = false,
+                    isPopular = true,
                     bonusPercent = 0
                 },
                 new ShopItem
                 {
-                    itemId = "credit_500",
-                    itemName = "500 크레딧",
-                    description = "스탠다드 크레딧 패키지",
-                    creditAmount = 500,
-                    realMoneyPrice = 4.99f,
-                    priceDisplay = "₩5,500",
-                    isPopular = true,
-                    isBestValue = false,
+                    itemId = "credits_medium",
+                    itemName = "중간 크레딧",
+                    description = "5,000 크레딧을 획득합니다.",
+                    price = 450,
+                    iconText = "C+",
+                    isBestSeller = true,
+                    isPopular = false,
                     bonusPercent = 10
                 },
                 new ShopItem
                 {
-                    itemId = "credit_1000",
-                    itemName = "1,000 크레딧",
-                    description = "프리미엄 크레딧 패키지",
-                    creditAmount = 1000,
-                    realMoneyPrice = 9.99f,
-                    priceDisplay = "₩11,000",
+                    itemId = "credits_large",
+                    itemName = "대량 크레딧",
+                    description = "12,000 크레딧을 획득합니다.",
+                    price = 1000,
+                    iconText = "C++",
+                    isBestSeller = false,
                     isPopular = false,
-                    isBestValue = false,
                     bonusPercent = 20
                 },
                 new ShopItem
                 {
-                    itemId = "credit_2500",
-                    itemName = "2,500 크레딧",
-                    description = "메가 크레딧 패키지",
-                    creditAmount = 2500,
-                    realMoneyPrice = 19.99f,
-                    priceDisplay = "₩22,000",
-                    isPopular = false,
-                    isBestValue = true,
-                    bonusPercent = 50
-                },
-                new ShopItem
-                {
-                    itemId = "credit_5000",
-                    itemName = "5,000 크레딧",
-                    description = "울트라 크레딧 패키지",
-                    creditAmount = 5000,
-                    realMoneyPrice = 39.99f,
-                    priceDisplay = "₩44,000",
-                    isPopular = false,
-                    isBestValue = false,
-                    bonusPercent = 100
-                },
-                new ShopItem
-                {
-                    itemId = "starter_pack",
-                    itemName = "스타터 팩",
-                    description = "신규 유저 특별 혜택!\n300 크레딧 + 보너스 아이템",
-                    creditAmount = 300,
-                    realMoneyPrice = 2.99f,
-                    priceDisplay = "₩3,300",
+                    itemId = "hint_pack",
+                    itemName = "힌트 팩",
+                    description = "어려운 퍼즐을 위한 힌트 5개",
+                    price = 200,
+                    iconText = "H",
+                    isBestSeller = false,
                     isPopular = true,
-                    isBestValue = false,
+                    bonusPercent = 0
+                },
+                new ShopItem
+                {
+                    itemId = "premium_theme",
+                    itemName = "프리미엄 테마",
+                    description = "특별한 테마 잠금 해제",
+                    price = 800,
+                    iconText = "T",
+                    isBestSeller = false,
+                    isPopular = false,
+                    bonusPercent = 0
+                },
+                new ShopItem
+                {
+                    itemId = "skip_ticket",
+                    itemName = "스킵 티켓",
+                    description = "어려운 퍼즐을 건너뛸 수 있습니다",
+                    price = 150,
+                    iconText = "S",
+                    isBestSeller = false,
+                    isPopular = false,
                     bonusPercent = 0
                 }
             };
         }
 
         /// <summary>
-        /// 상점 UI 생성
+        /// UI 업데이트
         /// </summary>
-        private void CreateShopUI()
+        private void UpdateUI()
         {
-            if (shopGrid == null) return;
+            UpdateCreditDisplay();
+            CreateShopItems();
+        }
 
-            shopGrid.Clear();
-
-            // 크레딧 설명 섹션
-            CreateCreditInfoSection();
-
-            // 상점 아이템 카드 생성
-            for (int i = 0; i < shopItems.Count; i++)
+        /// <summary>
+        /// 크레딧 표시 업데이트 - 전체 숫자 표시
+        /// </summary>
+        private void UpdateCreditDisplay()
+        {
+            if (creditBalance != null)
             {
-                CreateShopItemCard(shopItems[i], i);
+                creditBalance.text = $"보유 크레딧: {FormatNumber(playerCredits)}";
             }
         }
 
         /// <summary>
-        /// 크레딧 정보 섹션 생성
+        /// 상점 아이템 생성
         /// </summary>
-        private void CreateCreditInfoSection()
+        private void CreateShopItems()
+        {
+            if (shopGrid == null) return;
+
+            try
+            {
+                shopGrid.Clear();
+
+                // 정보 섹션 추가
+                CreateInfoSection();
+
+                // 각 아이템 카드 생성
+                foreach (var item in shopItems)
+                {
+                    CreateShopItemCard(item);
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogError($"[ShopController] 상점 아이템 생성 오류: {e.Message}");
+            }
+        }
+
+        private void CreateInfoSection()
         {
             var infoSection = new VisualElement();
             infoSection.AddToClassList("credit-info-section");
 
-            var infoTitle = new Label("크레딧이란?");
+            var infoTitle = new Label("크레딧으로 할 수 있는 일");
             infoTitle.AddToClassList("info-title");
             infoSection.Add(infoTitle);
 
-            var infoText = new Label(
-                "크레딧은 방 생성시에 또는 무료 모델 대신 유료 모델을 사용하여 " +
-                "더욱 퀄리티 높고 몰입도 있는 모델들을 생성 할때 사용할 수 있습니다.\n\n" +
-                "• 방 생성\n" +
-                "• 유료 모델\n" +
-                "• 레벨 부스터"
-            );
+            var infoText = new Label("크레딧을 사용하여 힌트를 구매하고, 특별한 테마를 잠금 해제하며, 다양한 도구를 획득할 수 있습니다.");
             infoText.AddToClassList("info-text");
             infoSection.Add(infoText);
 
             shopGrid.Add(infoSection);
         }
 
-        /// <summary>
-        /// 상점 아이템 카드 생성
-        /// </summary>
-        private void CreateShopItemCard(ShopItem item, int index)
+        private void CreateShopItemCard(ShopItem item)
         {
             var card = new VisualElement();
             card.AddToClassList("shop-item-card");
 
-            // 인기/베스트 뱃지
-            if (item.isPopular)
-            {
-                var badge = new Label("인기");
-                badge.AddToClassList("badge-popular");
-                card.Add(badge);
-            }
-            else if (item.isBestValue)
+            // 배지 추가
+            if (item.isBestSeller)
             {
                 var badge = new Label("BEST");
                 badge.AddToClassList("badge-best");
                 card.Add(badge);
             }
+            else if (item.isPopular)
+            {
+                var badge = new Label("인기");
+                badge.AddToClassList("badge-popular");
+                card.Add(badge);
+            }
 
+            // 아이콘
+            var iconContainer = new VisualElement();
+            iconContainer.AddToClassList("item-icon");
+
+            var iconText = new Label(item.iconText);
+            iconText.AddToClassList("icon-text");
+            iconContainer.Add(iconText);
+            card.Add(iconContainer);
 
             // 아이템 이름
             var nameLabel = new Label(item.itemName);
             nameLabel.AddToClassList("item-name");
             card.Add(nameLabel);
 
-            // 보너스 표시
+            // 보너스 라벨 (있는 경우)
             if (item.bonusPercent > 0)
             {
-                var bonusLabel = new Label($"+{item.bonusPercent}% 보너스!");
+                var bonusLabel = new Label($"+{item.bonusPercent}% 보너스");
                 bonusLabel.AddToClassList("bonus-label");
                 card.Add(bonusLabel);
             }
@@ -249,337 +271,215 @@ namespace UI.Controllers
             descLabel.AddToClassList("item-description");
             card.Add(descLabel);
 
-            // 하단 요소를 맨 아래로 밀어내기 위한 스페이서
-            var spacer = new VisualElement();
-            spacer.style.flexGrow = 1;
-            card.Add(spacer);
-
-            // 가격과 구매 버튼을 담을 컨테이너
+            // 가격 및 구매 버튼 컨테이너
             var priceBuyContainer = new VisualElement();
             priceBuyContainer.AddToClassList("price-buy-container");
-            card.Add(priceBuyContainer);
 
-            // 가격
-            var priceLabel = new Label(item.priceDisplay);
+            // 가격 - 전체 숫자 표시
+            var priceLabel = new Label($"{FormatNumber(item.price)} C");
             priceLabel.AddToClassList("item-price");
             priceBuyContainer.Add(priceLabel);
 
             // 구매 버튼
             var buyButton = new Button(() => OnBuyButtonClicked(item));
-            buyButton.text = "구매하기";
+            buyButton.text = "구매";
             buyButton.AddToClassList("buy-button");
-            priceBuyContainer.Add(buyButton);
 
-            // 호버 효과
-            card.RegisterCallback<MouseEnterEvent>(evt =>
+            // 크레딧 부족 시 비활성화
+            if (playerCredits < item.price)
             {
-                card.AddToClassList("hovered");
-                card.style.scale = new Scale(new Vector3(1.05f, 1.05f, 1f));
-            });
-            card.RegisterCallback<MouseLeaveEvent>(evt =>
-            {
-                card.RemoveFromClassList("hovered");
-                card.style.scale = new Scale(Vector3.one);
-            });
+                buyButton.SetEnabled(false);
+                buyButton.style.opacity = 0.5f;
+            }
+
+            priceBuyContainer.Add(buyButton);
+            card.Add(priceBuyContainer);
 
             shopGrid.Add(card);
-
-            // 진입 애니메이션
-            PlayCardEnterAnimation(card, index * 0.1f);
         }
 
         /// <summary>
-        /// 크레딧 양에 따른 색상
-        /// </summary>
-        private Color GetItemColor(int creditAmount)
-        {
-            if (creditAmount >= 5000) return new Color(1f, 0.843f, 0f); // Gold
-            if (creditAmount >= 2500) return new Color(0.678f, 0.847f, 0.902f); // Light Blue
-            if (creditAmount >= 1000) return new Color(0.502f, 0f, 0.502f); // Purple
-            if (creditAmount >= 500) return new Color(0f, 0.502f, 0f); // Green
-            return new Color(0.5f, 0.5f, 0.5f); // Gray
-        }
-
-        /// <summary>
-        /// 구매 버튼 클릭 처리
+        /// 구매 버튼 클릭
         /// </summary>
         private void OnBuyButtonClicked(ShopItem item)
         {
-            Debug.Log($"[ShopController] 구매 시도: {item.itemName}");
-
-            selectedItem = item;
-
-            // 바로 결제창 열기 (모달 없이)
-            // OpenPaymentWindow(item);
-
-            // 또는 확인 모달 표시 (기존 방식)
-            ShowPurchaseModal(item);
+            try
+            {
+                if (playerCredits >= item.price)
+                {
+                    StartCoroutine(ShowPurchaseConfirmation(item));
+                }
+                else
+                {
+                    ShowInsufficientCreditsMessage();
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogError($"[ShopController] 구매 버튼 클릭 오류: {e.Message}");
+            }
         }
 
         /// <summary>
-        /// 구매 모달 표시
+        /// 구매 확인 다이얼로그
         /// </summary>
-        private void ShowPurchaseModal(ShopItem item)
+        private IEnumerator ShowPurchaseConfirmation(ShopItem item)
         {
-            if (purchaseModal == null)
+            if (purchaseModal == null) yield break;
+
+            VisualElement modal = null;
+            bool hasError = false;
+
+            try
             {
-                CreatePurchaseModal();
+                purchaseModal.Clear();
+                purchaseModal.style.display = DisplayStyle.Flex;
+
+                modal = CreatePurchaseModal(item);
+                purchaseModal.Add(modal);
+
+                // 페이드인 애니메이션 준비 (간단한 방식)
+                purchaseModal.style.opacity = 0;
+            }
+            catch (Exception e)
+            {
+                Debug.LogError($"[ShopController] 구매 확인 다이얼로그 오류: {e.Message}");
+                hasError = true;
             }
 
-            // 모달 내용 업데이트
-            var modalTitle = purchaseModal.Q<Label>("modal-title");
-            if (modalTitle != null)
+            // try-catch 블록 밖에서 yield return 수행
+            if (!hasError)
             {
-                modalTitle.text = "구매 확인";
+                yield return null;
+                purchaseModal.style.opacity = 1;
             }
-
-            var modalContent = purchaseModal.Q<Label>("modal-content");
-            if (modalContent != null)
-            {
-                modalContent.text = $"{item.itemName}을(를) {item.priceDisplay}에 구매하시겠습니까?\n" +
-                                    $"구매 시 {item.creditAmount} 크레딧을 받게 됩니다.";
-            }
-
-            // 모달 표시
-            purchaseModal.style.display = DisplayStyle.Flex;
-            purchaseModal.style.opacity = 0;
-
-            purchaseModal.schedule.Execute(() => { purchaseModal.style.opacity = 1; }).StartingIn(10);
         }
 
-        /// <summary>
-        /// 구매 모달 생성
-        /// </summary>
-        private void CreatePurchaseModal()
+        private VisualElement CreatePurchaseModal(ShopItem item)
         {
-            purchaseModal = new VisualElement();
-            purchaseModal.name = "purchase-modal";
-            purchaseModal.AddToClassList("modal-overlay");
+            var modal = new VisualElement();
+            modal.AddToClassList("modal-content");
 
-            var modalContent = new VisualElement();
-            modalContent.AddToClassList("modal-content");
-
-            // 제목
             var title = new Label("구매 확인");
-            title.name = "modal-title";
             title.AddToClassList("modal-title");
-            modalContent.Add(title);
+            modal.Add(title);
 
-            // 내용
-            var content = new Label();
-            content.name = "modal-content";
-            content.AddToClassList("modal-text");
-            modalContent.Add(content);
+            // 메시지에서도 전체 숫자 표시
+            var message = new Label($"{item.itemName}을(를) {FormatNumber(item.price)} 크레딧에 구매하시겠습니까?");
+            message.AddToClassList("modal-text");
+            modal.Add(message);
 
-            // 버튼 컨테이너
             var buttonContainer = new VisualElement();
             buttonContainer.AddToClassList("modal-buttons");
 
-            // 확인 버튼
-            var confirmButton = new Button(OnPurchaseConfirmed);
+            var confirmButton = new Button(() => ConfirmPurchase(item));
             confirmButton.text = "구매";
             confirmButton.AddToClassList("confirm-button");
             buttonContainer.Add(confirmButton);
 
-            // 취소 버튼
-            var cancelButton = new Button(OnPurchaseCancelled);
+            var cancelButton = new Button(() => CancelPurchase());
             cancelButton.text = "취소";
             cancelButton.AddToClassList("cancel-button");
             buttonContainer.Add(cancelButton);
 
-            modalContent.Add(buttonContainer);
-            purchaseModal.Add(modalContent);
+            modal.Add(buttonContainer);
+            return modal;
+        }
 
-            // 오버레이 클릭 시 닫기
-            purchaseModal.RegisterCallback<ClickEvent>(evt =>
+        /// <summary>
+        /// 구매 확정
+        /// </summary>
+        private void ConfirmPurchase(ShopItem item)
+        {
+            try
             {
-                if (evt.target == purchaseModal)
-                {
-                    OnPurchaseCancelled();
-                }
-            });
+                playerCredits -= item.price;
+                UpdateCreditDisplay();
 
-            shopScreen.Add(purchaseModal);
-        }
+                Debug.Log($"[ShopController] 아이템 구매: {item.itemName}");
 
-        /// <summary>
-        /// 구매 확인
-        /// </summary>
-        private void OnPurchaseConfirmed()
-        {
-            if (selectedItem == null) return;
+                OnItemPurchased?.Invoke(item.itemId);
 
-            Debug.Log($"[ShopController] 결제창 열림 - 상품: {selectedItem.itemName}, 가격: {selectedItem.priceDisplay}");
+                CancelPurchase();
+                RefreshItems();
 
-            // 결제창 열기 (실제 결제 사이트로 연결)
-            OpenPaymentWindow(selectedItem);
-
-            // 모달 닫기
-            HidePurchaseModal();
-        }
-
-        /// <summary>
-        /// 결제창 열기
-        /// </summary>
-        private void OpenPaymentWindow(ShopItem item)
-        {
-            // 실제 결제 사이트 URL 생성
-            string paymentUrl = GeneratePaymentUrl(item);
-
-            Debug.Log($"[ShopController] 결제창 열림");
-            Debug.Log($"[ShopController] 상품 ID: {item.itemId}");
-            Debug.Log($"[ShopController] 상품명: {item.itemName}");
-            Debug.Log($"[ShopController] 크레딧: {item.creditAmount}");
-            Debug.Log($"[ShopController] 가격: {item.priceDisplay}");
-            Debug.Log($"[ShopController] 결제 URL: {paymentUrl}");
-
-            // 실제로는 Application.OpenURL(paymentUrl)을 사용하여 브라우저 열기
-            // Application.OpenURL(paymentUrl);
-
-            // 결제 대기 상태 표시 (선택사항)
-            ShowPaymentPendingMessage();
-        }
-
-        /// <summary>
-        /// 결제 URL 생성
-        /// </summary>
-        private string GeneratePaymentUrl(ShopItem item)
-        {
-            // 실제 결제 사이트 URL에 파라미터 추가
-            string baseUrl = "https://your-payment-site.com/purchase";
-            string userId = "user123"; // 실제 유저 ID
-            string productId = item.itemId;
-            string amount = item.realMoneyPrice.ToString("F2");
-
-            return $"{baseUrl}?user={userId}&product={productId}&amount={amount}";
-        }
-
-        /// <summary>
-        /// 결제 대기 메시지 표시
-        /// </summary>
-        private void ShowPaymentPendingMessage()
-        {
-            Debug.Log("[ShopController] 결제 진행 중... 브라우저에서 결제를 완료해주세요.");
-
-            // TODO: UI에 결제 대기 메시지 표시
-            // 예: "결제창이 열렸습니다. 결제 완료 후 게임으로 돌아와주세요."
+                // 구매 성공 애니메이션
+                PlayPurchaseAnimation();
+            }
+            catch (Exception e)
+            {
+                Debug.LogError($"[ShopController] 구매 확정 오류: {e.Message}");
+            }
         }
 
         /// <summary>
         /// 구매 취소
         /// </summary>
-        private void OnPurchaseCancelled()
+        private void CancelPurchase()
         {
-            Debug.Log("[ShopController] 구매 취소");
-            HidePurchaseModal();
-        }
-
-        /// <summary>
-        /// 구매 모달 숨기기
-        /// </summary>
-        private void HidePurchaseModal()
-        {
-            if (purchaseModal == null) return;
-
-            purchaseModal.style.opacity = 0;
-
-            purchaseModal.schedule.Execute(() => { purchaseModal.style.display = DisplayStyle.None; }).StartingIn(300);
-        }
-
-        /// <summary>
-        /// 결제 완료 처리 (외부에서 호출)
-        /// </summary>
-        public void OnPaymentCompleted(string itemId, bool success)
-        {
-            if (success)
+            if (purchaseModal != null)
             {
-                Debug.Log($"[ShopController] 결제 성공: {itemId}");
+                purchaseModal.style.display = DisplayStyle.None;
+            }
+        }
 
-                // 구매한 아이템 찾기
-                var purchasedItem = shopItems.FirstOrDefault(item => item.itemId == itemId);
-                if (purchasedItem != null)
+        /// <summary>
+        /// 크레딧 부족 메시지
+        /// </summary>
+        private void ShowInsufficientCreditsMessage()
+        {
+            Debug.Log("[ShopController] 크레딧이 부족합니다!");
+            // 간단한 메시지 표시 (실제 구현에서는 모달이나 토스트 메시지 사용)
+        }
+
+        /// <summary>
+        /// 구매 애니메이션
+        /// </summary>
+        private void PlayPurchaseAnimation()
+        {
+            // 간단한 구매 성공 애니메이션
+            StartCoroutine(PurchaseAnimationCoroutine());
+        }
+
+        private IEnumerator PurchaseAnimationCoroutine()
+        {
+            Color originalColor = Color.white;
+
+            try
+            {
+                // 크레딧 표시에 간단한 효과 적용
+                if (creditBalance != null)
                 {
-                    // 크레딧 추가
-                    UpdateCreditBalance(purchasedItem.creditAmount);
+                    var style = creditBalance.style;
+                    if (style.color.value != null)
+                    {
+                        originalColor = style.color.value;
+                    }
 
-                    // 이벤트 발생
-                    OnItemPurchased?.Invoke(itemId);
-                    OnCreditsChanged?.Invoke(purchasedItem.creditAmount);
-
-                    // 성공 애니메이션
-                    PlayPurchaseSuccessAnimation();
+                    creditBalance.style.color = Color.green;
                 }
             }
-            else
+            catch (Exception e)
             {
-                Debug.Log($"[ShopController] 결제 실패 또는 취소: {itemId}");
+                Debug.LogError($"[ShopController] 구매 애니메이션 색상 변경 오류: {e.Message}");
+            }
+
+            // try-catch 블록 밖에서 yield return 수행
+            yield return new WaitForSeconds(0.5f);
+
+            // 원래 색상으로 복원
+            if (creditBalance != null)
+            {
+                creditBalance.style.color = originalColor;
             }
         }
 
         /// <summary>
-        /// 크레딧 잔액 업데이트
+        /// 숫자 포맷팅 - K, M 사용하지 않고 전체 표시
         /// </summary>
-        private void UpdateCreditBalance(int addedCredits)
+        private string FormatNumber(int number)
         {
-            // TODO: 실제 크레딧 잔액 가져오기
-            int currentCredits = 1250; // 예시
-            int newCredits = currentCredits + addedCredits;
-
-            if (creditAmountLabel != null)
-            {
-                creditAmountLabel.text = string.Format("{0:N0}", newCredits);
-
-                // 증가 애니메이션
-                creditAmountLabel.AddToClassList("credit-increased");
-                creditAmountLabel.schedule.Execute(() => { creditAmountLabel.RemoveFromClassList("credit-increased"); })
-                    .StartingIn(1000);
-            }
-        }
-
-        /// <summary>
-        /// 카드 진입 애니메이션
-        /// </summary>
-        private void PlayCardEnterAnimation(VisualElement card, float delay)
-        {
-            card.style.opacity = 0;
-            card.style.translate = new Translate(0, 20, 0);
-
-            card.schedule.Execute(() =>
-            {
-                card.style.opacity = 1;
-                card.style.translate = new Translate(0, 0, 0);
-            }).StartingIn((long)(delay * 1000));
-        }
-
-        /// <summary>
-        /// 구매 성공 애니메이션
-        /// </summary>
-        private void PlayPurchaseSuccessAnimation()
-        {
-            // 화면에 파티클 효과
-            for (int i = 0; i < 10; i++)
-            {
-                var particle = new Label("ⓒ");
-                particle.AddToClassList("purchase-particle");
-                particle.style.position = Position.Absolute;
-                particle.style.left = Random.Range(20, 80);
-                particle.style.top = 50;
-
-                shopScreen.Add(particle);
-
-                // 애니메이션
-                float randomX = Random.Range(-100, 100);
-                float randomDelay = Random.Range(0, 0.5f);
-
-                particle.schedule.Execute(() =>
-                {
-                    particle.style.top = 100;
-                    particle.style.left = particle.style.left.value.value + randomX;
-                    particle.style.opacity = 0;
-                }).StartingIn((long)(randomDelay * 1000));
-
-                particle.schedule.Execute(() => { shopScreen.Remove(particle); }).StartingIn(2000);
-            }
+            return number.ToString("#,##0");
         }
 
         /// <summary>
@@ -587,8 +487,72 @@ namespace UI.Controllers
         /// </summary>
         public void RefreshItems()
         {
-            Debug.Log("[ShopController] 상점 아이템 새로고침");
-            CreateShopUI();
+            try
+            {
+                UpdateUI();
+            }
+            catch (Exception e)
+            {
+                Debug.LogError($"[ShopController] 아이템 새로고침 오류: {e.Message}");
+            }
+        }
+
+        /// <summary>
+        /// 크레딧 추가 (외부에서 호출)
+        /// </summary>
+        public void AddCredits(int amount)
+        {
+            try
+            {
+                playerCredits += amount;
+                UpdateCreditDisplay();
+                RefreshItems(); // 구매 가능 상태 업데이트
+            }
+            catch (Exception e)
+            {
+                Debug.LogError($"[ShopController] 크레딧 추가 오류: {e.Message}");
+            }
+        }
+
+        /// <summary>
+        /// 현재 크레딧 가져오기
+        /// </summary>
+        public int GetCredits()
+        {
+            return playerCredits;
+        }
+
+        /// <summary>
+        /// 크레딧 설정
+        /// </summary>
+        public void SetCredits(int amount)
+        {
+            try
+            {
+                playerCredits = Mathf.Max(0, amount);
+                UpdateCreditDisplay();
+                RefreshItems();
+            }
+            catch (Exception e)
+            {
+                Debug.LogError($"[ShopController] 크레딧 설정 오류: {e.Message}");
+            }
+        }
+
+        private void OnDestroy()
+        {
+            try
+            {
+                // 코루틴 정리
+                StopAllCoroutines();
+
+                // 리소스 정리
+                shopItems?.Clear();
+            }
+            catch (Exception e)
+            {
+                Debug.LogError($"[ShopController] 정리 오류: {e.Message}");
+            }
         }
     }
 }
