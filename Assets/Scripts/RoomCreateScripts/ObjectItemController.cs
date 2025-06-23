@@ -176,7 +176,7 @@ namespace RoomCreateScripts
         {
             if (linkedObject == null || interactableComponent == null) return;
 
-            interactableComponent.OnUIFocusRequested();
+            // interactableComponent.OnUIFocusRequested();
 
             var cam = Camera.main;
             if (cam == null) return;
