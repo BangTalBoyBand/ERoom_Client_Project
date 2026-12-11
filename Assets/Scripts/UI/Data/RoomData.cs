@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using System.Collections.Generic;
 
 namespace UI.Data
 {
@@ -16,11 +17,14 @@ namespace UI.Data
 
         [Header("테마")] public string themeName = ""; // 우주선, 물류창고, 빅토리아, 정신병동 등
 
+        [Header("난이도")] public Difficulty difficulty = Difficulty.normal;
+
         [Header("통계")] public int likeCount = 0;
+        
+        [Header("키워드")] public List<string> keywords = new List<string>();
+        
         public int playCount = 0;
         public int commentCount = 0;
-
-        [Header("난이도")] public Difficulty difficulty = Difficulty.Medium;
 
         [Header("플레이어 정보")] public int currentPlayers = 0;
 
@@ -37,11 +41,12 @@ namespace UI.Data
             roomId = "";
             roomTitle = "";
             roomDescription = "";
+            thumbnail = null;
             themeName = "";
             likeCount = 0;
             playCount = 0;
             commentCount = 0;
-            difficulty = Difficulty.Medium;
+            difficulty = Difficulty.normal;
             currentPlayers = 0;
             creatorName = "";
             createdDate = DateTime.Now;
@@ -131,14 +136,6 @@ namespace UI.Data
         }
 
         /// <summary>
-        /// 댓글 수를 포맷된 문자열로 반환 - 전체 숫자 표시
-        /// </summary>
-        public string GetFormattedCommentCount()
-        {
-            return FormatNumber(commentCount);
-        }
-
-        /// <summary>
         /// 숫자 포맷팅 - K, M 사용하지 않고 전체 표시
         /// </summary>
         private string FormatNumber(int number)
@@ -152,6 +149,28 @@ namespace UI.Data
                 Debug.LogError($"[RoomData] 숫자 포맷팅 오류: {e.Message}");
                 return number.ToString();
             }
+        }
+
+        /// <summary>
+        /// 난이도 텍스트 가져오기
+        /// </summary>
+        public string GetDifficultyText()
+        {
+            return difficulty switch
+            {
+                Difficulty.easy => "쉬움",
+                Difficulty.normal => "보통",
+                Difficulty.hard => "어려움",
+                _ => "보통"
+            };
+        }
+
+        /// <summary>
+        /// 댓글 수를 포맷된 문자열로 반환 - 전체 숫자 표시
+        /// </summary>
+        public string GetFormattedCommentCount()
+        {
+            return FormatNumber(commentCount);
         }
 
         /// <summary>
@@ -211,29 +230,15 @@ namespace UI.Data
         }
 
         /// <summary>
-        /// 난이도 텍스트 가져오기
-        /// </summary>
-        public string GetDifficultyText()
-        {
-            return difficulty switch
-            {
-                Difficulty.Easy => "쉬움",
-                Difficulty.Medium => "보통",
-                Difficulty.Hard => "어려움",
-                _ => "보통"
-            };
-        }
-
-        /// <summary>
         /// 난이도 색상 가져오기
         /// </summary>
         public Color GetDifficultyColor()
         {
             return difficulty switch
             {
-                Difficulty.Easy => new Color(0.0f, 1.0f, 0.498f), // Green
-                Difficulty.Medium => new Color(1.0f, 0.596f, 0.0f), // Orange
-                Difficulty.Hard => new Color(0.722f, 0.0f, 0.0f), // Red
+                Difficulty.easy => new Color(0.0f, 1.0f, 0.498f), // Green
+                Difficulty.normal => new Color(1.0f, 0.596f, 0.0f), // Orange
+                Difficulty.hard => new Color(0.722f, 0.0f, 0.0f), // Red
                 _ => Color.gray
             };
         }
@@ -410,8 +415,8 @@ namespace UI.Data
     /// </summary>
     public enum Difficulty
     {
-        Easy,
-        Medium,
-        Hard
+        easy,
+        normal,
+        hard
     }
 }

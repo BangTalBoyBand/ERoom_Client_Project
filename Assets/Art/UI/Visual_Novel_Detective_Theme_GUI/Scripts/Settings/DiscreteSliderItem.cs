@@ -8,18 +8,27 @@ namespace Calcatz.VNDetectiveGUI {
         [SerializeField] private int valueStep = 1;
 
         private void Awake() {
-            slider.wholeNumbers = true;
-            ChangeValue(0);
+            if (slider != null)
+            {
+                slider.wholeNumbers = true;
+                ChangeValue(0);
+            }
         }
 
         public override void IncreaseValue() {
             base.IncreaseValue();
-            ChangeValue(slider.value + valueStep);
+            if (slider != null)
+            {
+                ChangeValue(slider.value + valueStep);
+            }
         }
 
         public override void DecreaseValue() {
             base.DecreaseValue();
-            ChangeValue(slider.value - valueStep);
+            if (slider != null)
+            {
+                ChangeValue(slider.value - valueStep);
+            }
         }
     }
 

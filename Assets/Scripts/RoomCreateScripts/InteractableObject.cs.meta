@@ -4,7 +4,7 @@ MonoImporter:
   externalObjects: {}
   serializedVersion: 2
   defaultReferences:
-  - highlightMaterial: {fileID: -876546973899608171, guid: 865d45eefd1b56143995f9c9e115c6e2, type: 3}
+  - outlineShaderMaterial: {fileID: -876546973899608171, guid: 865d45eefd1b56143995f9c9e115c6e2, type: 3}
   - selectedMaterial: {instanceID: 0}
   - overlapMaterial: {instanceID: 0}
   executionOrder: 0

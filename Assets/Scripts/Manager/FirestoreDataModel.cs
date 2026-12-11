@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Manager
 {
-    #region 방(Room) 관련 모델
+    #region 방(Room) 데이터
 
     /// <summary>
     /// Firestore 방 데이터 모델
@@ -13,69 +13,43 @@ namespace Manager
     [FirestoreData]
     public class RoomData
     {
-        [FirestoreProperty] public string roomId { get; set; }
+        [FirestoreProperty] public string RoomId { get; set; }
 
-        [FirestoreProperty] public string roomTitle { get; set; }
+        [FirestoreProperty] public string RoomTitle { get; set; }
 
-        [FirestoreProperty] public string roomDescription { get; set; }
+        [FirestoreProperty] public string RoomDescription { get; set; }
 
-        [FirestoreProperty] public string themeName { get; set; }
+        [FirestoreProperty] public string Theme { get; set; }
 
-        [FirestoreProperty] public string difficulty { get; set; }
+        [FirestoreProperty] public string Difficulty { get; set; }
+        
+        [FirestoreProperty] public List<string> Keywords { get; set; }
 
-        [FirestoreProperty] public List<string> tags { get; set; }
+        // [FirestoreProperty] public int CurrentPlayers { get; set; }
 
-        [FirestoreProperty] public int maxPlayers { get; set; }
+        [FirestoreProperty] public int LikeCount { get; set; }
 
-        [FirestoreProperty] public int currentPlayers { get; set; }
+        [FirestoreProperty] public int PlayCount { get; set; }
 
-        [FirestoreProperty] public int likeCount { get; set; }
+        [FirestoreProperty] public List<string> CommentAuthorIds { get; set; }
 
-        [FirestoreProperty] public int playCount { get; set; }
+        [FirestoreProperty] public string CreatorId { get; set; } // username으로 사용 예정
 
-        [FirestoreProperty] public int commentCount { get; set; }
+        [FirestoreProperty] public Timestamp CreatedDate { get; set; } // 최초 생성
 
-        [FirestoreProperty] public double rating { get; set; }
+        [FirestoreProperty] public Timestamp LastUpdated { get; set; } // 수정 후 
 
-        [FirestoreProperty] public string creatorId { get; set; }
+        //[FirestoreProperty] public bool isPublished { get; set; }
 
-        [FirestoreProperty] public string creatorName { get; set; }
+        [FirestoreProperty] public string Thumbnail { get; set; } //base64 인코딩된 데이터(함수로 전달 받음)
 
-        [FirestoreProperty] public Timestamp createdDate { get; set; }
+        [FirestoreProperty] public string RoomPrefabUrl { get; set; }
 
-        [FirestoreProperty] public Timestamp lastUpdated { get; set; }
-
-        [FirestoreProperty] public bool isPublished { get; set; }
-
-        [FirestoreProperty] public bool isFeatured { get; set; }
-
-        [FirestoreProperty] public string thumbnailUrl { get; set; }
-
-        [FirestoreProperty] public string roomPrefabId { get; set; }
-
-        [FirestoreProperty] public string version { get; set; }
+        [FirestoreProperty] public int Version { get; set; } // 수정된 횟수 something like v_1
 
         // 방 구조 데이터
-        [FirestoreProperty] public RoomBounds roomBounds { get; set; }
-
-        [FirestoreProperty] public List<RoomObject> objects { get; set; }
-
-        [FirestoreProperty] public LightingData lighting { get; set; }
-
-        [FirestoreProperty] public List<PuzzleData> puzzles { get; set; }
-    }
-
-    /// <summary>
-    /// 방 크기 데이터
-    /// </summary>
-    [FirestoreData]
-    public class RoomBounds
-    {
-        [FirestoreProperty] public double width { get; set; }
-
-        [FirestoreProperty] public double height { get; set; }
-
-        [FirestoreProperty] public double depth { get; set; }
+        // [FirestoreProperty] public List<string> ObjectIds { get; set; } // 아래의 objectId를 사용.
+        [FirestoreProperty] public List<RoomObject> Objects { get; set; }
     }
 
     /// <summary>
@@ -84,102 +58,20 @@ namespace Manager
     [FirestoreData]
     public class RoomObject
     {
-        [FirestoreProperty] public string objectId { get; set; }
+        [FirestoreProperty] public string ObjectId { get; set; } // 랜덤으로 생성
 
-        [FirestoreProperty] public string prefabName { get; set; }
+        [FirestoreProperty] public string Type { get; set; }
 
-        [FirestoreProperty] public string fbxPath { get; set; }
-
-        [FirestoreProperty] public string fbxUrl { get; set; }
-
-        [FirestoreProperty] public Vector3Data position { get; set; }
-
-        [FirestoreProperty] public Vector3Data rotation { get; set; }
-
-        [FirestoreProperty] public Vector3Data scale { get; set; }
-
-        [FirestoreProperty] public ObjectProperties properties { get; set; }
-
-        [FirestoreProperty] public Dictionary<string, object> customData { get; set; }
-    }
-
-    /// <summary>
-    /// Vector3 데이터 (Firestore용)
-    /// </summary>
-    [FirestoreData]
-    public class Vector3Data
-    {
-        [FirestoreProperty] public double x { get; set; }
-
-        [FirestoreProperty] public double y { get; set; }
-
-        [FirestoreProperty] public double z { get; set; }
-
-        public Vector3Data()
-        {
-        }
-
-        public Vector3Data(Vector3 v)
-        {
-            x = v.x;
-            y = v.y;
-            z = v.z;
-        }
-
-        public Vector3 ToVector3()
-        {
-            return new Vector3((float)x, (float)y, (float)z);
-        }
-    }
-
-    /// <summary>
-    /// 오브젝트 속성
-    /// </summary>
-    [FirestoreData]
-    public class ObjectProperties
-    {
-        [FirestoreProperty] public bool isInteractable { get; set; }
-
-        [FirestoreProperty] public bool hasPhysics { get; set; }
-
-        [FirestoreProperty] public string layer { get; set; }
-
-        [FirestoreProperty] public List<string> tags { get; set; }
-    }
-
-    /// <summary>
-    /// 조명 데이터
-    /// </summary>
-    [FirestoreData]
-    public class LightingData
-    {
-        [FirestoreProperty] public double ambientIntensity { get; set; }
-
-        [FirestoreProperty] public double fogDensity { get; set; }
-
-        [FirestoreProperty] public string fogColor { get; set; }
-    }
-
-    /// <summary>
-    /// 퍼즐 데이터
-    /// </summary>
-    [FirestoreData]
-    public class PuzzleData
-    {
-        [FirestoreProperty] public string puzzleId { get; set; }
-
-        [FirestoreProperty] public string type { get; set; }
-
-        [FirestoreProperty] public Vector3Data position { get; set; }
-
-        [FirestoreProperty] public string solution { get; set; }
-
-        [FirestoreProperty] public List<string> linkedObjects { get; set; }
+        [FirestoreProperty] public string Name { get; set; }
+        
+        [FirestoreProperty] public string Description { get; set; }
+        
+        [FirestoreProperty] public string PrefabPath { get; set; } //storage
     }
 
     #endregion
 
-    #region 유저(User) 관련 모델
+    #region 유저(User) 데이터
 
     /// <summary>
     /// 유저 데이터
@@ -187,187 +79,69 @@ namespace Manager
     [FirestoreData]
     public class UserData
     {
-        [FirestoreProperty] public string userId { get; set; }
-
-        [FirestoreProperty] public string username { get; set; }
-
-        [FirestoreProperty] public string displayName { get; set; }
-
-        [FirestoreProperty] public string email { get; set; }
-
-        [FirestoreProperty] public string profileAvatarUrl { get; set; }
-
-        [FirestoreProperty] public int level { get; set; }
-
-        [FirestoreProperty] public int experience { get; set; }
-
-        [FirestoreProperty] public int credits { get; set; }
-
-        [FirestoreProperty] public int premiumCredits { get; set; }
-
-        [FirestoreProperty] public Timestamp registrationDate { get; set; }
-
-        [FirestoreProperty] public Timestamp lastLoginDate { get; set; }
-
-        [FirestoreProperty] public long totalPlayTime { get; set; }
-
-        [FirestoreProperty] public string status { get; set; }
-
-        [FirestoreProperty] public string bio { get; set; }
-
-        [FirestoreProperty] public List<string> badges { get; set; }
-
-        [FirestoreProperty] public List<Achievement> achievements { get; set; }
-
-        [FirestoreProperty] public UserPreferences preferences { get; set; }
+        [FirestoreProperty] public string AvatarUrl { get; set; }
+        [FirestoreProperty] public string Bio { get; set; }
+        [FirestoreProperty] public bool CanChangeUsername { get; set; }
+        [FirestoreProperty] public Timestamp CreatedAt { get; set; }
+        [FirestoreProperty] public int Credits { get; set; }
+        [FirestoreProperty] public string DisplayName { get; set; }
+        [FirestoreProperty] public string Email { get; set; }
+        [FirestoreProperty] public Timestamp LastLoginAt { get; set; }
+        [FirestoreProperty] public int Level { get; set; }
+        [FirestoreProperty] public int Points { get; set; }
+        [FirestoreProperty] public string Role { get; set; }
+        [FirestoreProperty] public UserSettings Settings { get; set; }
+        [FirestoreProperty] public UserSocial Social { get; set; }
+        [FirestoreProperty] public UserStats Stats { get; set; }
+        [FirestoreProperty] public string Uid { get; set; } // Firebase User ID (UID)
+        [FirestoreProperty] public Timestamp UpdatedAt { get; set; }
+        [FirestoreProperty] public string Username { get; set; } // 고유 닉네임 (변경 가능성 고려)
     }
 
     /// <summary>
-    /// 업적 데이터
+    /// 유저 설정 (Settings)
     /// </summary>
     [FirestoreData]
-    public class Achievement
+    public class UserSettings
     {
-        [FirestoreProperty] public string id { get; set; }
-
-        [FirestoreProperty] public Timestamp unlockedAt { get; set; }
+        [FirestoreProperty] public bool Achievements { get; set; }
+        [FirestoreProperty] public bool FriendRequests { get; set; }
+        [FirestoreProperty] public bool GameInvites { get; set; }
+        [FirestoreProperty] public bool Marketing { get; set; }
+        [FirestoreProperty] public bool Messages { get; set; }
+        [FirestoreProperty] public bool Updates { get; set; }
     }
 
     /// <summary>
-    /// 유저 설정
+    /// 유저 소셜 관계 (Social)
     /// </summary>
     [FirestoreData]
-    public class UserPreferences
+    public class UserSocial
     {
-        [FirestoreProperty] public string language { get; set; }
+        [FirestoreProperty] public List<string> Blocked { get; set; } // 차단된 유저 UID 목록
+        [FirestoreProperty] public List<string> Followers { get; set; } // 팔로워 유저 UID 목록
+        [FirestoreProperty] public List<string> Following { get; set; } // 팔로잉 유저 UID 목록
+        [FirestoreProperty] public int FriendCount { get; set; }
+        [FirestoreProperty] public List<string> Friends { get; set; } // 친구 유저 UID 목록
+    }
 
-        [FirestoreProperty] public string theme { get; set; }
-
-        [FirestoreProperty] public bool soundEnabled { get; set; }
-
-        [FirestoreProperty] public double musicVolume { get; set; }
-
-        [FirestoreProperty] public double effectsVolume { get; set; }
-
-        [FirestoreProperty] public bool notificationsEnabled { get; set; }
-
-        [FirestoreProperty] public bool reducedMotion { get; set; }
-
-        [FirestoreProperty] public bool highContrast { get; set; }
+    /// <summary>
+    /// 유저 통계 (Stats)
+    /// </summary>
+    [FirestoreData]
+    public class UserStats
+    {
+        [FirestoreProperty] public List<string> Achievements { get; set; } // 획득한 업적 ID 목록
+        [FirestoreProperty] public double AvgClearTime { get; set; }
+        [FirestoreProperty] public int MapsCompleted { get; set; }
+        [FirestoreProperty] public int MapsCreated { get; set; }
+        [FirestoreProperty] public long TotalPlayTime { get; set; } // 변경된 필드 이름 (기존 UserData의 TotalPlayTime)
+        [FirestoreProperty] public double WinRate { get; set; }
     }
 
     #endregion
-
-    #region 플레이 세션(Play Session) 관련 모델
-
-    /// <summary>
-    /// 플레이 세션 데이터
-    /// </summary>
-    [FirestoreData]
-    public class PlaySession
-    {
-        [FirestoreProperty] public string sessionId { get; set; }
-
-        [FirestoreProperty] public string roomId { get; set; }
-
-        [FirestoreProperty] public string userId { get; set; }
-
-        [FirestoreProperty] public Timestamp startTime { get; set; }
-
-        [FirestoreProperty] public Timestamp endTime { get; set; }
-
-        [FirestoreProperty] public long duration { get; set; }
-
-        [FirestoreProperty] public bool completed { get; set; }
-
-        [FirestoreProperty] public int score { get; set; }
-
-        [FirestoreProperty] public int hintsUsed { get; set; }
-
-        [FirestoreProperty] public int puzzlesSolved { get; set; }
-
-        [FirestoreProperty] public int puzzlesFailed { get; set; }
-
-        [FirestoreProperty] public int playerCount { get; set; }
-
-        [FirestoreProperty] public List<string> playerList { get; set; }
-
-        [FirestoreProperty] public PerformanceMetrics performanceMetrics { get; set; }
-
-        [FirestoreProperty] public GameProgress gameProgress { get; set; }
-    }
-
-    /// <summary>
-    /// 성능 지표
-    /// </summary>
-    [FirestoreData]
-    public class PerformanceMetrics
-    {
-        [FirestoreProperty] public double averageFPS { get; set; }
-
-        [FirestoreProperty] public int peakMemoryUsage { get; set; }
-
-        [FirestoreProperty] public int networkLatency { get; set; }
-    }
-
-    /// <summary>
-    /// 게임 진행 상태
-    /// </summary>
-    [FirestoreData]
-    public class GameProgress
-    {
-        [FirestoreProperty] public string progressId { get; set; }
-
-        [FirestoreProperty] public List<Checkpoint> checkpoints { get; set; }
-
-        [FirestoreProperty] public Vector3Data currentPosition { get; set; }
-
-        [FirestoreProperty] public string currentArea { get; set; }
-
-        [FirestoreProperty] public GameState gameState { get; set; }
-    }
-
-    /// <summary>
-    /// 체크포인트
-    /// </summary>
-    [FirestoreData]
-    public class Checkpoint
-    {
-        [FirestoreProperty] public string checkpointId { get; set; }
-
-        [FirestoreProperty] public Timestamp timestamp { get; set; }
-
-        [FirestoreProperty] public List<string> puzzlesCompleted { get; set; }
-
-        [FirestoreProperty] public List<string> inventoryItems { get; set; }
-
-        [FirestoreProperty] public List<string> unlockedAreas { get; set; }
-    }
-
-    /// <summary>
-    /// 게임 상태
-    /// </summary>
-    [FirestoreData]
-    public class GameState
-    {
-        [FirestoreProperty] public int health { get; set; }
-
-        [FirestoreProperty] public int sanity { get; set; }
-
-        [FirestoreProperty] public int stamina { get; set; }
-
-        [FirestoreProperty] public List<string> inventory { get; set; }
-
-        [FirestoreProperty] public List<string> discoveredClues { get; set; }
-
-        [FirestoreProperty] public List<string> solvedPuzzles { get; set; }
-
-        [FirestoreProperty] public List<string> triggeredEvents { get; set; }
-    }
-
-    #endregion
-
-    #region 기타 모델
+    
+    #region 기타 데이터
 
     /// <summary>
     /// 댓글/리뷰 데이터
@@ -375,137 +149,18 @@ namespace Manager
     [FirestoreData]
     public class Comment
     {
-        [FirestoreProperty] public string commentId { get; set; }
+        [FirestoreProperty] public string CommentId { get; set; } 
 
-        [FirestoreProperty] public string roomId { get; set; }
+        [FirestoreProperty] public string RoomId { get; set; } //
 
-        [FirestoreProperty] public string userId { get; set; }
+        [FirestoreProperty] public string UserId { get; set; }
 
-        [FirestoreProperty] public string username { get; set; }
+        [FirestoreProperty] public string Content { get; set; }
 
-        [FirestoreProperty] public string content { get; set; }
+        [FirestoreProperty] public Timestamp Timestamp { get; set; }
 
-        [FirestoreProperty] public int rating { get; set; }
-
-        [FirestoreProperty] public Timestamp timestamp { get; set; }
-
-        [FirestoreProperty] public int likes { get; set; }
-
-        [FirestoreProperty] public int dislikes { get; set; }
-
-        [FirestoreProperty] public List<Reply> replies { get; set; }
-
-        [FirestoreProperty] public bool reported { get; set; }
-
-        [FirestoreProperty] public bool edited { get; set; }
+        // [FirestoreProperty] public bool Reported { get; set; }
     }
-
-    /// <summary>
-    /// 댓글 답글
-    /// </summary>
-    [FirestoreData]
-    public class Reply
-    {
-        [FirestoreProperty] public string replyId { get; set; }
-
-        [FirestoreProperty] public string userId { get; set; }
-
-        [FirestoreProperty] public string username { get; set; }
-
-        [FirestoreProperty] public string content { get; set; }
-
-        [FirestoreProperty] public Timestamp timestamp { get; set; }
-    }
-
-    /// <summary>
-    /// 거래 데이터
-    /// </summary>
-    [FirestoreData]
-    public class Transaction
-    {
-        [FirestoreProperty] public string transactionId { get; set; }
-
-        [FirestoreProperty] public string userId { get; set; }
-
-        [FirestoreProperty] public Timestamp timestamp { get; set; }
-
-        [FirestoreProperty] public string type { get; set; }
-
-        [FirestoreProperty] public string status { get; set; }
-
-        [FirestoreProperty] public TransactionAmount amount { get; set; }
-
-        [FirestoreProperty] public List<TransactionItem> items { get; set; }
-
-        [FirestoreProperty] public string paymentMethod { get; set; }
-
-        [FirestoreProperty] public Dictionary<string, object> paymentDetails { get; set; }
-
-        [FirestoreProperty] public int bonusCredits { get; set; }
-
-        [FirestoreProperty] public int totalCreditsReceived { get; set; }
-    }
-
-    [FirestoreData]
-    public class TransactionAmount
-    {
-        [FirestoreProperty] public string currency { get; set; }
-
-        [FirestoreProperty] public double value { get; set; }
-    }
-
-    [FirestoreData]
-    public class TransactionItem
-    {
-        [FirestoreProperty] public string itemId { get; set; }
-
-        [FirestoreProperty] public string itemName { get; set; }
-
-        [FirestoreProperty] public int quantity { get; set; }
-
-        [FirestoreProperty] public double unitPrice { get; set; }
-    }
-
-    /// <summary>
-    /// 서버 로그 데이터
-    /// </summary>
-    [FirestoreData]
-    public class ServerLog
-    {
-        [FirestoreProperty] public string logId { get; set; }
-
-        [FirestoreProperty] public Timestamp timestamp { get; set; }
-
-        [FirestoreProperty] public string logLevel { get; set; }
-
-        [FirestoreProperty] public string eventType { get; set; }
-
-        [FirestoreProperty] public string userId { get; set; }
-
-        [FirestoreProperty] public string sessionId { get; set; }
-
-        [FirestoreProperty] public string ipAddress { get; set; }
-
-        [FirestoreProperty] public string userAgent { get; set; }
-
-        [FirestoreProperty] public string action { get; set; }
-
-        [FirestoreProperty] public Dictionary<string, object> details { get; set; }
-
-        [FirestoreProperty] public Dictionary<string, object> errorInfo { get; set; }
-
-        [FirestoreProperty] public ServerInfo serverInfo { get; set; }
-    }
-
-    [FirestoreData]
-    public class ServerInfo
-    {
-        [FirestoreProperty] public string serverId { get; set; }
-
-        [FirestoreProperty] public string region { get; set; }
-
-        [FirestoreProperty] public string version { get; set; }
-    }
-
+    
     #endregion
 }

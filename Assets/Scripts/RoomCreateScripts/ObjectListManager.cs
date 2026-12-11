@@ -18,11 +18,6 @@ namespace RoomCreateScripts
         [SerializeField] private Canvas placementUICanvas; // UI 캔버스
         [SerializeField] private TextMeshProUGUI placementText; // "Press E Key to place" 텍스트
         
-        [Header("Selection Settings")]
-        [SerializeField] private Color selectedColor = Color.cyan;
-        [SerializeField] private Color normalColor = Color.white;
-        [SerializeField] private Color hoveredColor = Color.yellow;
-
         [Header("Object Placement Settings")]
         [SerializeField] private Material validPlacementMaterial;  // 초록색 머티리얼 (놓을 수 있는 상태)
         [SerializeField] private Material invalidPlacementMaterial; // 빨간색 머티리얼 (놓을 수 없는 상태)
@@ -44,6 +39,11 @@ namespace RoomCreateScripts
         [SerializeField] private float cameraFollowDistance = 3f; // 카메라 앞 거리
         [SerializeField] private float cameraFollowHeight = 0f; // 카메라 높이 오프셋
 
+        [Header("Rotation & Scaling Settings")]
+        [SerializeField] private float rotationAngle = 90f;            // R키 한 번에 회전할 각도
+        [SerializeField] private float scaleSpeed = 0.1f;              // 스크롤 한 눈금당 스케일 변경 비율
+        [SerializeField] private Vector2 scaleLimits = new Vector2(0.1f, 10f); // 최소·최대 스케일
+        
         // 위치 안정화 관련 변수 추가
         private Vector3 smoothVelocity = Vector3.zero; // SmoothDamp용 velocity
         private float positionLockTimer = 0f; // 위치 잠금 타이머
@@ -80,6 +80,8 @@ namespace RoomCreateScripts
         private PlayerInput playerInput;
         private Mouse mouse;
         private Keyboard keyboard;
+
+        private float scaleValue;
         
         // 원래 오브젝트 설정 저장
         private bool originalKinematic;
@@ -224,6 +226,9 @@ namespace RoomCreateScripts
             UpdateObjectPosition();
             CheckPlacementValidity();
             HandlePlacementInput();
+            
+            
+            HandleRotationAndScalingInput();    // ← 이 줄을 추가
         }
 
         private void CreateDefaultPlacementMaterials()
@@ -279,7 +284,7 @@ namespace RoomCreateScripts
                 placementText.text = "Press E Key to place";
                 placementText.fontSize = 24;
                 placementText.color = Color.white;
-                placementText.alignment = TextAlignmentOptions.Center;
+                placementText.alignment = TextAlignmentOptions.Left;
                 
                 // Canvas 업데이트 강제 실행
                 Canvas.ForceUpdateCanvases();
@@ -291,7 +296,7 @@ namespace RoomCreateScripts
                     rectTransform.anchorMin = new Vector2(0.5f, 0.5f);
                     rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
                     rectTransform.anchoredPosition = Vector2.zero;
-                    rectTransform.sizeDelta = new Vector2(300, 50);
+                    rectTransform.sizeDelta = new Vector2(400, 50);
                 }
                 else
                 {
@@ -342,14 +347,15 @@ namespace RoomCreateScripts
                 }
 
                 // 항상 설치 가능하게 표시
-                placementText.text = "Press E Key to place\nPress ESC to cancel";
+                var scale = scaleValue * 100f;
+                placementText.text = $"Press E Key to place\nPress R Key to rotate\nScroll to change scale: {scale:F2}%\nPress ESC to cancel";
                 placementText.color = Color.green;
 
                 // 카메라 시선 방향에 텍스트 배치
                 if (playerCamera != null)
                 {
                     // 카메라 중앙에서 약간 위쪽에 배치
-                    Vector2 screenCenter = new Vector2(Screen.width * 0.5f, Screen.height * 0.6f);
+                    Vector2 screenCenter = new Vector2(Screen.width * 0.7f, Screen.height * 0.6f);
 
                     RectTransform rectTransform = placementText.GetComponent<RectTransform>();
                     if (rectTransform != null)
@@ -531,7 +537,6 @@ namespace RoomCreateScripts
             }
         }
 
-
         private void UpdateObjectMaterial()
         {
             if (carriedObjectRenderer == null) return;
@@ -543,6 +548,40 @@ namespace RoomCreateScripts
             }
         }
 
+        /// <summary>
+        /// 편집 모드 중 R키로 회전, 마우스 휠로 스케일 조정
+        /// </summary>
+        private void HandleRotationAndScalingInput()
+        {
+            if (carriedObject == null || keyboard == null || mouse == null || !isEditModeActive)
+                return;
+
+            // 1) R키 누르면 Y축으로 회전
+            if (keyboard.rKey.wasPressedThisFrame)
+            {
+                carriedObject.transform.Rotate(0f, rotationAngle, 0f, Space.World);
+                Debug.Log($"↻ Rotated by {rotationAngle}° around Y-axis");
+            }
+
+            // 2) 마우스 휠 입력으로 스케일 조정
+            Vector2 scrollDelta = mouse.scroll.ReadValue();
+            if (Mathf.Abs(scrollDelta.y) > 0f)
+            {
+                // 비율 계산 (스크롤 위로 +, 아래로 -)
+                float factor = 1f + scrollDelta.y * scaleSpeed;
+                Vector3 currentScale = carriedObject.transform.localScale;
+                Vector3 newScale = currentScale * factor;
+
+                // 최소/최대 범위 클램프
+                float clamped = Mathf.Clamp(newScale.x, scaleLimits.x, scaleLimits.y);
+                newScale = Vector3.one * clamped;
+
+                carriedObject.transform.localScale = newScale;
+                scaleValue = newScale.x;
+                Debug.Log($"⇱ Scaled to {newScale.x:F2}");
+            }
+        }
+        
         private void HandlePlacementInput()
         {
             if (keyboard == null || !isEditModeActive) return;
@@ -1220,11 +1259,9 @@ namespace RoomCreateScripts
                 currentSelectedUIItem.SetSelected(true);
             }
 
-            // 오브젝트 하이라이트 (아웃라인 등)
-            HighlightObject(targetObject, true);
-
             // 이벤트 발생
             OnObjectSelected?.Invoke(targetObject);
+            scaleValue = targetObject.transform.localScale.x;
 
             Debug.Log($"[ObjectListManager] Selected object: {targetObject.name}");
         }
@@ -1259,9 +1296,6 @@ namespace RoomCreateScripts
                 currentSelectedUIItem.SetSelected(false);
             }
 
-            // 오브젝트 하이라이트 해제
-            HighlightObject(currentSelectedObject, false);
-
             // 선택 상태 초기화
             currentSelectedObject = null;
             currentSelectedUIItem = null;
@@ -1270,39 +1304,6 @@ namespace RoomCreateScripts
             OnObjectDeselected?.Invoke(previousObject);
 
             Debug.Log($"[ObjectListManager] Deselected object: {previousObject.name}");
-        }
-
-        /// <summary>
-        /// 3D 오브젝트 하이라이트 처리
-        /// </summary>
-        private void HighlightObject(GameObject targetObject, bool highlight)
-        {
-            if (targetObject == null) return;
-
-            // 아웃라인 컴포넌트가 있다면 사용
-            var outline = targetObject.GetComponent<Outline>();
-            if (outline != null)
-            {
-                outline.enabled = highlight;
-                return;
-            }
-
-            // 머티리얼 색상 변경으로 하이라이트
-            var renderers = targetObject.GetComponentsInChildren<Renderer>();
-            foreach (var renderer in renderers)
-            {
-                if (renderer.material != null)
-                {
-                    if (highlight)
-                    {
-                        renderer.material.color = selectedColor;
-                    }
-                    else
-                    {
-                        renderer.material.color = normalColor;
-                    }
-                }
-            }
         }
 
         /// <summary>

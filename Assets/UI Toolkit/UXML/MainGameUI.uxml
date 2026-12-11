@@ -1,0 +1,38 @@
+<ui:UXML xmlns="UnityEngine.UIElements" xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="project://database/Assets/UI%20Toolkit/USS/MainGameStyle.uss?fileID=7433441132597879392&amp;guid=bf982fc08d1a4b3088c549fbaba0ecd0&amp;type=3#MainGameStyle" />
+    <ui:VisualElement class="game-main-container" style="top: 0; left: 1px;">
+        <ui:VisualElement class="top-bar">
+            <ui:Button name="btn-test" class="icon-button test-button" style="color: rgb(27, 27, 27); scale: 0 0;">
+                <ui:Label text="TEST" class="text" />
+            </ui:Button>
+            <ui:VisualElement class="top-right-buttons">
+                <ui:Button name="btn-settings" class="icon-button settings-button">
+                    <ui:Label text="SETTING" class="text" />
+                </ui:Button>
+            </ui:VisualElement>
+            <ui:VisualElement name="settings-popup" class="settings-popup" style="display: none;">
+                <ui:Label text="설정" class="popup-title" />
+                <ui:Button name="btn-restart" class="btn-danger">
+                    <ui:Label text="재시작" class="text" />
+                </ui:Button>
+                <ui:Button name="btn-exit" class="btn-secondary">
+                    <ui:Label text="나가기" class="text" />
+                </ui:Button>
+                <ui:Button name="btn-close-settings" class="btn-secondary">
+                    <ui:Label text="되돌아가기" class="text" />
+                </ui:Button>
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement class="bottom-bar">
+            <ui:Button name="btn-docs" class="icon-button docs-button" style="scale: 0 0;">
+                <ui:Label text="DOCUMENT" class="text" />
+            </ui:Button>
+        </ui:VisualElement>
+        <ui:VisualElement name="hint-modal" visible="false" class="modal hint-modal">
+            <ui:Label name="lbl-hint-text" text="힌트 내용이 여기에 표시됩니다." class="modal-text" />
+        </ui:VisualElement>
+        <ui:VisualElement name="docs-sideview" visible="false" class="sideview docs-sideview">
+            <ui:ListView name="listview-puzzles" class="puzzles-listview" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

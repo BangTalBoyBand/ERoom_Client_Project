@@ -21,10 +21,11 @@ MonoBehaviour:
       \uADC0\uD658\uD558\uC138\uC694."
     thumbnail: {fileID: 0}
     themeName: "\uC6B0\uC8FC\uC120"
+    difficulty: 2
     likeCount: 1250
+    keywords: []
     playCount: 5420
     commentCount: 342
-    difficulty: 2
     currentPlayers: 42
     creatorName: SpaceExplorer
   - roomId: room_002
@@ -34,10 +35,11 @@ MonoBehaviour:
       \uACFC\uC5F0 \uBB34\uC0AC\uD788 \uD0C8\uCD9C\uD560 \uC218 \uC788\uC744\uAE4C\uC694?"
     thumbnail: {fileID: 0}
     themeName: "\uBB3C\uB958\uCC3D\uACE0"
+    difficulty: 1
     likeCount: 890
+    keywords: []
     playCount: 3200
     commentCount: 156
-    difficulty: 1
     currentPlayers: 28
     creatorName: WarehouseMaster
   - roomId: room_003
@@ -47,10 +49,11 @@ MonoBehaviour:
       \uD37C\uC990\uC744 \uD480\uC5B4\uC57C \uD569\uB2C8\uB2E4."
     thumbnail: {fileID: 0}
     themeName: "\uBE45\uD1A0\uB9AC\uC544"
+    difficulty: 0
     likeCount: 2100
+    keywords: []
     playCount: 8900
     commentCount: 523
-    difficulty: 0
     currentPlayers: 67
     creatorName: VictorianLady
   - roomId: room_004
@@ -60,10 +63,11 @@ MonoBehaviour:
       \uBC1D\uD600\uB0B4\uC138\uC694."
     thumbnail: {fileID: 0}
     themeName: "\uC815\uC2E0\uBCD1\uB3D9"
+    difficulty: 2
     likeCount: 3450
+    keywords: []
     playCount: 12300
     commentCount: 789
-    difficulty: 2
     currentPlayers: 89
     creatorName: DoctorX
   - roomId: room_005
@@ -72,12 +76,77 @@ MonoBehaviour:
       \uACF3.\n\uBCF4\uBB3C\uC744 \uCC3E\uB418, \uC800\uC8FC\uB97C \uC870\uC2EC\uD558\uC138\uC694!"
     thumbnail: {fileID: 0}
     themeName: "\uACE0\uB300\uC2E0\uC804"
+    difficulty: 1
     likeCount: 567
+    keywords: []
     playCount: 2100
     commentCount: 98
-    difficulty: 1
     currentPlayers: 15
     creatorName: ArcheoHunter
+  - roomId: a5c46879-ddad-4c46-be10-7d0af8de7044
+    roomTitle: gfdgf
+    roomDescription: tyjtyj
+    thumbnail: {fileID: 0}
+    themeName: "\uC6B0\uC8FC\uC120"
+    difficulty: 1
+    likeCount: 0
+    keywords: []
+    playCount: 0
+    commentCount: 0
+    currentPlayers: 0
+    creatorName: Player
+  - roomId: 457328cf-e996-41d6-9f88-f444d249c278
+    roomTitle: abc
+    roomDescription: abcde
+    thumbnail: {fileID: 2800000, guid: ee5c5cd95b1dec844a6d541308142c4a, type: 2}
+    themeName: "\uC6B0\uC8FC\uC120"
+    difficulty: 0
+    likeCount: 0
+    keywords: []
+    playCount: 0
+    commentCount: 0
+    currentPlayers: 0
+    creatorName: Player
+  - roomId: 3b08e81a-2a0f-44c4-ae97-2ffc21bcc2f5
+    roomTitle: hyeju1
+    roomDescription: chae1
+    thumbnail: {fileID: 0}
+    themeName: "\uBB3C\uB958\uCC3D\uACE0"
+    difficulty: 2
+    likeCount: 0
+    keywords: []
+    playCount: 0
+    commentCount: 0
+    currentPlayers: 0
+    creatorName: Player
+  - roomId: cd45893f-5224-43ff-99f5-cfe5dd9c0e9f
+    roomTitle: "\uD14C\uC2A4\uD2B8 \uB8F8"
+    roomDescription: "\uD14C\uC2A4\uD2B8 \uB8F8 \uC785\uB2C8\uB2E4."
+    thumbnail: {fileID: 0}
+    themeName: "\uBE45\uD1A0\uB9AC\uC544"
+    difficulty: 0
+    likeCount: 0
+    keywords:
+    - "\uCE7C"
+    - "\uAC00\uBA74"
+    playCount: 0
+    commentCount: 0
+    currentPlayers: 0
+    creatorName: Player
+  - roomId: 2def4a10-9d3c-489b-8bbb-45fb488a3418
+    roomTitle: "\uBE45\uD1A0\uB9AC\uC544 \uC8FD\uC74C\uC774 \uC628\uB2E4."
+    roomDescription: "\uBE45\uD1A0\uB9AC\uC544 \uBC29\uD0C8\uCD9C \u3131\u3131"
+    thumbnail: {fileID: 0}
+    themeName: "\uBE45\uD1A0\uB9AC\uC544"
+    difficulty: 0
+    likeCount: 0
+    keywords:
+    - "\uAC70\uC6B8"
+    - "\uD314\uCC0C"
+    playCount: 0
+    commentCount: 0
+    currentPlayers: 0
+    creatorName: Player
   themes:
   - themeId: spaceship
     themeName: "\uC6B0\uC8FC\uC120"

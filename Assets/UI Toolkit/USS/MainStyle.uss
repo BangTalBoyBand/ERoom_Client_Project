@@ -362,11 +362,44 @@ ScrollView > .unity-scroll-view__content-container {
     color: var(--primary-color);
 }
 
-.profile-button {
+/*.profile-button {*/
+/*    background-color: rgba(138, 180, 176, 0.2);*/
+/*}*/
+
+/*.profile-button Label {*/
+/*    color: var(--primary-color);*/
+/*}*/
+
+/* Sign Out Button */
+.signout-button {
+    width: 100px;
+    height: 40px;
     background-color: rgba(138, 180, 176, 0.2);
+    border-radius: var(--radius-full);
+    border-width: 1px;
+    border-color: var(--border-color);
+    margin-left: 10px;
+    align-items: center;
+    justify-content: center;
+    transition-property: all;
+    transition-duration: var(--transition-normal);
 }
 
-.profile-button Label {
+.signout-button Label {
+    font-size: 18px;
+    -unity-font-style: bold;
+    color: var(--text-primary);
+    -unity-text-align: middle-center;
+    margin: 0;
+    padding: 0;
+}
+
+.signout-button:hover {
+    background-color: rgba(138, 180, 176, 0.15);
+    border-color: var(--primary-color);
+}
+
+.signout-button:hover Label {
     color: var(--primary-color);
 }
 
@@ -504,6 +537,46 @@ ScrollView > .unity-scroll-view__content-container {
     margin: 0 15px;
     color: var(--border-color);
     font-size: 20px;
+}
+
+/* --- Refresh Section --- */
+
+/* refresh-section 기본 스타일: 내부 요소들을 가로로 정렬합니다. */
+.refresh-section {
+    flex-direction: row;
+    align-items: center;
+}
+
+/* refresh-container 스타일: 버튼을 담는 컨테이너입니다. */
+.refresh-container {
+    flex-direction: row;
+    align-items: center;
+}
+
+/* refresh-label 스타일 (참고용): 
+   UXML에서 <Label>의 style="display: none;"을 제거하고 
+   새로고침 버튼 옆에 텍스트를 표시하고 싶을 때 이 스타일을 사용하세요.
+*/
+.refresh-label {
+    color: var(--text-secondary);
+    margin-right: 15px;
+    font-size: 24px;
+}
+
+/* 새로고침 버튼 전용 스타일:
+   기존 .filter-chip 스타일을 기반으로, 아이콘 버튼에 맞게 패딩과 폰트 크기를 조정합니다.
+*/
+.refresh-container .filter-chip {
+    padding: 10px 15px;
+    font-size: 26px;
+    -unity-font-style: bold;
+}
+
+/* 새로고침 버튼에 마우스를 올렸을 때의 효과 */
+.refresh-container .filter-chip:hover {
+    background-color: rgba(138, 180, 176, 0.25);
+    scale: 1.05;
+    transition-duration: var(--transition-fast);
 }
 
 /* Room Grid */

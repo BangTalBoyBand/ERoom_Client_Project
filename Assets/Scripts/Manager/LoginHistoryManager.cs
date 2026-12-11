@@ -1,11 +1,10 @@
 using Firebase;
-using Firebase.Auth; // Firebase 인증 서비스를 사용하는 경우
+using Firebase.Auth;
 using Firebase.Firestore;
-using Firebase.Extensions; // ContinueWithOnMainThread 등을 사용하기 위해
-
+using Firebase.Extensions;
 using System.Collections.Generic;
 using UnityEngine;
-using System; // DateTime 사용을 위해
+using System;
 using UnityEngine.InputSystem; // 새 Input System 패키지 사용
 
 // 싱글톤 패턴을 추가하여 Manager.LoginHistoryManager.Instance로 접근 가능하게 합니다.
@@ -95,11 +94,6 @@ namespace Manager
         /// <summary>
         /// 로그인 시도 기록을 Firestore에 저장합니다.
         /// </summary>
-        /// <param name="userId">로그인을 시도한 사용자 ID</param>
-        /// <param name="isSuccess">로그인 성공 여부</param>
-        /// <param name="loginMethod">로그인 방법 (예: "email", "google")</param>
-        /// <param name="reason">실패 사유 (성공 시 null 또는 빈 문자열)</param>
-        /// <param name="errorCode">오류 코드 (서버 문제 시)</param>
         public void SaveLoginAttempt(string userId, string email, bool isSuccess, string reason = null, AuthError? authErrorCode = null)
         {
             if (!_isFirestoreInitialized)
@@ -140,15 +134,16 @@ namespace Manager
             {
                 status += ": " + reason;
             }
+            
+            string createdAtFormatted = DateTime.Now.ToString("yyyy-MM-dd-HH:mm:ss:fff");
 
             Dictionary<string, object> loginAttempt = new Dictionary<string, object>
             {
                 { "userId", userId },
                 { "email", FirebaseAuth.DefaultInstance.CurrentUser?.Email ?? email },
-                { "timestamp", FieldValue.ServerTimestamp },
                 { "status", status },
-                { "createdAt", currentTimestamp },
-                { "sortTimestamp", -currentTimestamp }
+                { "CreatedAt", createdAtFormatted },
+                { "type", "login" }
             };
             
             if (authErrorCode.HasValue) 
@@ -156,10 +151,10 @@ namespace Manager
                 loginAttempt.Add("authErrorCode", authErrorCode.Value.ToString());
             }
 
-            string docId = (long.MaxValue - currentTimestamp).ToString("D20");
+            string docId = DateTime.Now.ToString("yyyy-MM-dd-HH:mm:ss");
 
     
-            _db.Collection("Login_History").Document(docId).SetAsync(loginAttempt)
+            _db.Collection("Log").Document(docId).SetAsync(loginAttempt)
                 .ContinueWithOnMainThread(task =>
                 {
                     if (task.IsCompleted && !task.IsFaulted)

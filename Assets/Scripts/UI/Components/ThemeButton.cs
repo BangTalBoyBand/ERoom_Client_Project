@@ -5,6 +5,7 @@ using UI.Data;
 using UI.Utils;
 using UnityEngine;
 using UnityEngine.UIElements;
+using Scale = UnityEngine.UIElements.Scale;
 
 namespace UI.Components
 {

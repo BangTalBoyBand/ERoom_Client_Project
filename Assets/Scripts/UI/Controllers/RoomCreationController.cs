@@ -3,10 +3,15 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using RoomCreateScripts;
 using UI.Data;
 using UI.Utils;
 using UnityEngine;
 using UnityEngine.UIElements;
+using Position = UnityEngine.UIElements.Position;
+using RoomData = UI.Data.RoomData;
+using SimpleFileBrowser;
+using UnityEngine.SceneManagement;
 
 namespace UI.Controllers
 {
@@ -16,33 +21,39 @@ namespace UI.Controllers
     public class RoomCreationController : MonoBehaviour
     {
         // UI 요소
-        private VisualElement root;
-        private VisualElement creationScreen;
+        private VisualElement _root;
+        private VisualElement _creationScreen;
+
+        private VisualElement _keywordListContainer;
 
         // 입력 필드
-        private TextField titleField;
-        private TextField descriptionField;
-        private DropdownField themeDropdown;
-        private RadioButtonGroup difficultyGroup;
+        private TextField _titleField;
+        private TextField _descriptionField;
+        private TextField _keywordInputField;
+        private DropdownField _themeDropdown;
+        private RadioButtonGroup _difficultyGroup;
 
         // 버튼
-        private Button createButton;
-        private Button cancelButton;
-        private Button thumbnailButton;
+        private Button _createButton;
+        private Button _cancelButton;
+        private Button _thumbnailButton;
+        private Button _keywordSubmitButton;
 
         // 미리보기
-        private VisualElement previewCard;
-        private Label previewTitle;
-        private Label previewDescription;
-        private VisualElement previewThumbnail;
+        private VisualElement _previewCard;
+        private Label _previewTitle;
+        private Label _previewDescription;
+        private VisualElement _previewThumbnail;
 
         // 데이터
-        private RoomDatabase roomDatabase;
-        private Texture2D selectedThumbnail;
-        private List<string> availableThemes;
+        private RoomDatabase _roomDatabase;
+        private Texture2D _selectedThumbnail;
+        private List<string> _availableThemes;
+
+        private List<string> _keywordsList = new List<string>();
 
         // 프리팹 저장 경로
-        private const string PREFAB_FOLDER_PATH = "Assets/Scripts/UI/Controllers/Prefabs";
+        private const string PrefabFolderPath = "Assets/Scripts/UI/Controllers/Prefabs";
 
         // 이벤트
         public event Action<RoomData> OnRoomCreated;
@@ -55,8 +66,8 @@ namespace UI.Controllers
         {
             try
             {
-                root = rootElement;
-                roomDatabase = database;
+                _root = rootElement;
+                _roomDatabase = database;
 
                 FindUIElements();
                 SetupEventHandlers();
@@ -79,11 +90,11 @@ namespace UI.Controllers
 #if UNITY_EDITOR
             try
             {
-                if (!Directory.Exists(PREFAB_FOLDER_PATH))
+                if (!Directory.Exists(PrefabFolderPath))
                 {
-                    Directory.CreateDirectory(PREFAB_FOLDER_PATH);
+                    Directory.CreateDirectory(PrefabFolderPath);
                     UnityEditor.AssetDatabase.Refresh();
-                    Debug.Log($"[RoomCreationController] 프리팹 폴더 생성: {PREFAB_FOLDER_PATH}");
+                    Debug.Log($"[RoomCreationController] 프리팹 폴더 생성: {PrefabFolderPath}");
                 }
             }
             catch (Exception e)
@@ -98,29 +109,34 @@ namespace UI.Controllers
         /// </summary>
         private void FindUIElements()
         {
-            creationScreen = root?.Q<VisualElement>("room-creation-screen");
-            if (creationScreen == null)
+            _creationScreen = _root?.Q<VisualElement>("room-creation-screen");
+            if (_creationScreen == null)
             {
                 Debug.LogError("[RoomCreationController] room-creation-screen을 찾을 수 없습니다!");
                 return;
             }
 
             // 입력 필드
-            titleField = creationScreen.Q<TextField>("room-title-input");
-            descriptionField = creationScreen.Q<TextField>("room-description-input");
-            themeDropdown = creationScreen.Q<DropdownField>("theme-dropdown");
-            difficultyGroup = creationScreen.Q<RadioButtonGroup>("difficulty-radio");
+            _titleField = _creationScreen.Q<TextField>("room-title-input");
+            _descriptionField = _creationScreen.Q<TextField>("room-description-input");
+            _themeDropdown = _creationScreen.Q<DropdownField>("theme-dropdown");
+            _difficultyGroup = _creationScreen.Q<RadioButtonGroup>("difficulty-radio");
+            _keywordInputField = _creationScreen.Q<TextField>("keyword-input");
 
             // 버튼
-            createButton = creationScreen.Q<Button>("create-button");
-            cancelButton = creationScreen.Q<Button>("cancel-button");
-            thumbnailButton = creationScreen.Q<Button>("thumbnail-button");
+            _createButton = _creationScreen.Q<Button>("create-button");
+            _cancelButton = _creationScreen.Q<Button>("cancel-button");
+            _thumbnailButton = _creationScreen.Q<Button>("thumbnail-button");
+            _keywordSubmitButton = _creationScreen.Q<Button>("keyword-submit");
 
             // 미리보기
-            previewCard = creationScreen.Q<VisualElement>("preview-card");
-            previewTitle = creationScreen.Q<Label>("preview-title");
-            previewDescription = creationScreen.Q<Label>("preview-description");
-            previewThumbnail = creationScreen.Q<VisualElement>("preview-thumbnail");
+            _previewCard = _creationScreen.Q<VisualElement>("preview-card");
+            _previewTitle = _creationScreen.Q<Label>("preview-title");
+            _previewDescription = _creationScreen.Q<Label>("preview-description");
+            _previewThumbnail = _creationScreen.Q<VisualElement>("preview-thumbnail");
+            _keywordListContainer = _creationScreen.Q<VisualElement>("keyword-list");
+            Debug.Log(_keywordListContainer == null ? "컨테이너 없음" : "컨테이너 찾음");
+
 
             // 기본값 설정
             SetupDefaults();
@@ -134,19 +150,19 @@ namespace UI.Controllers
             try
             {
                 // 설명 필드 멀티라인 설정
-                if (descriptionField != null)
+                if (_descriptionField != null)
                 {
-                    descriptionField.multiline = true;
+                    _descriptionField.multiline = true;
                 }
 
                 // 난이도 라디오 버튼 설정 (라벨 색상 개선)
-                if (difficultyGroup != null)
+                if (_difficultyGroup != null)
                 {
-                    difficultyGroup.choices = new List<string> { "쉬움", "보통", "어려움" };
-                    difficultyGroup.value = 1; // 보통
+                    _difficultyGroup.choices = new List<string> { "쉬움", "보통", "어려움" };
+                    _difficultyGroup.value = 1; // 보통
 
                     // 라벨 색상 개선
-                    var radioButtons = difficultyGroup.Query<RadioButton>().ToList();
+                    var radioButtons = _difficultyGroup.Query<RadioButton>().ToList();
                     foreach (var radioButton in radioButtons)
                     {
                         var label = radioButton.Q<Label>();
@@ -171,24 +187,27 @@ namespace UI.Controllers
             try
             {
                 // 입력 필드 변경 시 미리보기 업데이트
-                if (titleField != null)
-                    titleField.RegisterValueChangedCallback(evt => UpdatePreview());
+                if (_titleField != null)
+                    _titleField.RegisterValueChangedCallback(evt => UpdatePreview());
 
-                if (descriptionField != null)
-                    descriptionField.RegisterValueChangedCallback(evt => UpdatePreview());
+                if (_descriptionField != null)
+                    _descriptionField.RegisterValueChangedCallback(evt => UpdatePreview());
 
                 // 버튼 클릭
-                if (createButton != null)
+                if (_createButton != null)
                 {
-                    createButton.clicked += OnCreateButtonClicked;
-                    createButton.SetEnabled(false); // 초기에는 비활성화
+                    _createButton.clicked += OnCreateButtonClicked;
+                    _createButton.SetEnabled(false); // 초기에는 비활성화
                 }
 
-                if (cancelButton != null)
-                    cancelButton.clicked += OnCancelButtonClicked;
+                if (_cancelButton != null)
+                    _cancelButton.clicked += OnCancelButtonClicked;
 
-                if (thumbnailButton != null)
-                    thumbnailButton.clicked += OnThumbnailButtonClicked;
+                if (_thumbnailButton != null)
+                    _thumbnailButton.clicked += OnThumbnailButtonClicked;
+
+                if (_keywordSubmitButton != null)
+                    _keywordSubmitButton.clicked += OnKeywordSubmitClicked;
 
                 // 폼 검증
                 RegisterFormValidation();
@@ -207,32 +226,32 @@ namespace UI.Controllers
             try
             {
                 // 제목 필드 검증
-                if (titleField != null)
+                if (_titleField != null)
                 {
-                    titleField.RegisterValueChangedCallback(evt =>
+                    _titleField.RegisterValueChangedCallback(evt =>
                     {
                         ValidateForm();
 
                         // 제목 길이 제한
                         if (evt.newValue?.Length > 50)
                         {
-                            titleField.value = evt.previousValue;
+                            _titleField.value = evt.previousValue;
                             ShowValidationError("제목은 50자 이내로 입력해주세요.");
                         }
                     });
                 }
 
                 // 설명 필드 검증
-                if (descriptionField != null)
+                if (_descriptionField != null)
                 {
-                    descriptionField.RegisterValueChangedCallback(evt =>
+                    _descriptionField.RegisterValueChangedCallback(evt =>
                     {
                         ValidateForm();
 
                         // 설명 길이 제한
                         if (evt.newValue?.Length > 500)
                         {
-                            descriptionField.value = evt.previousValue;
+                            _descriptionField.value = evt.previousValue;
                             ShowValidationError("설명은 500자 이내로 입력해주세요.");
                         }
                     });
@@ -249,17 +268,17 @@ namespace UI.Controllers
         /// </summary>
         private void LoadThemes()
         {
-            if (roomDatabase == null || themeDropdown == null) return;
+            if (_roomDatabase == null || _themeDropdown == null) return;
 
             try
             {
-                var themes = roomDatabase.GetAllThemes() ?? new List<ThemeData>();
-                availableThemes = themes.Select(t => t.themeName ?? "Unknown").ToList();
+                var themes = _roomDatabase.GetAllThemes() ?? new List<ThemeData>();
+                _availableThemes = themes.Select(t => t.themeName ?? "Unknown").ToList();
 
-                themeDropdown.choices = availableThemes;
-                if (availableThemes.Count > 0)
+                _themeDropdown.choices = _availableThemes;
+                if (_availableThemes.Count > 0)
                 {
-                    themeDropdown.value = availableThemes[0];
+                    _themeDropdown.value = _availableThemes[0];
                 }
             }
             catch (Exception e)
@@ -275,16 +294,16 @@ namespace UI.Controllers
         {
             try
             {
-                if (previewTitle != null && titleField != null)
+                if (_previewTitle != null && _titleField != null)
                 {
-                    previewTitle.text = string.IsNullOrEmpty(titleField.value) ? "방 제목" : titleField.value;
+                    _previewTitle.text = string.IsNullOrEmpty(_titleField.value) ? "방 제목" : _titleField.value;
                 }
 
-                if (previewDescription != null && descriptionField != null)
+                if (_previewDescription != null && _descriptionField != null)
                 {
-                    var description = string.IsNullOrEmpty(descriptionField.value)
+                    var description = string.IsNullOrEmpty(_descriptionField.value)
                         ? "방 설명이 여기에 표시됩니다."
-                        : descriptionField.value;
+                        : _descriptionField.value;
 
                     // 2줄 이상일 경우 말줄임표 처리
                     var lines = description.Split('\n');
@@ -297,12 +316,12 @@ namespace UI.Controllers
                         description = description.Substring(0, 57) + "...";
                     }
 
-                    previewDescription.text = description;
+                    _previewDescription.text = description;
                 }
 
-                if (previewThumbnail != null && selectedThumbnail != null)
+                if (_previewThumbnail != null && _selectedThumbnail != null)
                 {
-                    previewThumbnail.style.backgroundImage = new StyleBackground(selectedThumbnail);
+                    _previewThumbnail.style.backgroundImage = new StyleBackground(_selectedThumbnail);
                 }
             }
             catch (Exception e)
@@ -319,24 +338,24 @@ namespace UI.Controllers
             try
             {
                 // 제목 필수
-                bool isValid = !string.IsNullOrWhiteSpace(titleField?.value);
+                bool isValid = !string.IsNullOrWhiteSpace(_titleField?.value);
 
                 // 설명 필수
-                if (string.IsNullOrWhiteSpace(descriptionField?.value))
+                if (string.IsNullOrWhiteSpace(_descriptionField?.value))
                 {
                     isValid = false;
                 }
 
                 // 테마 선택 필수
-                if (string.IsNullOrEmpty(themeDropdown?.value))
+                if (string.IsNullOrEmpty(_themeDropdown?.value))
                 {
                     isValid = false;
                 }
 
                 // 생성 버튼 활성화/비활성화
-                if (createButton != null)
+                if (_createButton != null)
                 {
-                    createButton.SetEnabled(isValid);
+                    _createButton.SetEnabled(isValid);
                 }
 
                 return isValid;
@@ -362,18 +381,18 @@ namespace UI.Controllers
         /// </summary>
         private IEnumerator ShowErrorMessage(string message)
         {
-            if (creationScreen == null) yield break;
+            if (_creationScreen == null) yield break;
 
             VisualElement errorContainer = null;
 
             try
             {
-                errorContainer = creationScreen.Q<VisualElement>("error-container");
+                errorContainer = _creationScreen.Q<VisualElement>("error-container");
                 if (errorContainer == null)
                 {
                     // 에러 컨테이너 생성
                     errorContainer = CreateErrorContainer(message);
-                    creationScreen.Add(errorContainer);
+                    _creationScreen.Add(errorContainer);
                 }
                 else
                 {
@@ -399,9 +418,9 @@ namespace UI.Controllers
             // 페이드아웃
             yield return StartCoroutine(UIAnimationHelper.FadeOut(errorContainer, 0f, 0.3f));
 
-            if (creationScreen != null && errorContainer != null)
+            if (_creationScreen != null && errorContainer != null)
             {
-                creationScreen.Remove(errorContainer);
+                _creationScreen.Remove(errorContainer);
             }
         }
 
@@ -433,13 +452,18 @@ namespace UI.Controllers
         /// <summary>
         /// 생성 버튼 클릭
         /// </summary>
-        private void OnCreateButtonClicked()
+        public async void OnCreateButtonClicked()
         {
             if (!ValidateForm())
             {
                 ShowValidationError("모든 필수 항목을 입력해주세요.");
                 return;
             }
+            
+            // 생성 버튼을 즉시 비활성화하여 중복 클릭 방지
+            _createButton.SetEnabled(false);
+    
+            Debug.Log("키워드 리스트: " + string.Join(", ", _keywordsList));
 
             try
             {
@@ -447,11 +471,12 @@ namespace UI.Controllers
                 var newRoom = new RoomData
                 {
                     roomId = Guid.NewGuid().ToString(),
-                    roomTitle = titleField.value?.Trim() ?? "제목 없음",
-                    roomDescription = descriptionField.value?.Trim() ?? "설명 없음",
-                    themeName = themeDropdown.value ?? "기본",
+                    roomTitle = _titleField.value?.Trim() ?? "제목 없음",
+                    roomDescription = _descriptionField.value?.Trim() ?? "설명 없음",
+                    themeName = _themeDropdown.value ?? "기본",
                     difficulty = GetSelectedDifficulty(),
-                    thumbnail = selectedThumbnail,
+                    keywords = new List<string>(_keywordsList),
+                    thumbnail = _selectedThumbnail,
 
                     // 초기값
                     likeCount = 0,
@@ -465,24 +490,82 @@ namespace UI.Controllers
                     lastUpdated = DateTime.Now
                 };
 
-                // 데이터베이스에 추가
-                if (roomDatabase != null)
+                // 3. (선택적이지만 권장) Firebase에 메타데이터 저장을 먼저 완료하고 기다림
+                var firestoreRoom = Manager.FirebaseDataService.Instance.MapToFirestoreRoomData(newRoom);
+                bool isSaveSuccess = await Manager.FirebaseDataService.Instance.SaveRoom(firestoreRoom);
+
+                if (!isSaveSuccess)
                 {
-                    roomDatabase.AddRoom(newRoom);
+                    ShowValidationError("방 정보 저장에 실패했습니다.");
+                    _createButton.SetEnabled(true); // 실패 시 버튼 다시 활성화
+                    return;
                 }
+        
+                Debug.Log($"[RoomCreationController] 방 메타데이터 저장 완료: {newRoom.roomTitle}");
 
-                Debug.Log($"[RoomCreationController] 방 생성 완료: {newRoom.roomTitle}");
+                // 3. RoomParamManager에 데이터 설정
+                RoomParamManager.Instance.SetRoomData(newRoom);
+        
+                // 4. RoomParamManager에 프로세스 시작 "신호"만 보냄 (파라미터는 onFailure 콜백 뿐)
+                RoomParamManager.Instance.StartRoomCreationProcess(
+                    onFailure: (errorMessage) => {
+                        Debug.LogError($"방 생성 프로세스 실패: {errorMessage}");
+                        SceneManager.LoadScene("MainScene");
+                    }
+                );
 
-                // 이벤트 발생
-                OnRoomCreated?.Invoke(newRoom);
-
-                // 성공 애니메이션
                 PlaySuccessAnimation();
             }
             catch (Exception e)
             {
                 Debug.LogError($"[RoomCreationController] 방 생성 오류: {e.Message}");
                 ShowValidationError("방 생성 중 오류가 발생했습니다.");
+                _createButton.SetEnabled(true); // 오류 발생 시 버튼 다시 활성화
+            }
+        }
+        
+        private IEnumerator SaveRoomAndLoadScene(Manager.RoomData firestoreRoom)
+        {
+            var saveTask = Manager.FirebaseDataService.Instance.SaveRoom(firestoreRoom);
+            while (!saveTask.IsCompleted)
+                yield return null;
+
+            if (saveTask.Result)
+            {
+                SceneManager.LoadScene("RoomCreateScene");
+            }
+            else
+            {
+                ShowValidationError("방 저장에 실패했습니다.");
+            }
+        }
+
+        /// <summary>
+        /// 키워드 제출 버튼 클릭
+        /// </summary>
+        private void OnKeywordSubmitClicked()
+        {
+            if (_keywordInputField == null) return;
+            string keyword = _keywordInputField.value?.Trim();
+            if (!string.IsNullOrEmpty(keyword) && !_keywordsList.Contains(keyword))
+            {
+                _keywordsList.Add(keyword);
+                _keywordInputField.value = "";
+                UpdateKeywordListUI();
+            }
+        }
+
+        // 키워드 리스트 UI 갱신 함수
+        private void UpdateKeywordListUI()
+        {
+            if (_keywordListContainer == null) return;
+            _keywordListContainer.Clear();
+            foreach (var keyword in _keywordsList)
+            {
+                var label = new Label(keyword);
+                label.AddToClassList("keyword-item");
+                label.style.color = Color.white;
+                _keywordListContainer.Add(label);
             }
         }
 
@@ -516,7 +599,7 @@ namespace UI.Controllers
         /// </summary>
         private IEnumerator ShowCancelConfirmation()
         {
-            var modalContainer = root?.Q<VisualElement>("modal-container");
+            var modalContainer = _root?.Q<VisualElement>("modal-container");
             if (modalContainer == null) yield break;
 
             VisualElement modal = null;
@@ -537,6 +620,58 @@ namespace UI.Controllers
 
             // try-catch 블록 밖에서 yield return 수행
             yield return StartCoroutine(UIAnimationHelper.FadeIn(modalContainer));
+        }
+
+        /// <summary>
+        /// 썸네일 선택 버튼 클릭 (프리팹 저장 위치 수정)
+        /// </summary>
+        private void OnThumbnailButtonClicked()
+        {
+            try
+            {
+                // 파일 다이얼로그 띄우기 (이미지 파일만)
+                FileBrowser.SetFilters(true, new FileBrowser.Filter("Images", ".jpg", ".png", ".jpeg"));
+                FileBrowser.SetDefaultFilter(".png");
+                FileBrowser.ShowLoadDialog(
+                    (paths) =>
+                    {
+                        if (paths.Length > 0)
+                        {
+                            StartCoroutine(LoadThumbnailFromPath(paths[0]));
+                        }
+                    },
+                    () => { /* 취소 시 */ },
+                    FileBrowser.PickMode.Files,
+                    false,
+                    null,
+                    "썸네일 선택",
+                    "이미지 선택"
+                );
+            }
+            catch (Exception e)
+            {
+                Debug.LogError($"[RoomCreationController] 썸네일 선택 오류: {e.Message}");
+            }
+        }
+        
+        private IEnumerator LoadThumbnailFromPath(string path)
+        {
+            if (string.IsNullOrEmpty(path))
+                yield break;
+
+            // 파일을 읽어서 Texture2D로 변환
+            byte[] imageData = File.ReadAllBytes(path);
+            Texture2D tex = new Texture2D(2, 2);
+            if (tex.LoadImage(imageData))
+            {
+                _selectedThumbnail = tex;
+                UpdatePreview();
+            }
+            else
+            {
+                ShowValidationError("이미지 파일을 불러올 수 없습니다.");
+            }
+            yield return null;
         }
 
         private VisualElement CreateCancelConfirmationModal(VisualElement modalContainer)
@@ -587,31 +722,19 @@ namespace UI.Controllers
         }
 
         /// <summary>
-        /// 썸네일 선택 버튼 클릭 (프리팹 저장 위치 수정)
+        /// 선택된 난이도 가져오기
         /// </summary>
-        private void OnThumbnailButtonClicked()
+        private Difficulty GetSelectedDifficulty()
         {
-            try
+            if (_difficultyGroup == null) return Difficulty.normal;
+
+            return _difficultyGroup.value switch
             {
-                Debug.Log("[RoomCreationController] 썸네일 선택");
-
-                // 임시로 랜덤 색상 텍스처 생성
-                selectedThumbnail = CreateRandomColorTexture();
-                UpdatePreview();
-
-                // 선택적으로 프리팹으로 저장 (에디터에서만)
-                SaveThumbnailAsPrefab();
-
-                // 썸네일 선택 애니메이션
-                if (thumbnailButton != null)
-                {
-                    StartCoroutine(ThumbnailButtonAnimation());
-                }
-            }
-            catch (Exception e)
-            {
-                Debug.LogError($"[RoomCreationController] 썸네일 선택 오류: {e.Message}");
-            }
+                0 => Difficulty.easy,
+                1 => Difficulty.normal,
+                2 => Difficulty.hard,
+                _ => Difficulty.normal
+            };
         }
 
         private void SaveThumbnailAsPrefab()
@@ -619,12 +742,12 @@ namespace UI.Controllers
 #if UNITY_EDITOR
             try
             {
-                if (selectedThumbnail != null)
+                if (_selectedThumbnail != null)
                 {
                     string fileName = $"Thumbnail_{System.DateTime.Now:yyyyMMdd_HHmmss}.asset";
-                    string fullPath = Path.Combine(PREFAB_FOLDER_PATH, fileName);
+                    string fullPath = Path.Combine(PrefabFolderPath, fileName);
 
-                    UnityEditor.AssetDatabase.CreateAsset(selectedThumbnail, fullPath);
+                    UnityEditor.AssetDatabase.CreateAsset(_selectedThumbnail, fullPath);
                     UnityEditor.AssetDatabase.SaveAssets();
 
                     Debug.Log($"[RoomCreationController] 썸네일 저장됨: {fullPath}");
@@ -639,26 +762,10 @@ namespace UI.Controllers
 
         private IEnumerator ThumbnailButtonAnimation()
         {
-            yield return StartCoroutine(UIAnimationHelper.ScaleAnimation(thumbnailButton, Vector3.one,
+            yield return StartCoroutine(UIAnimationHelper.ScaleAnimation(_thumbnailButton, Vector3.one,
                 new Vector3(1.1f, 1.1f, 1f), 0.1f));
-            yield return StartCoroutine(UIAnimationHelper.ScaleAnimation(thumbnailButton, new Vector3(1.1f, 1.1f, 1f),
+            yield return StartCoroutine(UIAnimationHelper.ScaleAnimation(_thumbnailButton, new Vector3(1.1f, 1.1f, 1f),
                 Vector3.one, 0.1f));
-        }
-
-        /// <summary>
-        /// 선택된 난이도 가져오기
-        /// </summary>
-        private Difficulty GetSelectedDifficulty()
-        {
-            if (difficultyGroup == null) return Difficulty.Medium;
-
-            return difficultyGroup.value switch
-            {
-                0 => Difficulty.Easy,
-                1 => Difficulty.Medium,
-                2 => Difficulty.Hard,
-                _ => Difficulty.Medium
-            };
         }
 
         /// <summary>
@@ -666,9 +773,9 @@ namespace UI.Controllers
         /// </summary>
         private bool HasUnsavedChanges()
         {
-            return !string.IsNullOrWhiteSpace(titleField?.value) ||
-                   !string.IsNullOrWhiteSpace(descriptionField?.value) ||
-                   selectedThumbnail != null;
+            return !string.IsNullOrWhiteSpace(_titleField?.value) ||
+                   !string.IsNullOrWhiteSpace(_descriptionField?.value) ||
+                   _selectedThumbnail != null;
         }
 
         /// <summary>
@@ -678,11 +785,11 @@ namespace UI.Controllers
         {
             try
             {
-                if (titleField != null) titleField.value = "";
-                if (descriptionField != null) descriptionField.value = "";
-                if (difficultyGroup != null) difficultyGroup.value = 1;
+                if (_titleField != null) _titleField.value = "";
+                if (_descriptionField != null) _descriptionField.value = "";
+                if (_difficultyGroup != null) _difficultyGroup.value = 1;
 
-                selectedThumbnail = null;
+                _selectedThumbnail = null;
                 UpdatePreview();
                 ValidateForm();
 
@@ -692,48 +799,6 @@ namespace UI.Controllers
             {
                 Debug.LogError($"[RoomCreationController] 폼 초기화 오류: {e.Message}");
             }
-        }
-
-        /// <summary>
-        /// 성공 애니메이션
-        /// </summary>
-        private void PlaySuccessAnimation()
-        {
-            if (creationScreen == null) return;
-
-            StartCoroutine(SuccessAnimationCoroutine());
-        }
-
-        private IEnumerator SuccessAnimationCoroutine()
-        {
-            VisualElement flash = null;
-
-            try
-            {
-                // 화면 전체 플래시 효과
-                flash = CreateFlashEffect();
-                creationScreen.Add(flash);
-            }
-            catch (Exception e)
-            {
-                Debug.LogError($"[RoomCreationController] 성공 애니메이션 오류: {e.Message}");
-                yield break;
-            }
-
-            // try-catch 블록 밖에서 yield return 수행
-            // 페이드 인
-            yield return StartCoroutine(UIAnimationHelper.FadeIn(flash, 0f, 0.2f));
-
-            // 페이드 아웃
-            yield return StartCoroutine(UIAnimationHelper.FadeOut(flash, 0f, 0.4f));
-
-            if (creationScreen != null && flash != null)
-            {
-                creationScreen.Remove(flash);
-            }
-
-            // 성공 메시지 표시
-            yield return StartCoroutine(ShowSuccessMessage());
         }
 
         private VisualElement CreateFlashEffect()
@@ -750,11 +815,53 @@ namespace UI.Controllers
         }
 
         /// <summary>
+        /// 성공 애니메이션
+        /// </summary>
+        private void PlaySuccessAnimation()
+        {
+            if (_creationScreen == null) return;
+
+            StartCoroutine(SuccessAnimationCoroutine());
+        }
+
+        private IEnumerator SuccessAnimationCoroutine()
+        {
+            VisualElement flash = null;
+
+            try
+            {
+                // 화면 전체 플래시 효과
+                flash = CreateFlashEffect();
+                _creationScreen.Add(flash);
+            }
+            catch (Exception e)
+            {
+                Debug.LogError($"[RoomCreationController] 성공 애니메이션 오류: {e.Message}");
+                yield break;
+            }
+
+            // try-catch 블록 밖에서 yield return 수행
+            // 페이드 인
+            yield return StartCoroutine(UIAnimationHelper.FadeIn(flash, 0f, 0.2f));
+
+            // 페이드 아웃
+            yield return StartCoroutine(UIAnimationHelper.FadeOut(flash, 0f, 0.4f));
+
+            if (_creationScreen != null && flash != null)
+            {
+                _creationScreen.Remove(flash);
+            }
+
+            // 성공 메시지 표시
+            yield return StartCoroutine(ShowSuccessMessage());
+        }
+
+        /// <summary>
         /// 성공 메시지 표시
         /// </summary>
         private IEnumerator ShowSuccessMessage()
         {
-            if (creationScreen == null) yield break;
+            if (_creationScreen == null) yield break;
 
             VisualElement successContainer = null;
             Label successLabel = null;
@@ -762,7 +869,7 @@ namespace UI.Controllers
             try
             {
                 successContainer = CreateSuccessContainer();
-                creationScreen.Add(successContainer);
+                _creationScreen.Add(successContainer);
 
                 // 애니메이션
                 successLabel = successContainer.Q<Label>();
@@ -783,9 +890,9 @@ namespace UI.Controllers
 
             yield return StartCoroutine(UIAnimationHelper.FadeOut(successContainer, 0f, 0.5f));
 
-            if (creationScreen != null && successContainer != null)
+            if (_creationScreen != null && successContainer != null)
             {
-                creationScreen.Remove(successContainer);
+                _creationScreen.Remove(successContainer);
             }
         }
 
@@ -853,14 +960,14 @@ namespace UI.Controllers
         {
             try
             {
-                if (titleField != null)
-                    PlayerPrefs.SetString("RoomCreation_Title", titleField.value ?? "");
-                if (descriptionField != null)
-                    PlayerPrefs.SetString("RoomCreation_Description", descriptionField.value ?? "");
-                if (themeDropdown != null)
-                    PlayerPrefs.SetString("RoomCreation_Theme", themeDropdown.value ?? "");
-                if (difficultyGroup != null)
-                    PlayerPrefs.SetInt("RoomCreation_Difficulty", difficultyGroup.value);
+                if (_titleField != null)
+                    PlayerPrefs.SetString("RoomCreation_Title", _titleField.value ?? "");
+                if (_descriptionField != null)
+                    PlayerPrefs.SetString("RoomCreation_Description", _descriptionField.value ?? "");
+                if (_themeDropdown != null)
+                    PlayerPrefs.SetString("RoomCreation_Theme", _themeDropdown.value ?? "");
+                if (_difficultyGroup != null)
+                    PlayerPrefs.SetInt("RoomCreation_Difficulty", _difficultyGroup.value);
             }
             catch (Exception e)
             {
@@ -875,14 +982,14 @@ namespace UI.Controllers
         {
             try
             {
-                if (PlayerPrefs.HasKey("RoomCreation_Title") && titleField != null)
-                    titleField.value = PlayerPrefs.GetString("RoomCreation_Title");
-                if (PlayerPrefs.HasKey("RoomCreation_Description") && descriptionField != null)
-                    descriptionField.value = PlayerPrefs.GetString("RoomCreation_Description");
-                if (PlayerPrefs.HasKey("RoomCreation_Theme") && themeDropdown != null)
-                    themeDropdown.value = PlayerPrefs.GetString("RoomCreation_Theme");
-                if (PlayerPrefs.HasKey("RoomCreation_Difficulty") && difficultyGroup != null)
-                    difficultyGroup.value = PlayerPrefs.GetInt("RoomCreation_Difficulty");
+                if (PlayerPrefs.HasKey("RoomCreation_Title") && _titleField != null)
+                    _titleField.value = PlayerPrefs.GetString("RoomCreation_Title");
+                if (PlayerPrefs.HasKey("RoomCreation_Description") && _descriptionField != null)
+                    _descriptionField.value = PlayerPrefs.GetString("RoomCreation_Description");
+                if (PlayerPrefs.HasKey("RoomCreation_Theme") && _themeDropdown != null)
+                    _themeDropdown.value = PlayerPrefs.GetString("RoomCreation_Theme");
+                if (PlayerPrefs.HasKey("RoomCreation_Difficulty") && _difficultyGroup != null)
+                    _difficultyGroup.value = PlayerPrefs.GetInt("RoomCreation_Difficulty");
 
                 UpdatePreview();
                 ValidateForm();
@@ -919,8 +1026,8 @@ namespace UI.Controllers
                 StopAllCoroutines();
 
                 // 리소스 정리
-                selectedThumbnail = null;
-                availableThemes?.Clear();
+                _selectedThumbnail = null;
+                _availableThemes?.Clear();
             }
             catch (Exception e)
             {

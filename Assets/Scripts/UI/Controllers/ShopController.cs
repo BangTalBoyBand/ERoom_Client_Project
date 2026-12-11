@@ -3,6 +3,10 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UIElements;
+using Firebase;
+using Firebase.Auth;
+using Firebase.Extensions;
+using UnityEngine.Networking;
 
 namespace UI.Controllers
 {
@@ -22,6 +26,7 @@ namespace UI.Controllers
         // 데이터
         private List<ShopItem> shopItems;
         private int playerCredits = 1250;
+        private int creditAmountToSend;
 
         // 이벤트
         public event Action<string> OnItemPurchased;
@@ -391,25 +396,7 @@ namespace UI.Controllers
         /// </summary>
         private void ConfirmPurchase(ShopItem item)
         {
-            try
-            {
-                playerCredits -= item.price;
-                UpdateCreditDisplay();
-
-                Debug.Log($"[ShopController] 아이템 구매: {item.itemName}");
-
-                OnItemPurchased?.Invoke(item.itemId);
-
-                CancelPurchase();
-                RefreshItems();
-
-                // 구매 성공 애니메이션
-                PlayPurchaseAnimation();
-            }
-            catch (Exception e)
-            {
-                Debug.LogError($"[ShopController] 구매 확정 오류: {e.Message}");
-            }
+            SearchToken(item.price);
         }
 
         /// <summary>
@@ -553,6 +540,92 @@ namespace UI.Controllers
             {
                 Debug.LogError($"[ShopController] 정리 오류: {e.Message}");
             }
+        }
+
+        public void SearchToken(int creditAmount)
+        {
+            FirebaseUser user = FirebaseAuth.DefaultInstance.CurrentUser;
+            if (user != null)
+            {
+                user.TokenAsync(false).ContinueWithOnMainThread(task =>
+                {
+                    if (task.IsCompletedSuccessfully)
+                    {
+                        StartCoroutine(SendRequestCoroutine(task.Result, creditAmount));
+                    }
+                    else
+                    {
+                        Debug.LogError("토큰 요청 실패: " + task.Exception);
+                    }
+                });
+            }
+            else
+            {
+                Debug.LogError("현재 로그인된 사용자가 없습니다.");
+            }
+        }
+        private IEnumerator SendRequestCoroutine(string idToken, int creditAmount = 0) {
+            // var request = new UnityWebRequest("https://localhost:7999/verify-token", "GET");
+            var request = new UnityWebRequest("https://e-room-server.vercel.app/verify-token", "GET");
+            // SSL 인증서 우회 (로컬테스트 용.)
+            request.certificateHandler = new BypassCertificate();
+
+            request.SetRequestHeader("Authorization", "Bearer " + idToken);
+            // 응답 바디 읽기용 핸들러 추가
+            request.downloadHandler = new DownloadHandlerBuffer();
+            // request.SetRequestHeader("Content-Type", "application/json");
+            
+            yield return request.SendWebRequest(); 
+            if (request.result == UnityWebRequest.Result.Success) {
+                // 들어온 값 출력인데 들어오게 할 필요가 없을듯.
+                Debug.Log("응답 성공!: " + request.downloadHandler.text);
+                // json을 TokenResponse타입으로 바꾸는것. 
+                var response = JsonUtility.FromJson<TokenResponse>(request.downloadHandler.text);
+                Debug.Log("url 테스트: " + response.redirectUrl);
+                // 크레딧샵 웹사이트 열기. redirectUrl이 서버에서 보낸 크레딧샵 url
+                // if (response.success) {Application.OpenURL(response.redirectUrl);}
+                
+                if (response.success) {
+                    // 크레딧 정보를 URL 파라미터로 추가
+                    string finalUrl = response.redirectUrl;
+                    if (creditAmount > 0) {
+                        finalUrl += $"&credit={creditAmount}";
+                    }
+                    Debug.Log("url 테스트2: " + finalUrl);
+                    Application.OpenURL(finalUrl);
+                }
+
+            } else {
+                Debug.LogError("응답 실패: " + request.error);
+            }
+            request.Dispose();
+        }
+
+        // 결제 성공 콜백 함수
+        private void OnPaymentSuccess(ShopItem item)
+        {
+            playerCredits -= item.price;
+            UpdateCreditDisplay();
+            OnItemPurchased?.Invoke(item.itemId);
+            CancelPurchase();
+            RefreshItems();
+            PlayPurchaseAnimation();
+        }
+    }
+
+    [Serializable]
+    public class TokenResponse
+    {
+        public bool success;
+        public string redirectUrl;
+    }
+
+    public class BypassCertificate : CertificateHandler
+    {
+        protected override bool ValidateCertificate(byte[] certificateData)
+        {
+            // 모든 인증서를 신뢰 (주의: 운영 환경에서는 사용 금지!)
+            return true;
         }
     }
 }

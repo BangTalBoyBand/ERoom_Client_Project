@@ -6,6 +6,7 @@ using TMPro;
 public class LoadingScreen : MonoBehaviour
 {
     [Header("UI Components")]
+    public GameObject contentPanel;
     public Image backgroundImage;
     public Image progressBarFill;
     public TextMeshProUGUI loadingText;
@@ -22,7 +23,11 @@ public class LoadingScreen : MonoBehaviour
     
     private void Awake()
     {
-        
+        // 씬이 시작될 때 UI 내용만 숨깁니다.
+        if (contentPanel != null)
+        {
+            contentPanel.SetActive(false);
+        }
     }
     
     /// <summary>
@@ -33,6 +38,14 @@ public class LoadingScreen : MonoBehaviour
         if (isShowing) return;
         
         isShowing = true;
+        
+        // 내용을 다시 보이게 하고 코루틴을 시작합니다.
+        if (contentPanel != null)
+        {
+            contentPanel.SetActive(true);
+            // ... 텍스트 업데이트 로직 ...
+        }
+        
         
         if (loadingText != null)
             loadingText.text = message;

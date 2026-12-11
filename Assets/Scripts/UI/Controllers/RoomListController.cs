@@ -2,10 +2,13 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using UI.Components;
 using UI.Data;
 using UnityEngine;
 using UnityEngine.UIElements;
+using Manager;
+using RoomDataModel = UI.Data.RoomData;
 
 namespace UI.Controllers
 {
@@ -29,8 +32,8 @@ namespace UI.Controllers
 
         // 데이터
         private RoomDatabase roomDatabase;
-        private List<RoomData> currentRooms;
-        private List<RoomData> allRooms;
+        private List<RoomDataModel> currentRooms;
+        private List<RoomDataModel> allRooms;
         private List<VisualElement> roomCards;
 
         // 필터 상태
@@ -43,7 +46,10 @@ namespace UI.Controllers
         private VisualTreeAsset roomCardTemplate;
 
         // 이벤트
-        public event Action<RoomData> OnRoomSelected;
+        public event Action<RoomDataModel> OnRoomSelected;
+
+        // 1. 멤버 변수 추가
+        private float lastRefreshTime = -999f;
 
         /// <summary>
         /// 컨트롤러 초기화
@@ -71,6 +77,10 @@ namespace UI.Controllers
                 SetupFilters();
                 SetupScrollView();
                 StartCoroutine(DelayedLoadRooms());
+
+                var refreshButton = root.Q<Button>("refresh-button");
+                if (refreshButton != null)
+                    refreshButton.clicked += OnRefreshButtonClicked;
 
                 Debug.Log("[RoomListController] 초기화 완료");
             }
@@ -164,9 +174,9 @@ namespace UI.Controllers
             {
                 // 난이도 필터
                 CreateFilterButton("filter-all", "전체", () => SetDifficultyFilter(null));
-                CreateFilterButton("filter-easy", "쉬움", () => SetDifficultyFilter(Difficulty.Easy));
-                CreateFilterButton("filter-medium", "보통", () => SetDifficultyFilter(Difficulty.Medium));
-                CreateFilterButton("filter-hard", "어려움", () => SetDifficultyFilter(Difficulty.Hard));
+                CreateFilterButton("filter-easy", "쉬움", () => SetDifficultyFilter(Difficulty.easy));
+                CreateFilterButton("filter-medium", "보통", () => SetDifficultyFilter(Difficulty.normal));
+                CreateFilterButton("filter-hard", "어려움", () => SetDifficultyFilter(Difficulty.hard));
 
                 // 정렬 필터
                 CreateFilterButton("sort-popularity", "인기순", () => SetSortMethod("popularity"));
@@ -229,8 +239,8 @@ namespace UI.Controllers
 
                 ShowLoading(true);
 
-                allRooms = roomDatabase.GetAllRooms() ?? new List<RoomData>();
-                currentRooms = new List<RoomData>(allRooms);
+                allRooms = roomDatabase.GetAllRooms() ?? new List<RoomDataModel>();
+                currentRooms = new List<RoomDataModel>(allRooms);
 
                 Debug.Log($"[RoomListController] 데이터베이스에서 {currentRooms.Count}개의 방 로드됨");
 
@@ -297,7 +307,7 @@ namespace UI.Controllers
             }
         }
 
-        private void DisplayRooms(List<RoomData> rooms)
+        private void DisplayRooms(List<RoomDataModel> rooms)
         {
             try
             {
@@ -349,7 +359,7 @@ namespace UI.Controllers
             }
         }
 
-        private void CreateRoomCard(RoomData roomData, int index)
+        private void CreateRoomCard(RoomDataModel roomData, int index)
         {
             if (roomData == null) return;
 
@@ -390,7 +400,7 @@ namespace UI.Controllers
             }
         }
 
-        private VisualElement CreateRoomCardManually(RoomData roomData)
+        private VisualElement CreateRoomCardManually(RoomDataModel roomData)
         {
             var card = new VisualElement();
             card.AddToClassList("room-card");
@@ -449,7 +459,7 @@ namespace UI.Controllers
             return card;
         }
 
-        private VisualElement CreateStatsSection(RoomData roomData)
+        private VisualElement CreateStatsSection(RoomDataModel roomData)
         {
             var stats = new VisualElement();
             stats.name = "room-stats";
@@ -457,7 +467,7 @@ namespace UI.Controllers
 
             // K, M 사용하지 않고 전체 숫자 표시
             stats.Add(CreateStatItem("L", roomData.likeCount.ToString("#,##0")));
-            stats.Add(CreateStatItem("P", roomData.playCount.ToString("#,##0")));
+            stats.Add(CreateStatItem("P", roomData.currentPlayers.ToString("#,##0")));
             stats.Add(CreateStatItem("C", roomData.commentCount.ToString("#,##0")));
 
             return stats;
@@ -479,13 +489,13 @@ namespace UI.Controllers
             return item;
         }
 
-        private VisualElement CreatePlayersBadge(RoomData roomData)
+        private VisualElement CreatePlayersBadge(RoomDataModel roomData)
         {
             var badge = new VisualElement();
             badge.name = "players-badge";
             badge.AddToClassList("players-badge");
 
-            var countText = new Label($"{roomData.currentPlayers}");
+            var countText = new Label($"{roomData.playCount}");
             countText.AddToClassList("player-count-text");
             badge.Add(countText);
 
@@ -496,7 +506,7 @@ namespace UI.Controllers
             return badge;
         }
 
-        private VisualElement CreateDifficultyBadge(RoomData roomData)
+        private VisualElement CreateDifficultyBadge(RoomDataModel roomData)
         {
             var badge = new VisualElement();
             badge.name = "difficulty-badge";
@@ -514,14 +524,14 @@ namespace UI.Controllers
         {
             return difficulty switch
             {
-                Difficulty.Easy => "쉬움",
-                Difficulty.Medium => "보통",
-                Difficulty.Hard => "어려움",
+                Difficulty.easy => "쉬움",
+                Difficulty.normal => "보통",
+                Difficulty.hard => "어려움",
                 _ => "보통"
             };
         }
 
-        private void SetupRoomCardData(VisualElement card, RoomData roomData)
+        private void SetupRoomCardData(VisualElement card, RoomDataModel roomData)
         {
             try
             {
@@ -542,9 +552,9 @@ namespace UI.Controllers
 
                 // 통계 설정 - K, M 사용하지 않고 전체 숫자 표시
                 SetLabelText(card, "like-count", roomData.likeCount.ToString("#,##0"));
-                SetLabelText(card, "play-count", roomData.playCount.ToString("#,##0"));
+                SetLabelText(card, "play-count", roomData.currentPlayers.ToString("#,##0"));
                 SetLabelText(card, "comment-count", roomData.commentCount.ToString("#,##0"));
-                SetLabelText(card, "player-count", roomData.currentPlayers.ToString());
+                SetLabelText(card, "play-count", roomData.currentPlayers.ToString());
 
                 // 난이도 설정
                 var difficultyBadge = card.Q<VisualElement>("difficulty-badge");
@@ -568,7 +578,7 @@ namespace UI.Controllers
             if (label != null) label.text = text ?? "";
         }
 
-        private void SetupRoomCardEvents(VisualElement card, RoomData roomData)
+        private void SetupRoomCardEvents(VisualElement card, RoomDataModel roomData)
         {
             card.RegisterCallback<ClickEvent>(evt =>
             {
@@ -729,6 +739,53 @@ namespace UI.Controllers
             {
                 Debug.LogError($"[RoomListController] 정리 오류: {e.Message}");
             }
+        }
+
+        private async void OnRefreshButtonClicked()
+        {
+            // 쿨타임 체크
+            if (Time.realtimeSinceStartup - lastRefreshTime < 3f)
+            {
+                Debug.Log("새로고침 쿨타임: 3초 대기 중");
+                return;
+            }
+            lastRefreshTime = Time.realtimeSinceStartup;
+
+            roomDatabase.clearRooms();
+
+            var (rooms, lastDoc) = await FirebaseDataService.Instance.LoadRoomList(20);
+            Debug.Log($"서버에서 받아온 방 개수: {rooms?.Count ?? -1}");
+
+            var uiRooms = rooms.Select(r => ConvertToUIRoomData(r)).ToList();
+            Debug.Log($"변환된 UI 방 개수: {uiRooms.Count}");
+
+            foreach (var room in uiRooms)
+            {
+                Debug.Log($"roomId: {room.roomId}, roomTitle: {room.roomTitle}");
+            }
+
+            roomDatabase.AddRooms(uiRooms);
+            Debug.Log($"RoomDatabase에 추가된 방 개수: {roomDatabase.GetAllRooms().Count}");
+
+            LoadRooms();
+        }
+
+        private UI.Data.RoomData ConvertToUIRoomData(Manager.RoomData m)
+        {
+            return new UI.Data.RoomData
+            {
+                roomId = m.RoomId,
+                roomTitle = m.RoomTitle,
+                roomDescription = m.RoomDescription,
+                themeName = m.Theme,
+                likeCount = m.LikeCount,
+                // commentCount = m.CommentCount,
+                difficulty = Enum.TryParse<UI.Data.Difficulty>(m.Difficulty, out var difficulty) ? difficulty : UI.Data.Difficulty.easy, // enum이면 변환 필요
+                currentPlayers = m.PlayCount,
+                creatorName = m.CreatorId,
+                createdDate = m.CreatedDate != null ? m.CreatedDate.ToDateTime() : DateTime.Now,
+                lastUpdated = m.LastUpdated != null ? m.LastUpdated.ToDateTime() : DateTime.Now
+            };
         }
     }
 }

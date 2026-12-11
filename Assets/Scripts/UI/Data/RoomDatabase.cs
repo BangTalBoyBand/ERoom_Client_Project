@@ -216,6 +216,19 @@ namespace UI.Data
         }
 
         /// <summary>
+        /// 초기화
+        /// </summary>
+        public void clearRooms()
+        {
+            rooms.Clear();
+            InvalidateCache();
+
+#if UNITY_EDITOR
+            EditorUtility.SetDirty(this);
+#endif
+        }
+
+        /// <summary>
         /// 방 추가
         /// </summary>
         public void AddRoom(RoomData newRoom)
@@ -452,7 +465,7 @@ namespace UI.Data
                         likeCount = 1250,
                         playCount = 5420,
                         commentCount = 342,
-                        difficulty = Difficulty.Hard,
+                        difficulty = Difficulty.hard,
                         currentPlayers = 42,
                         creatorName = "SpaceExplorer",
                         createdDate = DateTime.Now.AddDays(-30),
@@ -467,7 +480,7 @@ namespace UI.Data
                         likeCount = 890,
                         playCount = 3200,
                         commentCount = 156,
-                        difficulty = Difficulty.Medium,
+                        difficulty = Difficulty.normal,
                         currentPlayers = 28,
                         creatorName = "WarehouseMaster",
                         createdDate = DateTime.Now.AddDays(-15),
@@ -482,7 +495,7 @@ namespace UI.Data
                         likeCount = 2100,
                         playCount = 8900,
                         commentCount = 523,
-                        difficulty = Difficulty.Easy,
+                        difficulty = Difficulty.easy,
                         currentPlayers = 67,
                         creatorName = "VictorianLady",
                         createdDate = DateTime.Now.AddDays(-60),
@@ -497,7 +510,7 @@ namespace UI.Data
                         likeCount = 3450,
                         playCount = 12300,
                         commentCount = 789,
-                        difficulty = Difficulty.Hard,
+                        difficulty = Difficulty.hard,
                         currentPlayers = 89,
                         creatorName = "DoctorX",
                         createdDate = DateTime.Now.AddDays(-45),
@@ -512,7 +525,7 @@ namespace UI.Data
                         likeCount = 567,
                         playCount = 2100,
                         commentCount = 98,
-                        difficulty = Difficulty.Medium,
+                        difficulty = Difficulty.normal,
                         currentPlayers = 15,
                         creatorName = "ArcheoHunter",
                         createdDate = DateTime.Now.AddDays(-7),
@@ -615,6 +628,15 @@ namespace UI.Data
         private void OnDestroy()
         {
             InvalidateCache();
+        }
+
+        public void AddRooms(IEnumerable<UI.Data.RoomData> newRooms)
+        {
+            if (newRooms == null) return;
+            foreach (var room in newRooms)
+            {
+                AddRoom(room);
+            }
         }
     }
 }

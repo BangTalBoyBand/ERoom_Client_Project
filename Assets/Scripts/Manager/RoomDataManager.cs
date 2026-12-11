@@ -5,7 +5,7 @@ using Firebase.Firestore;
 using System.Threading.Tasks;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
-using System.Collections.Generic;using Palmmedia.ReportGenerator.Core;
+using System.Collections.Generic;
 
 namespace Manager
 {

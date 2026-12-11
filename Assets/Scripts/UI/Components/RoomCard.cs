@@ -239,9 +239,9 @@ namespace UI.Components
         {
             return difficulty switch
             {
-                Difficulty.Easy => "쉬움",
-                Difficulty.Medium => "보통",
-                Difficulty.Hard => "어려움",
+                Difficulty.easy => "쉬움",
+                Difficulty.normal => "보통",
+                Difficulty.hard => "어려움",
                 _ => "보통"
             };
         }

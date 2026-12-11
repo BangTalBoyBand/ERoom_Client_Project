@@ -34,50 +34,65 @@
                 <Button name="profile-btn" class="profile-button">
                     <Label text="P" />
                 </Button>
+                <Button name="signout-btn" class="signout-button">
+                    <Label text="Sign Out" />
+                </Button>
             </VisualElement>
         </VisualElement>
         <VisualElement name="content-area" class="content-area">
-            <VisualElement name="room-list-screen" class="screen active">
-                <VisualElement name="content-layout" class="content-layout">
-                    <VisualElement name="sidebar" class="game-sidebar">
-                        <Label name="sidebar-title" text="테마 선택" class="sidebar-title" />
-                        <ScrollView name="theme-container" class="theme-container" />
-                    </VisualElement>
-                    <VisualElement name="main-content" class="main-content">
-                        <VisualElement name="content-header" class="content-header">
-                            <Label name="page-title" text="룸 목록" class="page-title" />
-                            <Label name="total-rooms" text="총 0개의 방" class="total-rooms" />
+                <VisualElement name="room-list-screen" class="screen active">
+        <VisualElement name="content-layout" class="content-layout">
+            <VisualElement name="sidebar" class="game-sidebar">
+                <Label name="sidebar-title" text="테마 선택" class="sidebar-title" />
+                <ScrollView name="theme-container" class="theme-container" />
+            </VisualElement>
+            <VisualElement name="main-content" class="main-content">
+                <VisualElement name="content-header" class="content-header">
+                    <Label name="page-title" text="룸 목록" class="page-title" />
+                    <Label name="total-rooms" text="총 0개의 방" class="total-rooms" />
+                </VisualElement>
+
+                <VisualElement name="filters-wrapper" style="flex-direction: row; align-items: center; margin-bottom: 30px;">
+                    
+                    <Label text="필터:" class="filter-label" />
+
+                    <VisualElement name="buttons-container" style="flex-grow: 1; flex-direction: row; justify-content: space-between; align-items: center;">
+                        
+                        <VisualElement name="filter-container" class="filter-container">
+                            <Button name="filter-all" text="전체" class="filter-chip active" />
+                            <Button name="filter-easy" text="초급" class="filter-chip" />
+                            <Button name="filter-medium" text="중급" class="filter-chip" />
+                            <Button name="filter-hard" text="고급" class="filter-chip" />
+                            <Label text="|" class="filter-separator" />
+                            <Button name="sort-popularity" text="인기순" class="filter-chip active" />
+                            <Button name="sort-recent" text="최신순" class="filter-chip" />
+                            <Button name="sort-playcount" text="플레이순" class="filter-chip" />
                         </VisualElement>
-                        <VisualElement name="filters-section" class="filters-section">
-                            <Label text="필터:" class="filter-label" />
-                            <VisualElement name="filter-container" class="filter-container">
-                                <Button name="filter-all" text="전체" class="filter-chip active" />
-                                <Button name="filter-easy" text="초급" class="filter-chip" />
-                                <Button name="filter-medium" text="중급" class="filter-chip" />
-                                <Button name="filter-hard" text="고급" class="filter-chip" />
-                                <Label text="|" class="filter-separator" />
-                                <Button name="sort-popularity" text="인기순" class="filter-chip active" />
-                                <Button name="sort-recent" text="최신순" class="filter-chip" />
-                                <Button name="sort-playcount" text="플레이순" class="filter-chip" />
-                            </VisualElement>
+                        
+                        <VisualElement name="refresh-container" class="refresh-container">
+                            <Button name="refresh-button" text="↻" class="filter-chip active" />
                         </VisualElement>
-                        <ScrollView name="room-grid-scroll" class="room-grid-scroll">
-                            <VisualElement name="scroll-content-wrapper" style="flex: 1;">
-                                <VisualElement name="room-grid" class="rooms-grid" />
-                                <VisualElement name="empty-state" class="empty-state" style="display: none;">
-                                    <Label name="empty-icon" text="?" class="empty-icon" />
-                                    <Label name="empty-message" text="아직 생성된 방이 없습니다." class="empty-message" />
-                                    <Label text="위의 &apos;방 만들기&apos; 버튼을 눌러 첫 번째 방을 만들어보세요!" class="empty-hint" />
-                                </VisualElement>
-                            </VisualElement>
-                        </ScrollView>
-                        <VisualElement name="loading-indicator" class="loading-overlay" style="display: none;">
-                            <VisualElement class="loading-spinner" />
-                            <Label text="방 목록을 불러오는 중..." class="loading-text" />
-                        </VisualElement>
+                        
                     </VisualElement>
                 </VisualElement>
+
+                <ScrollView name="room-grid-scroll" class="room-grid-scroll">
+                    <VisualElement name="scroll-content-wrapper" style="flex: 1;">
+                        <VisualElement name="room-grid" class="rooms-grid" />
+                        <VisualElement name="empty-state" class="empty-state" style="display: none;">
+                            <Label name="empty-icon" text="?" class="empty-icon" />
+                            <Label name="empty-message" text="아직 생성된 방이 없습니다." class="empty-message" />
+                            <Label text="위의 '방 만들기' 버튼을 눌러 첫 번째 방을 만들어보세요!" class="empty-hint" />
+                        </VisualElement>
+                    </VisualElement>
+                </ScrollView>
+                <VisualElement name="loading-indicator" class="loading-overlay" style="display: none;">
+                    <VisualElement class="loading-spinner" />
+                    <Label text="방 목록을 불러오는 중..." class="loading-text" />
+                </VisualElement>
             </VisualElement>
+        </VisualElement>
+    </VisualElement>
             <VisualElement name="room-creation-screen" class="screen" style="display: none;">
                 <VisualElement name="creation-wrapper" class="creation-wrapper">
                     <VisualElement name="creation-container" class="creation-container">
@@ -101,9 +116,16 @@
                                             <Button name="thumbnail-button" text="이미지 선택" class="thumbnail-button-simple" />
                                         </VisualElement>
                                     </VisualElement>
-                                    <VisualElement class="form-group difficulty-section">
-                                        <Label text="난이도" class="form-label" />
-                                        <RadioButtonGroup name="difficulty-radio" class="difficulty-group-compact" />
+                                    <VisualElement name="form-row-difficulty-keyword" class="form-row">
+                                        <VisualElement class="form-group difficulty-section first-in-row">
+                                            <Label text="난이도" class="form-label" />
+                                            <RadioButtonGroup name="difficulty-radio" class="difficulty-group-compact" />
+                                        </VisualElement>
+                                        <VisualElement class="form-group">
+                                            <Label text="키워드" class="form-label" />
+                                            <TextField name="keyword-input" placeholder="키워드를 입력하세요 (예: 가위, 손전등 등)" class="form-input" />
+                                            <Button name="keyword-submit" text="입력" class="btn-primary" />
+                                        </VisualElement>
                                     </VisualElement>
                                 </VisualElement>
                                 <VisualElement name="preview-section" class="preview-section">

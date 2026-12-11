@@ -11,10 +11,10 @@ using System.Collections.Generic;
 using UnityEngine.SceneManagement;
 using System.Text.RegularExpressions;
 using Manager;
+using System.Threading.Tasks;
 
-namespace Test
+namespace Scripts
 {
-
     public class AuthManager : MonoBehaviour
     {
         [Header("UI References")] public TMP_InputField emailInput;
@@ -26,16 +26,26 @@ namespace Test
         public Button forgotPasswordButton;
         public TMP_Text messageText;
 
-        [Header("Firebase Configuration")] 
-        public string firebaseWebApiKey;
+        [Header("Firebase Configuration")] public string firebaseWebApiKey;
         public string googleWebClientId;
         public string googleWebClientSecret;
 
+        [Header("Registration Panel References")]
+        public GameObject registrationPanel;
+
+        public TMP_InputField regEmailInput;
+        public TMP_InputField regUsernameInput;
+        public TMP_InputField regPasswordInput;
+        public Button confirmRegisterButton;
+        public Button cancelRegisterButton;
+        public TMP_Text registrationMessageText;
 
         private FirebaseAuth _auth;
         private FirebaseUser _user;
         private bool _isFirebaseInitialized = false;
         private bool _isGoogleSignInInProgress = false;
+        public static AuthManager Instance { get; private set; }
+
 
         // Input Actions
         private InputAction _submitAction;
@@ -43,7 +53,18 @@ namespace Test
 
         void Awake()
         {
+            if (Instance == null)
+            {
+                Instance = this;
+                DontDestroyOnLoad(gameObject);
+            }
+            else if (Instance != this)
+            {
+                Destroy(gameObject);
+            }
+
             SetAllButtonsInteractable(false);
+            SetRegistrationPanelActive(false);
             SetupInputActions();
             StartCoroutine(InitializeFirebase());
         }
@@ -57,11 +78,12 @@ namespace Test
         void OnDestroy()
         {
             CleanupInputActions();
-            
+
             if (_auth != null)
                 _auth.StateChanged -= AuthStateChanged;
 
             RemoveAllButtonListeners();
+            RemoveRegistrationButtonListeners();
         }
 
         private void SetupInputActions()
@@ -95,37 +117,63 @@ namespace Test
                 _navigateAction?.Disable();
                 _navigateAction = null;
             }
-            
         }
 
         private void OnSubmitPressed(InputAction.CallbackContext context)
         {
             var currentSelected = EventSystem.current?.currentSelectedGameObject;
 
-            if (currentSelected == emailInput?.gameObject)
+            // 기존 로그인 UI 처리 (변함 없음)
+            if (registrationPanel != null && registrationPanel.activeSelf)
             {
-                passwordInput?.Select();
-                passwordInput?.ActivateInputField();
+                // 회원가입 팝업이 활성화되어 있을 때의 Submit 처리
+                if (currentSelected == regEmailInput?.gameObject)
+                {
+                    regUsernameInput?.Select();
+                    regUsernameInput?.ActivateInputField();
+                }
+                else if (currentSelected == regUsernameInput?.gameObject)
+                {
+                    regPasswordInput?.Select();
+                    regPasswordInput?.ActivateInputField();
+                }
+                else if (currentSelected == regPasswordInput?.gameObject)
+                {
+                    PerformRegistration();
+                }
+                else if (currentSelected == confirmRegisterButton?.gameObject)
+                {
+                    PerformRegistration();
+                }
             }
-            else if (currentSelected == passwordInput?.gameObject)
+            else
             {
-                LoginUser();
-            }
-            else if (currentSelected == loginButton?.gameObject)
-            {
-                LoginUser();
-            }
-            else if (currentSelected == registerButton?.gameObject)
-            {
-                RegisterUser();
-            }
-            else if (currentSelected == forgotPasswordButton?.gameObject)
-            {
-                ResetPassword();
-            }
-            else if (currentSelected == googleLoginButton?.gameObject)
-            {
-                SignInWithGoogle();
+                // 기존 로그인 UI Submit 처리
+                if (currentSelected == emailInput?.gameObject)
+                {
+                    passwordInput?.Select();
+                    passwordInput?.ActivateInputField();
+                }
+                else if (currentSelected == passwordInput?.gameObject)
+                {
+                    LoginUser();
+                }
+                else if (currentSelected == loginButton?.gameObject)
+                {
+                    LoginUser();
+                }
+                else if (currentSelected == registerButton?.gameObject)
+                {
+                    OpenRegistrationPanel();
+                }
+                else if (currentSelected == forgotPasswordButton?.gameObject)
+                {
+                    ResetPassword();
+                }
+                else if (currentSelected == googleLoginButton?.gameObject)
+                {
+                    SignInWithGoogle();
+                }
             }
         }
 
@@ -133,36 +181,70 @@ namespace Test
         {
             var currentSelected = EventSystem.current?.currentSelectedGameObject;
 
-            if (currentSelected == emailInput?.gameObject)
+            if (registrationPanel != null && registrationPanel.activeSelf)
             {
-                passwordInput?.Select();
-                passwordInput?.ActivateInputField();
-            }
-            else if (currentSelected == passwordInput?.gameObject)
-            {
-                loginButton?.Select();
-            }
-            else if (currentSelected == loginButton?.gameObject)
-            {
-                registerButton?.Select();
-            }
-            else if (currentSelected == registerButton?.gameObject)
-            {
-                forgotPasswordButton?.Select();
-            }
-            else if (currentSelected == forgotPasswordButton?.gameObject)
-            {
-                googleLoginButton?.Select();
-            }
-            else if (currentSelected == googleLoginButton?.gameObject)
-            {
-                emailInput?.Select();
-                emailInput?.ActivateInputField();
+                if (currentSelected == regEmailInput?.gameObject)
+                {
+                    regUsernameInput?.Select();
+                    regUsernameInput?.ActivateInputField();
+                }
+                else if (currentSelected == regUsernameInput?.gameObject)
+                {
+                    regPasswordInput?.Select();
+                    regPasswordInput?.ActivateInputField();
+                }
+                else if (currentSelected == regPasswordInput?.gameObject)
+                {
+                    confirmRegisterButton?.Select();
+                }
+                else if (currentSelected == confirmRegisterButton?.gameObject)
+                {
+                    cancelRegisterButton?.Select();
+                }
+                else if (currentSelected == cancelRegisterButton?.gameObject)
+                {
+                    regEmailInput?.Select();
+                    regEmailInput?.ActivateInputField();
+                }
+                else
+                {
+                    regEmailInput?.Select();
+                    regEmailInput?.ActivateInputField();
+                }
             }
             else
             {
-                emailInput?.Select();
-                emailInput?.ActivateInputField();
+                if (currentSelected == emailInput?.gameObject)
+                {
+                    passwordInput?.Select();
+                    passwordInput?.ActivateInputField();
+                }
+                else if (currentSelected == passwordInput?.gameObject)
+                {
+                    loginButton?.Select();
+                }
+                else if (currentSelected == loginButton?.gameObject)
+                {
+                    registerButton?.Select();
+                }
+                else if (currentSelected == registerButton?.gameObject)
+                {
+                    forgotPasswordButton?.Select();
+                }
+                else if (currentSelected == forgotPasswordButton?.gameObject)
+                {
+                    googleLoginButton?.Select();
+                }
+                else if (currentSelected == googleLoginButton?.gameObject)
+                {
+                    emailInput?.Select();
+                    emailInput?.ActivateInputField();
+                }
+                else
+                {
+                    emailInput?.Select();
+                    emailInput?.ActivateInputField();
+                }
             }
         }
 
@@ -199,15 +281,15 @@ namespace Test
                 }
                 else
                 {
-                    Debug.LogWarning("⚠️ FirestoreRoomManager 인스턴스를 찾을 수 없습니다.");
+                    Debug.LogWarning("FirestoreRoomManager 인스턴스를 찾을 수 없습니다.");
                 }
 
                 AddButtonListenersAndActivate();
+                AddRegistrationButtonListeners();
             }
             catch (Exception ex)
             {
                 LogError("Firebase 초기화 실패", ex);
-                ShowMessage("Firebase 초기화 오류가 발생했습니다.");
             }
         }
 
@@ -222,7 +304,7 @@ namespace Test
                 if (string.IsNullOrEmpty(apiKey) || string.IsNullOrEmpty(googleClientId) ||
                     string.IsNullOrEmpty(googleClientSecret))
                 {
-                    Debug.LogError("❌ Firebase API 키가 설정되지 않았습니다!");
+                    Debug.LogError("Firebase API 키가 설정되지 않았습니다!");
                     return;
                 }
 
@@ -231,11 +313,11 @@ namespace Test
                 FirebaseAuthManager.Instance.googleWebClientSecret = googleClientSecret;
 
 
-                Debug.Log("✅ Firebase API 키 설정 완료");
+                Debug.Log("Firebase API 키 설정 완료");
             }
             else
             {
-                Debug.LogError("❌ FirebaseAuthManager 인스턴스를 찾을 수 없습니다.");
+                Debug.LogError("FirebaseAuthManager 인스턴스를 찾을 수 없습니다.");
             }
         }
 
@@ -243,29 +325,110 @@ namespace Test
 
         #region Authentication Methods
 
-        public async void RegisterUser()
+        public void RegisterUser()
         {
-            if (!ValidateFirebaseAndInputs()) return;
+            if (!ValidateFirebase()) return;
 
-            var (email, password) = GetEmailPassword();
-            if (password.Length < 6)
+            OpenRegistrationPanel();
+        }
+
+        private bool ValidateFirebase()
+        {
+            if (!_isFirebaseInitialized || _auth == null)
             {
-                ShowMessage("비밀번호는 최소 6자 이상이어야 합니다.");
-                return;
+                ShowMessage("잠시 후 시도해주세요.");
+                return false;
             }
 
-            ShowMessage("회원가입 중...");
+            return true;
+        }
 
-            try
+        public async void PerformRegistration()
+        {
+            try 
             {
-                await _auth.CreateUserWithEmailAndPasswordAsync(email, password);
-                ShowMessage("회원가입 성공!");
-                LogAuthEvent(true, email, "registration");
+                if (!ValidateFirebase()) return;
+
+                // 입력 값 가져오기
+                var email = regEmailInput.text.Trim();
+                var username = regUsernameInput.text.Trim();
+                var password = regPasswordInput.text;
+
+                // 기본 유효성 검사
+                if (string.IsNullOrEmpty(email) || string.IsNullOrEmpty(username) || string.IsNullOrEmpty(password))
+                {
+                    ShowRegistrationMessage("모든 필드를 입력해주세요.");
+                    return;
+                }
+
+                // 이메일, 비밀번호 유효성 검사
+                if (!IsValidEmail(email) || password.Length < 6)
+                {
+                    ShowRegistrationMessage(password.Length < 6 ? "비밀번호는 6자 이상이어야 합니다." : "올바른 이메일 주소를 입력해주세요.");
+                    return;
+                }
+
+                // 중복 사용자 이름 확인
+                if (await IsUsernameAlreadyTaken(username))
+                {
+                    ShowRegistrationMessage("이미 사용 중인 사용자 이름입니다.");
+                    return;
+                }
+
+                ShowRegistrationMessage("회원가입 중...");
+        
+                // Firebase Auth 계정 생성
+                var result = await _auth.CreateUserWithEmailAndPasswordAsync(email, password);
+                string uid = result.User.UserId;
+        
+                // Firebase Firestore에 사용자 정보 저장
+                if (Manager.FirebaseDataService.Instance.IsInitialized)
+                {
+                    bool saveSuccess = await Manager.FirebaseDataService.Instance.SaveUser(email, username, uid);
+                    if (saveSuccess)
+                    {
+                        ShowRegistrationMessage("회원가입 성공!");
+                        await Task.Delay(500);
+                        CloseRegistrationPanel();
+                        
+                        SceneManager.LoadScene("MainScene");
+                    }
+                    else
+                    {
+                        ShowRegistrationMessage("사용자 정보 저장 중 오류가 발생했습니다.");
+                    }
+                }
+                else
+                {
+                    ShowRegistrationMessage("Firebase 초기화 중 문제가 발생했습니다. 잠시 후 다시 시도해주세요.");
+                }
             }
-            catch (FirebaseException ex)
+            catch (Exception ex)
             {
-                HandleAuthError(ex, email, "registration");
+                ShowRegistrationMessage($"회원가입 실패: {GetErrorMessage(ex.HResult)}");
             }
+        }
+        
+        private async Task<bool> IsUsernameAlreadyTaken(string username)
+        {
+            if (Manager.FirebaseDataService.Instance == null)
+                return false;
+        
+            if (!Manager.FirebaseDataService.Instance.IsInitialized)
+            {
+                // 초기화가 안 된 경우 최대 5번 시도
+                for (int i = 0; i < 5; i++)
+                {
+                    await Task.Delay(300);
+                    if (Manager.FirebaseDataService.Instance.IsInitialized)
+                        break;
+                }
+            }
+    
+            if (Manager.FirebaseDataService.Instance.IsInitialized)
+                return await Manager.FirebaseDataService.Instance.IsUsernameAlreadyTaken(username);
+    
+            return false; // 초기화 실패 시 중복이 아닌 것으로 간주
         }
 
         public async void LoginUser()
@@ -280,7 +443,7 @@ namespace Test
                 await _auth.SignInWithEmailAndPasswordAsync(email, password);
                 ShowMessage("로그인 성공!");
                 LogAuthEvent(true, email, "email_password");
-                SceneManager.LoadScene("selectScene");
+                SceneManager.LoadScene("MainScene");
             }
             catch (FirebaseException ex)
             {
@@ -307,7 +470,7 @@ namespace Test
                 await FirebaseAuthManager.Instance.SignInWithGoogle();
                 ShowMessage("Google 로그인 성공!");
                 LogAuthEvent(true, _auth.CurrentUser?.Email, "google");
-                SceneManager.LoadScene("selectScene");
+                SceneManager.LoadScene("MainScene");
             }
             catch (OperationCanceledException)
             {
@@ -337,13 +500,23 @@ namespace Test
                 string userEmail = _auth.CurrentUser?.Email ?? "Unknown";
                 _auth.SignOut();
                 LogAuthEvent(true, userEmail, "logout");
-                SceneManager.LoadScene("titleScene");
+                ClearLoginUI();
+                SceneManager.LoadScene("TitleScene");
             }
             catch (Exception ex)
             {
                 LogError("로그아웃 실패", ex);
                 ShowMessage("로그아웃 중 오류가 발생했습니다.");
             }
+        }
+
+        private void ClearLoginUI()
+        {
+            if (emailInput != null) emailInput.text = "";
+            if (passwordInput != null) passwordInput.text = "";
+            if (messageText != null) messageText.text = "";
+
+            Debug.Log("[AuthManager] 로그인 UI 상태를 초기화했습니다.");
         }
 
         public async void ResetPassword()
@@ -365,6 +538,7 @@ namespace Test
                 ShowMessage("유효한 이메일 주소를 입력해주세요.");
                 return;
             }
+
             ShowMessage("비밀번호 재설정 이메일 보내는 중...");
             try
             {
@@ -417,10 +591,26 @@ namespace Test
                 messageText.text = message;
         }
 
-        private void HandleAuthError(FirebaseException ex, string email, string authType)
+        private void ShowRegistrationMessage(string message)
+        {
+            if (registrationMessageText != null)
+                registrationMessageText.text = message;
+        }
+
+        private void HandleAuthError(FirebaseException ex, string email, string authType, bool isRegistrationPanel = false) // <-- 여기에 'bool isRegistrationPanel = false' 추가
         {
             string errorMessage = GetErrorMessage(ex.ErrorCode);
-            ShowMessage($"오류: {errorMessage}");
+
+            // isRegistrationPanel 값에 따라 메시지를 표시할 TMP_Text를 선택
+            if (isRegistrationPanel)
+            {
+                ShowRegistrationMessage($"오류: {errorMessage}");
+            }
+            else
+            {
+                ShowMessage($"오류: {errorMessage}");
+            }
+
             LogAuthEvent(false, email, authType, ex);
         }
 
@@ -526,16 +716,81 @@ namespace Test
             if (logoutButton != null) logoutButton.interactable = interactable;
             if (googleLoginButton != null) googleLoginButton.interactable = interactable;
             if (forgotPasswordButton != null) forgotPasswordButton.interactable = interactable;
+            // 팝업이 켜져있지 않을 때만 기존 UI 버튼 활성화/비활성화
+            if (registrationPanel == null || !registrationPanel.activeSelf)
+            {
+                // 팝업이 활성화되어 있으면 기존 버튼 비활성화
+                // 팝업이 비활성화되어 있으면 기존 버튼 활성화
+                SetButtonsInteractable(!registrationPanel.activeSelf);
+            }
         }
+
+        // 새로운 메소드 추가: 특정 버튼 그룹만 활성화/비활성화
+        private void SetButtonsInteractable(bool interactable)
+        {
+            if (loginButton != null) loginButton.interactable = interactable;
+            if (registerButton != null) registerButton.interactable = interactable;
+            if (logoutButton != null) logoutButton.interactable = interactable; // 로그아웃은 로그인 상태에 따라 다르게 처리될 수 있음
+            if (googleLoginButton != null) googleLoginButton.interactable = interactable;
+            if (forgotPasswordButton != null) forgotPasswordButton.interactable = interactable;
+        }
+
+        private void SetRegistrationPanelActive(bool isActive)
+        {
+            if (registrationPanel != null)
+            {
+                registrationPanel.SetActive(isActive);
+                // 팝업이 켜지면 기존 로그인 UI 버튼 비활성화, 팝업이 꺼지면 기존 로그인 UI 버튼 활성화
+                SetButtonsInteractable(!isActive);
+
+                if (isActive)
+                {
+                    // 팝업 활성화 시 입력 필드 초기화 및 선택
+                    regEmailInput.text = "";
+                    regUsernameInput.text = "";
+                    regPasswordInput.text = "";
+                    registrationMessageText.text = "";
+                    regEmailInput?.Select();
+                    regEmailInput?.ActivateInputField();
+                }
+            }
+        }
+
+        private void OpenRegistrationPanel()
+        {
+            SetRegistrationPanelActive(true);
+            Debug.Log("[AuthManager] 회원가입 팝업을 열었습니다.");
+        }
+
+        private void CloseRegistrationPanel()
+        {
+            SetRegistrationPanelActive(false);
+            Debug.Log("[AuthManager] 회원가입 팝업을 닫았습니다.");
+        }
+
 
         private void AddButtonListenersAndActivate()
         {
-            registerButton?.onClick.AddListener(RegisterUser);
+            registerButton?.onClick.AddListener(RegisterUser); // 이제 이 버튼은 팝업을 띄움
             loginButton?.onClick.AddListener(LoginUser);
             logoutButton?.onClick.AddListener(LogoutUser);
             googleLoginButton?.onClick.AddListener(SignInWithGoogle);
             forgotPasswordButton?.onClick.AddListener(ResetPassword);
-            SetAllButtonsInteractable(true);
+            //SetAllButtonsInteractable(true); // InitializeFirebaseAuth에서 호출되므로 여기서는 주석 처리하거나 제거
+        }
+
+        // 새로운 회원가입 팝업 버튼 리스너 추가
+        private void AddRegistrationButtonListeners()
+        {
+            confirmRegisterButton?.onClick.AddListener(PerformRegistration);
+            cancelRegisterButton?.onClick.AddListener(CloseRegistrationPanel);
+        }
+
+        // 새로운 회원가입 팝업 버튼 리스너 제거
+        private void RemoveRegistrationButtonListeners()
+        {
+            confirmRegisterButton?.onClick.RemoveListener(PerformRegistration);
+            cancelRegisterButton?.onClick.RemoveListener(CloseRegistrationPanel);
         }
 
         private void RemoveAllButtonListeners()
@@ -546,7 +801,7 @@ namespace Test
             googleLoginButton?.onClick.RemoveListener(SignInWithGoogle);
             forgotPasswordButton?.onClick.RemoveListener(ResetPassword);
         }
-
+        
         private void SetupTabNavigation()
         {
             if (emailInput != null && passwordInput != null && loginButton != null)

@@ -1,0 +1,13 @@
+fileFormatVersion: 2
+guid: 68844bf89d2a9f54bb3a59bcce02cb5b
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - cam: {instanceID: 0}
+  - outlineMaterial: {fileID: 2100000, guid: fd55c19bfdd254a49b99176b8cb02ef6, type: 2}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

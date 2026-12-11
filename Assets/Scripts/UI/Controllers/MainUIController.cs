@@ -1,9 +1,13 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using UI.Data;
 using UnityEngine;
 using UnityEngine.UIElements;
+using UnityEngine.SceneManagement;
+using RoomCreateScripts;
+using UnityEngine.AddressableAssets;
 
 namespace UI.Controllers
 {
@@ -12,14 +16,19 @@ namespace UI.Controllers
     /// </summary>
     public class MainUIController : MonoBehaviour
     {
-        [Header("UI Document")] [SerializeField]
+        [Header("UI Document")]
+        [SerializeField]
         private UIDocument uiDocument;
 
-        [Header("데이터베이스")] [SerializeField] private RoomDatabase roomDatabase;
-
-        [Header("UI 설정")] [SerializeField] private float uiScaleMultiplier = 1.0f;
+        [Header("데이터베이스")][SerializeField] private RoomDatabase roomDatabase;
         [SerializeField] private bool enableAnimations = true;
 
+        [Header("UI 설정")][SerializeField] private float uiScaleMultiplier = 1.0f;
+
+        // ✅ 추가된 부분: 사운드 설정
+        [Header("사운드 설정")]
+        [SerializeField] private AudioClip buttonClickSound;
+        
         // 하위 컨트롤러
         private NavigationController navigationController;
         private SidebarController sidebarController;
@@ -75,6 +84,7 @@ namespace UI.Controllers
         private void OnDisable()
         {
             UnregisterEvents();
+            UnregisterButtonSoundEvents(); // ✅ 추가된 부분
         }
 
         private void OnDestroy()
@@ -109,17 +119,6 @@ namespace UI.Controllers
             helpController = GetOrAddComponent<HelpController>();
         }
 
-        private T GetOrAddComponent<T>() where T : Component
-        {
-            T component = GetComponent<T>();
-            if (component == null)
-            {
-                component = gameObject.AddComponent<T>();
-            }
-
-            return component;
-        }
-
         private void InitializeUI()
         {
             if (uiDocument?.rootVisualElement == null)
@@ -132,12 +131,24 @@ namespace UI.Controllers
             // 해상도별 폰트 스케일은 별도로 처리
             FindScreenElements();
             InitializeControllers();
+            RegisterButtonSoundEvents(); // ✅ 추가된 부분: 모든 버튼에 사운드 이벤트 등록
             ShowScreen("room-list");
 
             // 초기 폰트 크기 설정 (FHD 기준)
             ApplyFontScale(1.0f);
 
             Debug.Log("[MainUIController] UI 초기화 완료");
+        }
+
+        private T GetOrAddComponent<T>() where T : Component
+        {
+            T component = GetComponent<T>();
+            if (component == null)
+            {
+                component = gameObject.AddComponent<T>();
+            }
+
+            return component;
         }
 
         private void FindScreenElements()
@@ -213,6 +224,12 @@ namespace UI.Controllers
 
                 if (navigationController != null)
                     navigationController.OnSettingsApplied += OnSettingsApplied;
+                var signOutBtn = root.Q<Button>("signout-btn");
+                if (signOutBtn != null)
+                {
+                    signOutBtn.clicked += OnSignOutClicked;
+                    Debug.Log("[MainUIController] Sign Out 버튼 이벤트 등록 완료");
+                }
             }
             catch (Exception e)
             {
@@ -252,6 +269,52 @@ namespace UI.Controllers
             }
         }
 
+        // ✅ 추가된 부분: 버튼 사운드 관련 메서드들
+        #region Button Sound Handling
+        
+        /// <summary>
+        /// UI 문서 내의 모든 버튼에 클릭 사운드 이벤트를 등록합니다.
+        /// </summary>
+        private void RegisterButtonSoundEvents()
+        {
+            if (root == null || buttonClickSound == null) return;
+
+            // UI 문서 안의 모든 Button 타입의 요소를 찾아서 클릭 사운드 이벤트를 등록합니다.
+            root.Query<Button>().ForEach(button =>
+            {
+                button.RegisterCallback<ClickEvent>(PlayButtonClickSound);
+            });
+            
+            Debug.Log("[MainUIController] 모든 버튼에 클릭 사운드 이벤트 등록 완료");
+        }
+
+        /// <summary>
+        /// 등록된 버튼 사운드 이벤트를 모두 해제합니다.
+        /// </summary>
+        private void UnregisterButtonSoundEvents()
+        {
+            if (root == null) return;
+            
+            root.Query<Button>().ForEach(button =>
+            {
+                button.UnregisterCallback<ClickEvent>(PlayButtonClickSound);
+            });
+        }
+        
+        /// <summary>
+        /// 버튼 클릭 시 호출되어 사운드를 재생합니다.
+        /// </summary>
+        private void PlayButtonClickSound(ClickEvent evt)
+        {
+            // SFXManager를 통해 소리를 재생합니다.
+            if (SFXManager.instance != null)
+            {
+                SFXManager.instance.PlaySFX(buttonClickSound);
+            }
+        }
+        
+        #endregion
+        
         public void ShowScreen(string screenName)
         {
             if (screens == null) return;
@@ -454,10 +517,44 @@ namespace UI.Controllers
             }
         }
 
-        private void OnRoomSelected(RoomData room)
+        private void OnSignOutClicked()
         {
-            Debug.Log($"[MainUIController] 방 선택됨: {room.roomTitle}");
-            // TODO: 방 상세 정보 화면으로 전환 또는 게임 입장
+            if (Scripts.AuthManager.Instance != null)
+            {
+                Scripts.AuthManager.Instance.LogoutUser();
+            }
+            else
+            {
+                Debug.LogWarning("AuthManager 인스턴스를 찾을 수 없습니다");
+            }
+        }
+
+        private async void OnRoomSelected(RoomData room)
+        {
+            Debug.Log($"[MainUIController] 방 선택됨: {room.roomTitle} (ID: {room.roomId}). 게임 씬으로 전환합니다.");
+
+            if (RoomParamManager.Instance != null)
+            {
+                // 1. 선택된 방의 정보(ID 포함)를 RoomParamManager에 설정합니다.
+                //    다음 씬의 GameLoadController가 이 ID를 사용하여 저장 파일을 찾게 됩니다.
+                RoomParamManager.Instance.SetRoomData(room);
+
+                // 2. 메인 게임 씬으로 전환합니다.
+                StartCoroutine(LoadRoomScene());
+            }
+            else
+            {
+                Debug.LogError("[MainUIController] RoomParamManager 인스턴스가 없습니다!");
+            }
+        }
+
+        private IEnumerator LoadRoomScene()
+        {
+            // 전환 애니메이션 등을 위한 짧은 대기 시간
+            yield return new WaitForSeconds(0.5f);
+
+            // 룸 씬으로 전환
+            SceneManager.LoadScene("MainGameScene"); // 실제 씬 이름으로 변경 필요
         }
 
         private void OnRoomCreated(RoomData newRoom)

@@ -104,7 +104,7 @@ namespace UI.Data
                     },
                     new ThemeData
                     {
-                        themeId = "victorian",
+                        themeId = "victoria",
                         themeName = "빅토리아",
                         themeDescription = "19세기 영국의 저택과 성",
                         iconEmoji = "", // 이모지 제거

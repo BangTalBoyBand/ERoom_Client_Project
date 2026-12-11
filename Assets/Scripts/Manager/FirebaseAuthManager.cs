@@ -115,18 +115,6 @@ namespace Manager
         {
             FirebaseUser previousUser = _currentUser;
             _currentUser = _auth.CurrentUser;
-
-            if (_currentUser != previousUser)
-            {
-                LogAuthStateChange(_currentUser != null);
-            }
-        }
-
-        private void LogAuthStateChange(bool isLoggedIn)
-        {
-            string message = isLoggedIn
-                ? $"사용자 로그인: {_currentUser.Email ?? _currentUser.DisplayName}"
-                : "사용자 로그아웃";
         }
 
         #endregion
@@ -163,11 +151,23 @@ namespace Manager
             {
                 await _auth.SignInWithEmailAndPasswordAsync(email, password);
                 Debug.Log("이메일 로그인 성공");
+                LoginHistoryManager.Instance.LogLoginEvent(true, _currentUser.UserId, "EmailPassword", null, _currentUser.Email);
+
             }
             catch (Exception e)
             {
                 LogAuthError("이메일 로그인", e);
-                throw;
+                AuthError? authErrorCode = null;
+                if (e is FirebaseException fe)
+                {
+                    authErrorCode = (AuthError)fe.ErrorCode;
+                }
+
+                Dictionary<string, string> additionalInfo = new Dictionary<string, string>();
+                additionalInfo["error_message"] = e.Message;
+
+                LoginHistoryManager.Instance.LogLoginEvent(false, "UnknownUser", "EmailPassword", additionalInfo, email, authErrorCode);
+                throw; // 기존 예외 다시 던지기
             }
         }
 
@@ -188,8 +188,6 @@ namespace Manager
 
         private async Task SignInWithGoogleWeb()
         {
-            Debug.Log("Google 웹 로그인 시작...");
-
             var (authUrl, codeVerifier) = CreateGoogleAuthUrl();
             _pkceCodeVerifier = codeVerifier;
 
@@ -199,14 +197,42 @@ namespace Manager
             try
             {
                 string authCode = await WaitForAuthorizationCode();
-                Debug.Log($"인증 코드 수신: {authCode?.Substring(0, Math.Min(10, authCode?.Length ?? 0))}...");
-                
                 await ExchangeCodeForToken(authCode);
-                Debug.Log("Google 로그인 성공");
+
+                int waitCount = 0;
+                while (Manager.FirebaseDataService.Instance != null && !Manager.FirebaseDataService.Instance.IsInitialized && waitCount < 100)
+                {
+                    await Task.Delay(100);
+                    waitCount++;
+                }
+
+                if (Manager.FirebaseDataService.Instance != null && Manager.FirebaseDataService.Instance.IsInitialized)
+                {
+                    string email = _currentUser.Email;
+                    string username = !string.IsNullOrEmpty(_currentUser.DisplayName)
+                        ? _currentUser.DisplayName
+                        : (email?.Split('@')[0] ?? "google_user");
+                    string uid = _currentUser.UserId;
+                    
+                    await Manager.FirebaseDataService.Instance.SaveUser(email, username, uid);
+                }
+                
+                LoginHistoryManager.Instance.LogLoginEvent(true, _currentUser.UserId, "GoogleWeb", null, _currentUser.Email);
             }
             catch (Exception ex)
             {
                 LogError($"Google 로그인 과정 오류: {ex.Message}");
+                // Google 로그인 실패 시 로그 기록
+                AuthError? authErrorCode = null;
+                if (ex is FirebaseException fe)
+                {
+                    authErrorCode = (AuthError)fe.ErrorCode;
+                }
+
+                Dictionary<string, string> additionalInfo = new Dictionary<string, string>();
+                additionalInfo["error_message"] = ex.Message;
+
+                LoginHistoryManager.Instance.LogLoginEvent(false, "UnknownGoogleUser", "GoogleWeb", additionalInfo, null, authErrorCode);
                 throw;
             }
             finally
@@ -267,7 +293,6 @@ namespace Manager
             {
                 try
                 {
-                    Debug.Log("HttpListener 대기 시작...");
                     HttpListenerContext context = await _listener.GetContextAsync();
                     Debug.Log($"HttpListener 응답 수신: {context.Request.Url}");
 
@@ -283,7 +308,7 @@ namespace Manager
                     }
                     else
                     {
-                        tcs.SetResult(authCode); // 성공적으로 코드 파싱 후 결과 설정
+                        tcs.SetResult(authCode);
                     }
                 }
                 catch (HttpListenerException ex) when (ex.ErrorCode == 995)
@@ -312,7 +337,6 @@ namespace Manager
                 }
 
                 string authCode = await authorizationCodeTask; 
-                Debug.Log("인증 코드 파싱 완료");
                 return authCode;
             }
             catch (Exception ex)
@@ -397,7 +421,6 @@ namespace Manager
                     output.Write(buffer, 0, buffer.Length);
                 }
                 
-                Debug.Log("로그인 완료 페이지 전송");
             }
             catch (Exception ex)
             {
@@ -428,7 +451,6 @@ namespace Manager
 
             var tokenData = CreateTokenRequestData(authCode);
             
-            Debug.Log("토큰 교환 요청 시작...");
             LogTokenRequestData(tokenData);
             
             string idToken = await RequestGoogleToken(tokenData);
@@ -471,9 +493,7 @@ namespace Manager
             Debug.Log($"토큰 요청 전송: {formData.Substring(0, Math.Min(100, formData.Length))}...");
 
             await request.SendWebRequest();
-
-            Debug.Log($"토큰 응답 상태: {request.result}");
-            Debug.Log($"응답 코드: {request.responseCode}");
+            
             Debug.Log($"응답 내용: {request.downloadHandler.text}");
 
             if (request.result != UnityWebRequest.Result.Success)

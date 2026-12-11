@@ -93,4 +93,8 @@ public class TopHUDManager : MonoBehaviour
         if (timePanelBackground != null)
             timePanelBackground.color = Color.white;
     }
+        public void GoToTestScene()
+{
+    LoaderManager.Instance.LoadSceneAsync("MainGameScene");
+}
 }
